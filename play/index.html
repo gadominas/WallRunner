@@ -104,7 +104,7 @@ const TXT = {
     camErr: 'Kamera nepasiekiama. Leisk naršyklei naudoti kamerą.', modelErr: 'Nepavyko įkelti judesių atpažinimo (reikia interneto).',
     kbHint: 'K – žaisti klaviatūra', calCenter: 'Atsistok ant kryžiuko ir pakelk rankas', calLeft: 'Žengk į kairę', calRight: 'Žengk į dešinę',
     calJump: 'Dabar pašok!', calDone: 'Puiku! Važiuojam!', noPerson: 'Nematau tavęs – atsistok priešais kamerą',
-    menuPick: 'Žengk į kairę arba dešinę – pasirink pasaulį', menuStart: 'Pakelk rankas – važiuojam!', locked: 'Užrakinta',
+    menuPick: 'Kelk kairę arba dešinę ranką – pasirink pasaulį', menuStart: 'Pakelk abi rankas – važiuojam!', pickWorldHint: '✋ kairė ranka ◀   ·   ▶ dešinė ranka ✋', helpTitle: 'Pagalba', helpChild: 'Vaikas', helpKeys: 'Klavišai', locked: 'Užrakinta',
     needStars: 'Surink 6 žvaigždutes ankstesniame pasaulyje', ready: 'Pasiruošk', go: 'Važiuojam!', jump: 'Šok!', duck: 'Pritūpk!',
     left: 'Į kairę!', right: 'Į dešinę!', watch: 'Saugokis!', paused: 'Pauzė', comeBack: 'Grįžk ant kryžiuko', roundOver: 'Važiavimas baigtas!',
     handsContinue: 'Pakelk rankas – toliau', correct: 'Teisingai!', oops: 'Oi! Teisingai buvo', shield: 'Skydas!', magnet: 'Magnetas!',
@@ -112,7 +112,7 @@ const TXT = {
     intro0: 'Žengk į kairę ir į dešinę!', intro1: 'Naujas judesys: šuolis!', intro2: 'Naujas judesys: pritūpimas!',
     intro3: 'Riedantys kamuoliai!', intro4: 'Viskas kartu – greičiau!', great: 'Šaunu!', record: 'Naujas rekordas!',
     keyboard: 'Klaviatūros režimas', pickGame: 'Pasirink žaidimą', gameRunner: 'Kartingų lenktynės', gameEggs: 'Gaudyk kiaušinius',
-    pickGameHint: 'Žengk į kairę arba dešinę – pasirink žaidimą', playHint: 'Pakelk rankas – žaidžiam!', introEggs: 'Gaudyk kiaušinius! Šok – krepšys pakils!',
+    pickGameHint: '✋ Kelk kairę arba dešinę ranką – rinkis žaidimą', playHint: 'Pakelk abi rankas – žaidžiam!', introEggs: 'Gaudyk kiaušinius! Šok – krepšys pakils!',
     golden: 'Auksinis kiaušinis!', rotten: 'Fui! Supuvęs!', rottenWarn: 'Žalių kiaušinių negaudyk!', big: 'Didelis krepšys!', combo: 'Serija!',
     games: 'Žaidimai', best: 'Rekordas', setTitle: 'Kamera ir judesiai', setHint: '↑↓ pasirink · ←→ keisk · Enter vykdyk · Esc uždaryk',
     zoomHint: 'Pakeitus priartinimą ar poslinkį – kalibruok iš naujo', lanes: 'juostos', free: 'laisvas', lane: 'Juosta',
@@ -133,7 +133,7 @@ const TXT = {
     camErr: 'Camera not available. Allow the browser to use the camera.', modelErr: 'Could not load body tracking (needs internet).',
     kbHint: 'K – play with keyboard', calCenter: 'Stand on the X and raise your hands', calLeft: 'Step to the left', calRight: 'Step to the right',
     calJump: 'Now jump!', calDone: "Great! Let's go!", noPerson: "I can't see you – stand in front of the camera",
-    menuPick: 'Step left or right to pick a world', menuStart: "Raise your hands – let's go!", locked: 'Locked',
+    menuPick: 'Raise your left or right hand to pick a world', menuStart: "Raise both hands – let's go!", pickWorldHint: '✋ left hand ◀   ·   ▶ right hand ✋', helpTitle: 'Help', helpChild: 'Player', helpKeys: 'Keys', locked: 'Locked',
     needStars: 'Collect 6 stars in the previous world', ready: 'Get ready', go: 'Go!', jump: 'Jump!', duck: 'Duck!',
     left: 'Go left!', right: 'Go right!', watch: 'Watch out!', paused: 'Paused', comeBack: 'Come back to the X', roundOver: 'Round over!',
     handsContinue: 'Raise your hands to continue', correct: 'Correct!', oops: 'Oops! The answer was', shield: 'Shield!', magnet: 'Magnet!',
@@ -141,7 +141,7 @@ const TXT = {
     intro0: 'Step left and right!', intro1: 'New move: jump!', intro2: 'New move: squat!',
     intro3: 'Rolling balls!', intro4: 'Everything together – faster!', great: 'Great!', record: 'New record!',
     keyboard: 'Keyboard mode', pickGame: 'Pick a game', gameRunner: 'Kart Runner', gameEggs: 'Egg Catch',
-    pickGameHint: 'Step left or right to pick a game', playHint: "Raise your hands – let's play!", introEggs: 'Catch the eggs! Jump to lift the basket!',
+    pickGameHint: '✋ Raise your left or right hand to pick a game', playHint: "Raise both hands – let's play!", introEggs: 'Catch the eggs! Jump to lift the basket!',
     golden: 'Golden egg!', rotten: 'Yuck! Rotten egg!', rottenWarn: "Don't catch the green eggs!", big: 'Big basket!', combo: 'Combo!',
     games: 'Games', best: 'Best', setTitle: 'Camera & movement', setHint: '↑↓ select · ←→ change · Enter run · Esc close',
     zoomHint: 'After changing zoom or pan, recalibrate', lanes: 'lanes', free: 'free', lane: 'Lane',
@@ -375,8 +375,8 @@ function gestures(now) {
   else if (l === 1) { if (x < b1 - h) l = 0; else if (x > b2 + h) l = 2; }
   else { if (x < b2 - h) l = x < b1 - h ? 0 : 1; }
   if (l !== GS.lane) {
-    if (GS.lane === 1 && l === 0) emit('left');
-    if (GS.lane === 1 && l === 2) emit('right');
+    if (GS.lane === 1 && l === 0 && scene !== 'menu') emit('left');      // menus are steered with one raised hand instead
+    if (GS.lane === 1 && l === 2 && scene !== 'menu') emit('right');
     GS.lane = l; IN.lane = l;
   }
   // free steer: continuous 0..2
@@ -1709,6 +1709,29 @@ function renderPac(now) {
   if (M.msgT > 0) { g.globalAlpha = Math.min(1, M.msgT * 2); txt(M.msg, W * 0.41, H * 0.5, 72 * F, '#fff59d'); g.globalAlpha = 1; }
 }
 
+/* menu picking: hold up ONE hand to move left/right; both hands = start (the 'hands' event) */
+const MH = { raw: null, t: 0, fired: false, rep: 0, lock: false, HOLD: 0.45, REPEAT: 1.1 };
+function menuHands(dt) {
+  if (!(trackOn() && T.present) || setOpen || aiOpen) { MH.raw = null; MH.t = 0; return null; }
+  const L = IN.lhUp && IN.lh > 0.3, R = IN.rhUp && IN.rh > 0.3;
+  if (L && R) MH.lock = true;                      // both hands are going up: that's "start", not a step
+  else if (!IN.lhUp && !IN.rhUp) MH.lock = false;  // unlock once both hands are down again
+  const raw = MH.lock ? null : L ? 'left' : R ? 'right' : null;
+  if (raw !== MH.raw) { MH.raw = raw; MH.t = 0; MH.fired = false; }
+  if (!raw) return null;
+  MH.t += dt;
+  if (!MH.fired && MH.t >= MH.HOLD) { MH.fired = true; MH.rep = MH.t; return raw; }
+  if (MH.fired && MH.t - MH.rep >= MH.REPEAT) { MH.rep = MH.t; return raw; }
+  return null;
+}
+function handArrow(x, y, side, size) {         // ◀ / ▶ with a hand above it and a fill ring while the hand is held up
+  if (!(trackOn() && T.present)) return;
+  const on = MH.raw === side, k = on ? (MH.fired ? 1 : Math.min(1, MH.t / MH.HOLD)) : 0, r = size * 0.75;
+  g.globalAlpha = on ? 1 : 0.75; emoji('✋', x, y - size * 1.05 - (on ? Math.sin(performance.now() / 90) * 4 * F : 0), size * 0.62); g.globalAlpha = 1;
+  if (on) { g.lineWidth = 8 * F; g.strokeStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#ffeb3b'; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke(); }
+}
+
 /* ---------------- main loop ---------------- */
 let last = performance.now();
 function update(dt, now) {
@@ -1720,6 +1743,7 @@ function update(dt, now) {
     case 'menu':
       menuDist += dt * 8;
       if (setOpen) break;
+      { const hm = menuHands(dt); if (hm) evs.push(hm); }
       for (const e of evs) {
         if (menuLevel === 'games') {
           const gi = Math.max(0, GAMES.indexOf(P.game));
@@ -2021,10 +2045,10 @@ function renderMenu(now) {
   if (P.stars[P.world] > 6) txt(`+${P.stars[P.world] - 6}`, W / 2 + 3.4 * 80 * F, H * 0.42, 40 * F, '#ffe082');
   if (lock) { emoji('🔒', W / 2, H * 0.57, 120 * F); txt(t('needStars'), W / 2, H * 0.68, 42 * F, '#fff', 'center', 700); }
   else if (!is3D()) drawKart(W / 2, H * 0.71, LW * 0.42, 1, Math.sin(now / 250) * 0.04, now);
-  txt('◀', W * 0.1, H * 0.45, 160 * F, '#fff'); if (P.world === 0) txt(t('games'), W * 0.1, H * 0.58, 36 * F, '#fff', 'center', 700);
-  if (P.world < WORLDS.length - 1) txt('▶', W * 0.9, H * 0.45, 160 * F, '#fff');
+  txt('◀', W * 0.1, H * 0.45, 160 * F, '#fff'); handArrow(W * 0.1, H * 0.45, 'left', 110 * F); if (P.world === 0) txt(t('games'), W * 0.1, H * 0.58, 36 * F, '#fff', 'center', 700);
+  if (P.world < WORLDS.length - 1) { txt('▶', W * 0.9, H * 0.45, 160 * F, '#fff'); handArrow(W * 0.9, H * 0.45, 'right', 110 * F); }
   txt(lock ? t('menuPick') : (trackOn() ? t('menuStart') : 'Enter ⏎'), W / 2, H * 0.81, 56 * F, '#fff');
-  laneStrip(H * 0.88, trackOn() ? GS.lane : IN.lane, true);
+  if (trackOn() && !lock) txt(t('pickWorldHint'), W / 2, H * 0.9, 32 * F, 'rgba(255,255,255,.8)', 'center', 700);
   emoji('🪙', 70 * F, 70 * F, 56 * F); txt(String(P.coins), 115 * F, 72 * F, 56 * F, '#ffe082', 'left', 900);
   if (trackOn() && !T.present) txt(t('noPerson'), W / 2, H * 0.06, 40 * F, '#ff8a80', 'center', 700);
   if (S.learning) txt('3 + 4 = ?', W - 120 * F, 70 * F, 44 * F, '#fff59d', 'right', 900);
@@ -3297,10 +3321,10 @@ function renderGameSelect3D(now) {
   g.fillStyle = 'rgba(10,5,40,.5)'; g.font = `900 ${72 * F}px system-ui,sans-serif`; const nw = Math.max(g.measureText(name).width + 120 * F, 520 * F); rr(W / 2 - nw / 2, H * 0.665, nw, 150 * F, 30 * F);
   txt(name, W / 2, H * 0.665 + 52 * F, 72 * F, '#fff', 'center', 900);
   txt(stat, W / 2, H * 0.665 + 112 * F, 34 * F, '#ffe082', 'center', 800);
-  if (gi > 0) txt('◀', W / 2 - nw / 2 - 60 * F, H * 0.665 + 75 * F, 80 * F, '#ffeb3b');
-  if (gi < GAMES.length - 1) txt('▶', W / 2 + nw / 2 + 60 * F, H * 0.665 + 75 * F, 80 * F, '#ffeb3b');
+  if (gi > 0) { txt('◀', W / 2 - nw / 2 - 60 * F, H * 0.665 + 75 * F, 80 * F, '#ffeb3b'); handArrow(W / 2 - nw / 2 - 60 * F, H * 0.665 + 75 * F, 'left', 80 * F); }
+  if (gi < GAMES.length - 1) { txt('▶', W / 2 + nw / 2 + 60 * F, H * 0.665 + 75 * F, 80 * F, '#ffeb3b'); handArrow(W / 2 + nw / 2 + 60 * F, H * 0.665 + 75 * F, 'right', 80 * F); }
   txt(trackOn() ? t('playHint') : '← →  Enter ⏎', W / 2, H * 0.87, 46 * F, '#fff', 'center', 900);
-  if (trackOn()) txt(t('stepHint'), W / 2, H * 0.94, 30 * F, 'rgba(255,255,255,.8)', 'center', 700);
+  if (trackOn()) txt(t('pickGameHint'), W / 2, H * 0.94, 30 * F, 'rgba(255,255,255,.8)', 'center', 700);
   emoji('🪙', 70 * F, 70 * F, 56 * F); txt(String(P.coins), 115 * F, 72 * F, 56 * F, '#ffe082', 'left', 900);
   if (trackOn() && !T.present) txt(t('noPerson'), W / 2, H * 0.23, 40 * F, '#ff8a80', 'center', 700);
   gear();
@@ -3356,7 +3380,7 @@ function renderGameSelect(now) {
   });
   txt(trackOn() ? t('playHint') : '← →  Enter ⏎', W / 2, H * 0.81, 54 * F, '#fff');
   if (trackOn()) txt(t('pickGameHint'), W / 2, H * 0.94, 32 * F, 'rgba(255,255,255,.75)', 'center', 600);
-  laneStrip(H * 0.85, trackOn() ? GS.lane : Math.max(0, GAMES.indexOf(P.game)), true);
+  { const gi2 = Math.max(0, GAMES.indexOf(P.game)); if (trackOn() && T.present) { if (gi2 > 0) { txt('◀', W * 0.17, H * 0.81, 56 * F, '#ffeb3b'); handArrow(W * 0.17, H * 0.81, 'left', 56 * F); } if (gi2 < GAMES.length - 1) { txt('▶', W * 0.83, H * 0.81, 56 * F, '#ffeb3b'); handArrow(W * 0.83, H * 0.81, 'right', 56 * F); } } }
   emoji('🪙', 70 * F, 70 * F, 56 * F); txt(String(P.coins), 115 * F, 72 * F, 56 * F, '#ffe082', 'left', 900);
   if (trackOn() && !T.present) txt(t('noPerson'), W / 2, H * 0.2, 40 * F, '#ff8a80', 'center', 700);
   gear();
@@ -3528,20 +3552,48 @@ function renderDebug(now) {
   g.font = `600 ${17 * F}px ui-monospace,monospace`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = '#fff';
   lines.forEach((l, i) => g.fillText(l, x0, y0 - 140 * F + i * 26 * F));
 }
+const HELP = {
+  moves: [['↔', 'žingsnis – juosta / judėti', 'step – change lane / move'], ['⤴', 'šuolis', 'jump'], ['⤵', 'pritūpimas', 'squat'],
+    ['✋', 'viena ranka – rinktis meniu', 'one hand – pick in menus'], ['🙌', 'abi rankos – pradėti', 'both hands – start']],
+  groups: [
+    [['Žaidimas', 'Play'], [['← →', 'judėti', 'move'], ['↑ ␣', 'šuolis', 'jump'], ['↓', 'pritūpti', 'squat'], ['Enter', 'pradėti', 'start'], ['Esc', 'meniu', 'menu'], ['P', 'pauzė', 'pause'], ['K', 'klaviatūros režimas', 'keyboard mode']]],
+    [['Ekranas ir kamera', 'Screen & camera'], [['F', 'visas ekranas', 'full screen'], ['C', 'kalibruoti', 'recalibrate'], ['A', 'kamera ir judesiai', 'camera & movement'], ['M', 'veidrodis', 'mirror'], ['B', 'mini skeletas', 'mini skeleton'], ['D', 'derinimas', 'debug view']]],
+    [['Garsas ir AI', 'Sound & AI'], [['N', 'garsai', 'sounds'], ['G', 'fono muzika', 'background music'], ['V', 'balsas', 'voice prompts'], ['O', 'AI komentatorius', 'AI commentator'], ['Y', 'AI melodija', 'AI melody'], ['T', 'kalba', 'language']]],
+    [['Nustatymai', 'Tuning'], [['+ −', 'greitis', 'speed'], ['[ ]', 'trukmė', 'round length'], [', .', 'šuolio jautrumas', 'jump sensitivity'], ['L', 'matematikos vartai', 'math gates'], ['S', 'laisvas vairavimas', 'free steering'], ['U', 'atrakinti pasaulius', 'unlock worlds']]],
+    [['Muzika (klaviatūra)', 'Music (keyboard)'], [['Q E', 'rankos', 'hands'], ['Z', 'koja', 'leg'], ['X', 'stilius', 'style']]]
+  ]
+};
 function renderHelp() {
-  const lines = S.lang === 'lt' ? [
-    'Vaikui: žingsnis kairėn/dešinėn – juosta · šuolis – per rąstą · pritūpimas – po kartele · rankos aukštyn – pradėti',
-    '← → ↑/Tarpas ↓ Enter – valdymas klaviatūra', 'F – visas ekranas   C – kalibruoti iš naujo   D – derinimo vaizdas   P – pauzė   Esc – meniu',
-    'L – matematikos vartai   S – laisvas vairavimas   T – kalba LT/EN   M – veidrodis', 'V – balsas   N – garsai   + / – greitis   [ ] – važiavimo trukmė',
-    'O – AI komentatorius   A – kamera ir judesiai   B – mažas skeletas   , . – šuolio jautrumas   Q / E – rankos, Z – koja, X – stilius, Y – AI melodija   G – fono muzika', 'U – atrakinti visus pasaulius   K – klaviatūros režimas   H – uždaryti'
-  ] : [
-    'Child: step left/right – lane · jump – over logs · squat – under bars · both hands up – start',
-    '← → ↑/Space ↓ Enter – keyboard controls', 'F – fullscreen   C – recalibrate   D – debug view   P – pause   Esc – menu',
-    'L – math gates   S – free steering   T – language LT/EN   M – mirror', 'V – voice   N – sounds   + / – speed   [ ] – round length',
-    'O – AI commentator   A – camera & movement   B – mini skeleton   , . – jump sensitivity   Q / E – hands, Z – leg, X – style, Y – AI melody   G – background music', 'U – unlock all worlds   K – keyboard mode   H – close'
-  ];
-  g.fillStyle = 'rgba(0,0,0,.85)'; rr(W * 0.08, H * 0.16, W * 0.84, H * 0.68, 24 * F);
-  lines.forEach((l, i) => txt(l, W / 2, H * 0.24 + i * H * 0.08, 30 * F, i ? '#fff' : '#ffeb3b', 'center', 600));
+  const lt = S.lang === 'lt', L = r => r[lt ? 1 : 2], fs = 21 * F, rowH = 36 * F, gap = 34 * F;
+  const font = (w, sz) => { g.font = `${w} ${sz}px system-ui, "Segoe UI", Roboto, sans-serif`; g.textBaseline = 'middle'; };
+  const plain = (s0, x, y, sz, c, al = 'left', w = 600) => { font(w, sz); g.textAlign = al; g.fillStyle = c; g.fillText(s0, x, y); };
+  const cols = [[HELP.groups[0]], [HELP.groups[1]], [HELP.groups[2]], [HELP.groups[3], HELP.groups[4]]];
+  const colRows = cols.map(c => c.reduce((n, gr) => n + gr[1].length + 1.6, 0)), rows = Math.max(...colRows);
+  const pw = Math.min(W * 0.9, 1480 * F), ph = 130 * F + 92 * F + rows * rowH + 40 * F, px = W / 2 - pw / 2, py = Math.max(10 * F, H / 2 - ph / 2);
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(22,14,52,.97)'; rr(px, py, pw, ph, 26 * F);
+  g.strokeStyle = 'rgba(255,235,59,.5)'; g.lineWidth = 2 * F; g.beginPath(); g.roundRect(px, py, pw, ph, 26 * F); g.stroke();
+  plain('❔ ' + t('helpTitle'), px + 36 * F, py + 48 * F, 40 * F, '#ffeb3b', 'left', 900);
+  plain('H ✕', px + pw - 36 * F, py + 48 * F, 24 * F, 'rgba(255,255,255,.6)', 'right', 800);
+  // the child's moves: one strip of chips
+  let x = px + 36 * F; const my = py + 112 * F;
+  plain(t('helpChild') + ':', x, my, fs, '#b39ddb', 'left', 800); font(800, fs); x += g.measureText(t('helpChild') + ':').width + 18 * F;
+  HELP.moves.forEach(m => { font(700, fs); const w = g.measureText(L(m)).width + 70 * F;
+    g.fillStyle = 'rgba(255,255,255,.08)'; rr(x, my - 21 * F, w, 42 * F, 21 * F);
+    plain(m[0], x + 24 * F, my, 24 * F, '#fff', 'center', 700); plain(L(m), x + 46 * F, my, fs, '#fff', 'left', 700); x += w + 10 * F; });
+  // keys: four columns of key chips
+  const cw = (pw - 72 * F - gap * 3) / 4, top = py + 168 * F;
+  plain(t('helpKeys'), px + 36 * F, top, fs * 0.9, 'rgba(255,255,255,.45)', 'left', 800);
+  cols.forEach((col, ci) => {
+    let y = top + 44 * F; const cx = px + 36 * F + ci * (cw + gap);
+    col.forEach(([title, items]) => {
+      plain(L(['', ...title]), cx, y, fs * 0.95, '#ffeb3b', 'left', 800); y += rowH * 1.1;
+      items.forEach(k => { font(800, fs * 0.9); const kw = Math.max(36 * F, g.measureText(k[0]).width + 20 * F);
+        g.fillStyle = '#ffffff1f'; rr(cx, y - 15 * F, kw, 30 * F, 8 * F); g.fillStyle = '#00000059'; g.fillRect(cx + 4 * F, y + 12 * F, kw - 8 * F, 3 * F);
+        plain(k[0], cx + kw / 2, y, fs * 0.9, '#fff', 'center', 800); plain(L(k), cx + kw + 14 * F, y, fs, 'rgba(255,255,255,.85)', 'left', 600); y += rowH; });
+      y += rowH * 0.5;
+    });
+  });
 }
 function render(now) {
   g.clearRect(0, 0, W, H);
@@ -3554,7 +3606,7 @@ function render(now) {
   else if (scene === 'results') renderResults(now);
   else if (game) renderGame(now);
   if (scene !== 'start' && scene !== 'loading' && scene !== 'calib') drawMini(now);
-  if (S.debug && !setOpen) renderDebug(now);
+  if (S.debug && !setOpen && !showHelp) renderDebug(now);
   drawSubtitle();
   if (setOpen) renderSettings(now);
   if (showHelp) renderHelp();
