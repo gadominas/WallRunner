@@ -94,7 +94,7 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem('wallrunner') || '{}'); } catch (e) {}
 const S = Object.assign({}, DEF, saved.settings || {});
 S.ai = Object.assign({ on: false, key: '', lang: 'auto', voice: 'coral', freq: 'normal', p1: '', p2: '', style: 'cartoon', prompt: '', cam: false, model: 'gpt-5.4-mini', tts: 'gpt-4o-mini-tts', vol: 1, speed: 1.25, mel: true }, S.ai || {});
-const P = Object.assign({ coins: 0, stars: [0, 0, 0, 0, 0], world: 0, calib: null, unlockAll: false, game: 'runner', eggBest: 0, eggStars: 0, musicBest: 0, musicStars: 0, birdBest: 0, birdStars: 0, pacBest: 0, pacStars: 0, pacRound: 0 }, saved.progress || {});
+const P = Object.assign({ coins: 0, stars: [0, 0, 0, 0, 0], world: 0, calib: null, unlockAll: false, game: 'runner', eggBest: 0, eggStars: 0, musicBest: 0, musicStars: 0, birdBest: 0, birdStars: 0, pacBest: 0, pacStars: 0, pacRound: 0, coopBest: 0, coopStars: 0, sneezeBest: 0, sneezeStars: 0 }, saved.progress || {});
 function persist() { try { localStorage.setItem('wallrunner', JSON.stringify({ settings: S, progress: P })); } catch (e) {} }
 
 /* ---------------- text: Lithuanian + English ---------------- */
@@ -119,6 +119,8 @@ const TXT = {
     gameMusic: 'Muzikos scena', introMusic: 'Judėk – kurk muziką!', mLeft: 'Kairė ranka', mRight: 'Dešinė ranka', melMode: 'AI melodija: ', melHint: 'Kelk kairę ranką – grok melodiją!', melAI: 'AI sukūrė', melGen: 'Melodija', melMine: 'Sugrota natų',
     gameOver: 'Žaidimas baigtas!', spotEgg: 'Taškuotas kiaušinis – iš jo išsiris viščiukas!', growEgg: 'Violetinis kiaušinis – krepšys padidės!', shrinkEgg: 'Pilkas kiaušinis – krepšys susitrauks, saugokis!',
     paraEgg: 'Parašiutinis kiaušinis – viskas sulėtės!', rainbowEgg: 'Vaivorykštinis kiaušinis – disko ir dvigubi taškai!', surpriseEgg: 'Staigmenos kiaušinis – kiaušinių lietus!',
+    gameSneeze: 'Čiaudulio monstras', introSneeze: 'Kai monstras čiaudi – pritūpk! Bet saugokis apgaulės!', snzDuck: 'TŪPK!', snzJump: 'ŠOK!', snzLowFirst: 'Monstras žiūri žemyn – čiaudės į grindis, šok!', snzBig: 'Ateina DIDELIS čiaudulys!', snzDouble: 'Dvigubas čiaudulys!', snzTissue: 'Pakelk abi rankas – paduok nosinaitę!', snzTissueShort: 'nosinaitė!', snzGotcha: 'Apgavau! Cha cha!', snzNotFooled: 'Neapgavo! +1', snzBless: 'Į sveikatą!',
+    gameCoop: 'Vištidės chaosas', introCoop: 'Eik į šoną, rankos aukštyn – viršutinė lentyna, žemyn – apatinė!', growupEgg: 'Mėlynas „!“ kiaušinis – viščiukai užaugs ir vysis tave!', chaseOn: 'Vištos pyksta ir vejasi! Šok – nubaidysi!', chaseOff: 'Vėl maži viščiukai!', chaseHint: 'Šok – nubaidyk vištas!', coopBig: 'Didžiulis krepšys – gaudo abi lentynas!', boing: 'Bum!',
     chamEgg: 'Chameleonas keičia spalvą – gaudyk, kai baltas!', chamGood: 'Pagavai chameleoną! +3', chamBad: 'Fui! Žalias chameleonas!', shrunk: 'Oi! Krepšys susitraukė!',
     slowMo: 'Sulėtintai…', disco: 'DISKO! Dvigubi taškai!', eggRain: 'Kiaušinių lietus!', hatched: 'Išsirito viščiukas!', airCatch: 'Šuolis +1', auto: 'Automatiškai (naršyklės)', lt: 'Lietuvių', en: 'English', langNow: 'Kalba: lietuvių', tagline: 'Judėk prieš sieną – žaisk visu kūnu!', chips: '5 žaidimai  ·  2 žaidėjai  ·  AI komentatorius  ·  be pultelio', stepHint: '◀ žingsnis kairėn   ·   žingsnis dešinėn ▶',
     gamePac: 'Pakmenas labirinte', introPac: 'Surask išėjimą iš labirinto!', pacExit: 'Radai išėjimą!', pacHint: 'Patarimas – sek rodykles!', pacCaught: 'Oi! Vaiduoklis pagavo!', pacPower: 'Vaiduokliai išsigando – gaudyk juos!', pacMaze: 'Labirintas', pacAll: 'Visi labirintai įveikti!',
@@ -148,6 +150,8 @@ const TXT = {
     gameMusic: 'Music Stage', introMusic: 'Move to make music!', mLeft: 'Left hand', mRight: 'Right hand', melMode: 'AI melody: ', melHint: 'Raise your left hand to play the tune!', melAI: 'AI composed', melGen: 'Tune', melMine: 'Melody notes played',
     gameOver: 'Game over!', spotEgg: 'A spotted egg – it will hatch a chick!', growEgg: 'Purple egg – a bigger basket!', shrinkEgg: 'Grey egg – it shrinks the basket, watch out!',
     paraEgg: 'Parachute egg – slow motion!', rainbowEgg: 'Rainbow egg – disco and double points!', surpriseEgg: 'Surprise egg – egg rain!',
+    gameSneeze: 'Sneeze Monster', introSneeze: 'When the monster sneezes – duck! But watch out for fake-outs!', snzDuck: 'DUCK!', snzJump: 'JUMP!', snzLowFirst: 'The monster looks down – a floor sneeze, jump!', snzBig: 'A GIANT sneeze is coming!', snzDouble: 'Double sneeze!', snzTissue: 'Raise both hands – give it a tissue!', snzTissueShort: 'tissue!', snzGotcha: 'Gotcha! Hehe!', snzNotFooled: 'Not fooled! +1', snzBless: 'Bless you!',
+    gameCoop: 'Coop Chaos', introCoop: 'Step to a side – hands up for the top shelf, hands down for the bottom!', growupEgg: 'Blue "!" egg – the chicks grow up and chase you!', chaseOn: 'The hens are cross and chasing you! Jump to shoo them!', chaseOff: 'Little chicks again!', chaseHint: 'Jump to shoo the hens!', coopBig: 'Giant basket – it catches both shelves!', boing: 'Boing!',
     chamEgg: 'The chameleon egg changes colour – catch it when it is white!', chamGood: 'You caught the chameleon! +3', chamBad: 'Yuck! A green chameleon!', shrunk: 'Oops! The basket shrank!',
     slowMo: 'Slow motion…', disco: 'DISCO! Double points!', eggRain: 'Egg rain!', hatched: 'A chick hatched!', airCatch: 'Jump +1', auto: 'Automatic (browser)', lt: 'Lietuvių', en: 'English', langNow: 'Language: English', tagline: 'Move in front of the wall – play with your whole body!', chips: '5 games  ·  2 players  ·  AI commentator  ·  no controller', stepHint: '◀ step left   ·   step right ▶',
     gamePac: 'Pac-Maze', introPac: 'Find the way out of the maze!', pacExit: 'You found the exit!', pacHint: 'Hint – follow the arrows!', pacCaught: 'Oops! A ghost caught you!', pacPower: 'The ghosts are scared – catch them!', pacMaze: 'Maze', pacAll: 'All mazes done!',
@@ -393,9 +397,10 @@ addEventListener('keydown', e => {
   if (scene === 'start') { begin(); return; }
   if (setOpen) { settingsKey(e); return; }
   const k = e.key;
+  if (game && game.kind === 'coop' && scene === 'play') { if (k === 'ArrowLeft') game.side = 0; else if (k === 'ArrowRight') game.side = 1; else if (k === 'ArrowUp') game.up = true; else if (k === 'ArrowDown') game.up = false; }
   if (k === 'ArrowLeft') { IN.kbLeft = true; IN.lane = Math.max(0, IN.lane - 1); IN.steer = IN.lane; emit('left'); e.preventDefault(); }
   else if (k === 'ArrowRight') { IN.kbRight = true; IN.lane = Math.min(2, IN.lane + 1); IN.steer = IN.lane; emit('right'); e.preventDefault(); }
-  else if (k === 'ArrowUp' || k === ' ') { if (k === 'ArrowUp') IN.kbUp = true; emit('jump'); e.preventDefault(); }
+  else if (k === 'ArrowUp' || k === ' ') { if (k === 'ArrowUp') IN.kbUp = true; if (!(k === 'ArrowUp' && game && game.kind === 'coop')) emit('jump'); e.preventDefault(); }
   else if (k === 'ArrowDown') { IN.kbSquat = true; e.preventDefault(); }
   else if (k === 'Enter') emit('hands');
   else if (k === 'Escape') { if (scene === 'menu' && menuLevel === 'worlds') menuLevel = 'games'; else if (scene !== 'calib' || P.calib || kbOnly) toMenu(); }
@@ -512,7 +517,7 @@ function tryStart() {
   if (!unlocked(P.world)) { SFX.bad(); toast(t('needStars')); speak(t('needStars'), TXT.en.needStars); return; }
   aiReset(); game = newGame(P.world); startCount();
 }
-const GAMES = ['runner', 'eggs', 'music', 'birds', 'pac'];
+const GAMES = ['runner', 'eggs', 'coop', 'sneeze', 'music', 'birds', 'pac'];
 function startPac() { aiReset(); game = newPacGame(); startCount(); }
 function startBirds() { aiReset(); game = newBirdGame(); startCount(); }
 function aiReset() { AI.events = []; AI.pending = 0; AI.phase = 'starting'; AI.gen++; }
@@ -832,6 +837,442 @@ function finishEggs() {
   for (let i = 0; i < stars; i++) SFX.star(0.6 + i * 0.45);
 }
 
+/* ---------------- COOP CHAOS: four shelves, eggs roll down, the farmer catches them on the left/right, high/low ---------------- */
+// shelf index: 0 = left top, 1 = left bottom, 2 = right top, 3 = right bottom
+const CTP = () => H * 0.12, coopGround = () => H * 0.95, COOP_EGG_R = () => 24 * F;
+function coopSlot(i) { const sd = i < 2 ? -1 : 1; return [W / 2 + sd * 2.15 * CTP(), i % 2 === 0 ? H * 0.53 : H * 0.745]; }    // basket rim centre
+function coopRamp(i) {                       // [outer top x, y, inner end x, y] of the shelf surface
+  const sd = i < 2 ? -1 : 1, [sx, sy] = coopSlot(i), x1 = sx - sd * 0.1 * CTP(), y1 = sy - H * 0.095, x0 = W / 2 + sd * W * 0.45;
+  return [x0, y1 - H * 0.12, x1, y1];
+}
+const coopHalf = () => { const G = game; return CTP() * 0.62 * (G && G.grow > 0 ? 1.5 : 1) * (G && G.shrink > 0 ? 0.6 : 1); };
+const COOP_SAY = { lt: ['Kudakuda!', 'Ko-ko!', 'Rieda!', 'Gaudyk!', 'Op-op!'], en: ['Cluck!', 'Bok bok!', 'Catch!', 'Rolling!', 'Wheee!'] };
+const COOP_WORDS = { wow: ['Oho!', 'Wow!'], oops: ['Oi!', 'Oops!'], yuck: ['Fu!', 'Yuck!'], ouch: ['Ai!', 'Ouch!'], shoo: ['Kšš!', 'Shoo!'] };
+function newCoopGame() {
+  const G = { kind: 'coop', t: 0, dur: S.eggSec + 15, side: 0, up: true, slot: 0, fx: 0, bx: 0, by: 0, face: -1, run: 0, lift: 0, jumpT: 0,
+    eggs: [], hens: [0, 1, 2, 3].map(() => ({ wob: 0, lay: null, bub: 0, say: '', puff: 0 })), nextEgg: 1.4, lastHen: -1,
+    score: 0, caught: 0, goodSpawned: 0, missed: 0, combo: 0, bestCombo: 0, missRow: 0,
+    grow: 0, shrink: 0, slow: 0, disco: 0, stink: 0, chase: 0, chaseSeen: false, seen: {}, faceKind: '', faceT: 0,
+    chicks: [], runners: [], feathers: [], splats: [], pops: [], crow: 0, pecks: 0, shoos: 0, inBasket: 0, msg: '', msgT: 0, started: false, warned: false };
+  const [sx, sy] = coopSlot(0); G.bx = sx; G.by = sy; G.fx = W / 2 - 1.4 * CTP(); return G;
+}
+function startCoop() { aiReset(); game = newCoopGame(); startCount(); }
+function coopSay(kind, d = 1.3) { const G = game; G.faceKind = kind; G.faceT = d; }
+function coopEggType(G) {
+  if (!G.chaseSeen && G.t > 20 && G.chase <= 0 && !G.eggs.some(e => e.type === 'growup')) return 'growup';
+  if (G.t > 30 && G.chase <= 0 && Math.random() < 0.05) return 'growup';
+  return eggType(G.t);
+}
+function coopFeathers(x, y, n, c) { const G = game; for (let i = 0; i < n; i++) G.feathers.push({ x, y, vx: (Math.random() - 0.5) * 500 * F, vy: -Math.random() * 400 * F, rot: Math.random() * 6, t: 1.4, c: c || '#ffffff' }); }
+function addChick(G, x, y, grown) { if (G.chicks.length < 12) G.chicks.push({ x, y, vy: -H * 0.4, ground: false, age: 0, hop: 0, dir: 1, size: grown ? 1 : 0, tgt: grown ? 1 : 0, vx: 0, peckT: 0, scared: 0 }); }
+function coopStep(dt, now, evs) {
+  const G = game;
+  if (trackOn() && !T.present && now - T.lastSeen > 1000) { pause('lost'); return; }
+  G.t += dt; const prog = Math.min(1, G.t / G.dur), tp = CTP(), tracking = trackOn() && T.present;
+  // ---- where is the basket: side from the body position, height from the hands
+  if (tracking) {
+    if (IN.pos < 0.45) G.side = 0; else if (IN.pos > 0.55) G.side = 1;
+    const handUp = (IN.lhUp && IN.lh > 0.22) || (IN.rhUp && IN.rh > 0.22), handDown = !IN.lhUp && !IN.rhUp;
+    if (handUp) G.up = true; else if (handDown) G.up = false;
+  } else {
+    if (IN.kbLeft) G.side = 0; if (IN.kbRight) G.side = 1;
+    if (IN.kbUp) G.up = true; if (IN.kbSquat) G.up = false;
+  }
+  G.slot = G.side * 2 + (G.up ? 0 : 1);
+  const [sx, sy] = coopSlot(G.slot), fxT = W / 2 + (G.side ? 1 : -1) * 1.4 * tp, ox = G.fx;
+  G.fx += (fxT - G.fx) * Math.min(1, dt * 12); G.run += Math.abs(G.fx - ox) * 0.04 / F; G.face = G.side ? 1 : -1;
+  G.bx += (sx - G.bx) * Math.min(1, dt * 16); G.by += (sy - G.by) * Math.min(1, dt * 16);
+  // jump: farmer hops and shoos chasing hens away
+  for (const e of evs) if (e === 'jump') {
+    G.jumpT = 0.6; SFX.jump();
+    if (G.chase > 0) { let n = 0; G.chicks.forEach(c => { if (c.size > 0.5 && Math.abs(c.x - G.fx) < 3 * tp) { c.scared = 0.9; c.vx = Math.sign(c.x - G.fx || 1) * W * 0.5; n++; } });
+      if (n) { G.shoos += n; G.score += n; coopSay('shoo', 1); SFX.squawk(); G.pops.push({ s: '+' + n, t: 1, c: '#80d8ff' }); coopFeathers(G.fx, coopGround() - tp, 10); aiEvent('jumped and shooed the chasing hens away', 1); } }
+  }
+  G.jumpT = Math.max(0, G.jumpT - dt); G.lift = G.jumpT > 0 ? Math.sin(Math.PI * G.jumpT / 0.6) * 0.5 * tp : 0;
+  for (const k of ['grow', 'shrink', 'slow', 'disco', 'stink', 'msgT', 'faceT', 'crow']) G[k] = Math.max(0, G[k] - dt);
+  // ---- hens lay eggs onto their shelf
+  G.nextEgg -= dt;
+  const busy = G.eggs.filter(e => !e.done).length, maxEggs = 2 + Math.floor(prog * 3);
+  if (G.nextEgg <= 0 && G.t < G.dur - 3 && busy < maxEggs) {
+    const free = [0, 1, 2, 3].filter(i => !G.hens[i].lay && i !== G.lastHen && !G.eggs.some(e => e.ramp === i && e.s < 0.35));
+    if (free.length) { const i = pick(free), h = G.hens[i]; h.wob = 0.6; h.lay = coopEggType(G); G.lastHen = i; SFX.cluck();
+      if (Math.random() < 0.4 || h.lay !== 'white') { h.bub = 1.1; h.say = pick(COOP_SAY[S.lang] || COOP_SAY.en); } }
+    G.nextEgg = lerp(1.9, 0.85, prog) * (0.8 + Math.random() * 0.4);
+  }
+  G.hens.forEach((h, i) => {
+    h.bub = Math.max(0, h.bub - dt); h.puff = Math.max(0, h.puff - dt);
+    if (!h.lay) return; h.wob -= dt;
+    if (h.wob <= 0) { const type = h.lay; h.lay = null; coopAddEgg(G, i, type, lerp(3.3, 2.0, prog));
+      if (type === 'gold') say('golden'); if (type === 'rotten' && !G.warned) { G.warned = true; say('rottenWarn'); }
+      const intro = { spot: 'spotEgg', grow: 'growEgg', shrink: 'shrinkEgg', para: 'paraEgg', rainbow: 'rainbowEgg', surprise: 'surpriseEgg', chameleon: 'chamEgg', growup: 'growupEgg' }[type];
+      if (intro && !G.seen[type]) { G.seen[type] = true; say(intro); showMsg(t(intro), 2.4); } }
+  });
+  // ---- eggs roll down the shelf, drop off the end, and land in the basket (or on the floor)
+  const edt = dt * (G.slow > 0 ? 0.45 : 1), r = COOP_EGG_R();
+  for (const e of G.eggs) {
+    if (e.type === 'chameleon') e.green = Math.floor((G.t - e.born) / 0.75) % 2 === 1;
+    const [x0, y0, x1, y1] = coopRamp(e.ramp);
+    if (e.s < 1) { e.s = Math.min(1, e.s + edt / e.roll); e.x = lerp(x0, x1, e.s); e.y = lerp(y0, y1, e.s) - r * (e.type === 'mini' ? 0.7 : 1); e.rot += (e.ramp < 2 ? 1 : -1) * edt * 5.5 / Math.max(0.6, e.roll / 2.5);
+      if (e.s >= 1) { e.vy = 60 * F; e.vx = (e.ramp < 2 ? 1 : -1) * 70 * F; SFX.plop && Math.random() < 0.3 && SFX.plop(); } continue; }
+    e.vy += H * 2.2 * edt; e.y += e.vy * edt; e.x += e.vx * edt; e.rot += (e.ramp < 2 ? 1 : -1) * edt * 6;
+    const [, ry] = coopSlot(e.ramp), side = e.ramp < 2 ? 0 : 1;
+    const inSlot = G.slot === e.ramp || (G.grow > 0 && G.side === side);
+    if (!e.done && !e.passed && e.y >= ry - 4 * F) {
+      e.passed = true;
+      if (inSlot && Math.abs(G.bx - e.x) < coopHalf() + 26 * F && Math.abs(G.by - ry) < H * 0.08) {
+        if (G.shrink > 0 && Math.random() < 0.4 && !['rotten'].includes(e.type) && !(e.type === 'chameleon' && e.green)) {   // tiny basket: boing, it bounces out
+          e.vy = -H * 0.9; e.vx = -(e.vx || 0) * 2.5; SFX.boing(); coopSay('oops'); G.pops.push({ s: t('boing'), t: 1, c: '#b0bec5' });
+        } else { e.done = true; e.dead = true; coopCatch(e); }
+      }
+    }
+    if (!e.done && e.y > coopGround() - 6 * F) {
+      e.done = true; e.dead = true;
+      const bad = e.type === 'rotten' || (e.type === 'chameleon' && e.green);
+      G.splats.push({ x: e.x, type: bad ? 'rotten' : e.type === 'gold' ? 'gold' : 'white', t: 2, word: Math.random() < 0.5 ? (S.lang === 'lt' ? 'Pliumpt!' : 'Splat!') : '' });
+      if (EGG_GOOD.includes(e.type) || e.type === 'growup') {
+        G.missed++; G.combo = 0; G.missRow++; SFX.splat();
+        if (Math.random() < 0.55) { G.runners.push({ x: e.x, y: coopGround(), vx: (e.x < W / 2 ? -1 : 1) * W * (0.25 + Math.random() * 0.15), t: 0 }); setTimeout(SFX.peep, 200); }
+        if (G.missRow === 3) { aiEvent('three eggs in a row went splat on the floor and the chicks ran away', 1); coopSay('oops'); }
+      }
+    }
+  }
+  G.eggs = G.eggs.filter(e => !e.dead);
+  // ---- chicks follow the farmer; after a grow-up egg they become big hens and chase him
+  if (G.chase > 0) { G.chase -= dt; if (G.chase <= 0) { G.chicks.forEach(c => { c.tgt = 0; coopFeathers(c.x, coopGround() - tp * 0.5, 6, '#fff59d'); }); SFX.peep(); showMsg('🐥 ' + t('chaseOff'), 1.8); say('chaseOff'); aiEvent('the big hens turned back into little chicks', 1); } }
+  G.chicks.forEach((c, i) => {
+    c.age += dt; c.size += (c.tgt - c.size) * Math.min(1, dt * 2.5); c.peckT = Math.max(0, c.peckT - dt); c.scared = Math.max(0, c.scared - dt);
+    if (!c.ground) { c.vy += H * 1.6 * dt; c.y += c.vy * dt; if (c.y >= coopGround()) { c.y = coopGround(); c.ground = true; } }
+    if (G.chase > 0 && c.size > 0.4) {             // chase!
+      if (c.scared > 0) { c.x += c.vx * dt; c.vx *= 0.9; c.hop = Math.abs(Math.sin(now / 60 + i)) * 40 * F; }
+      else { const dx = G.fx - c.x, spd = W * (0.16 + 0.03 * (i % 3)); c.dir = Math.sign(dx) || 1; c.x += Math.sign(dx) * Math.min(Math.abs(dx), spd * dt); c.hop = Math.abs(Math.sin(now / 80 + i)) * 18 * F;
+        if (Math.abs(dx) < 0.55 * tp && c.peckT <= 0 && G.lift < 0.2 * tp) {
+          c.peckT = 2.6; G.pecks++; G.score = Math.max(0, G.score - 1); coopSay('ouch', 1); SFX.squawk(); G.pops.push({ s: '−1', t: 1, c: '#ff8a80' }); coopFeathers(G.fx, coopGround() - 1.5 * tp, 6, '#ffccbc');
+          c.scared = 0.35; c.vx = -Math.sign(dx || 1) * W * 0.25; if (G.pecks === 1) aiEvent('a big hen pecked the farmer on the bottom! (-1)', 2); } }
+    } else {                                      // follow in a line behind the farmer
+      const tgt = Math.max(W * 0.04, Math.min(W * 0.96, G.fx - G.face * (0.9 * tp + i * 0.45 * tp))), dx = tgt - c.x;
+      c.x += dx * Math.min(1, dt * 4); if (Math.abs(dx) > 3 * F) c.dir = Math.sign(dx);
+      c.hop = G.disco > 0 ? Math.abs(Math.sin(now / 120 + i * 0.8)) * 22 * F : Math.abs(dx) > 6 * F ? Math.abs(Math.sin(now / 90 + i)) * 10 * F : 0;
+      if (Math.random() < dt * 0.12) SFX.peep();
+    }
+    c.x = Math.max(W * 0.02, Math.min(W * 0.98, c.x));
+  });
+  G.runners.forEach(rn => { rn.t += dt; rn.x += rn.vx * dt; }); G.runners = G.runners.filter(rn => rn.x > -60 * F && rn.x < W + 60 * F);
+  G.feathers.forEach(f => { f.t -= dt; f.vy += 600 * F * dt; f.vx *= 0.97; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += dt * 4; }); G.feathers = G.feathers.filter(f => f.t > 0);
+  G.splats.forEach(p => p.t -= dt); G.splats = G.splats.filter(p => p.t > 0);
+  G.pops.forEach(p => p.t -= dt); G.pops = G.pops.filter(p => p.t > 0);
+  if (G.t >= G.dur && !G.eggs.length) finishCoop();
+}
+function coopAddEgg(G, ramp, type, roll) {
+  const extra = type === 'gold' ? 0.85 : type === 'para' ? 1.4 : 1;
+  G.eggs.push({ ramp, type, s: 0, roll: roll * extra * (0.9 + Math.random() * 0.2), x: 0, y: 0, vy: 0, vx: 0, rot: 0, born: G.t });
+  if (EGG_GOOD.includes(type) || type === 'growup') G.goodSpawned++;
+}
+function coopCatch(e) {
+  const G = game, bad = e.type === 'rotten' || (e.type === 'chameleon' && e.green), sideTxt = (e.ramp < 2 ? 'left ' : 'right ') + (e.ramp % 2 ? 'bottom' : 'top');
+  G.missRow = 0;
+  if (bad) { aiEvent(e.type === 'chameleon' ? 'caught the chameleon egg while it was green – stinky! (-3)' : 'caught a stinky rotten egg (-3)', 2);
+    G.score = Math.max(0, G.score - 3); G.combo = 0; G.stink = 1.8; SFX.bad(); coopSay('yuck', 1.8); showMsg(e.type === 'chameleon' ? t('chamBad') : t('rotten'), 1.5); G.pops.push({ s: '−3', t: 1, c: '#aed581' }); return; }
+  if (e.type === 'shrink') { G.shrink = 7; G.grow = 0; SFX.bad(); tone(700, 0.5, 'sine', 0.12, -550); coopSay('oops'); say('shrunk'); showMsg('🔽 ' + t('shrunk'), 1.6); aiEvent('caught the grey shrinking egg – the basket became tiny and eggs bounce out', 2); return; }
+  let pts = { gold: 5, spot: 3, chameleon: 3, surprise: 2, growup: 3 }[e.type] || 1;
+  if (G.disco > 0) pts *= 2;
+  G.score += pts; G.caught++; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo);
+  if (G.combo > 0 && G.combo % 5 === 0) { G.crow = 2.2; tone(500, 0.25, 'sawtooth', 0.08, 300); tone(800, 0.6, 'sawtooth', 0.08, -200, 0.25); aiEvent(`a ${G.combo}-egg streak – the rooster crows`, 1); }
+  if (e.type === 'gold') { aiEvent('caught a shiny golden egg (+5)', 2); coopSay('wow'); }
+  if (e.type === 'chameleon') { aiEvent('caught the chameleon egg while it was white (+3)', 2); showMsg(t('chamGood'), 1.4); coopSay('wow'); }
+  if (e.type === 'grow') { G.grow = 8; G.shrink = 0; SFX.power(); say('big'); showMsg('🔼 ' + t('coopBig'), 1.8); aiEvent('caught the purple egg – the huge basket now catches both shelves on one side', 2); coopSay('wow'); }
+  if (e.type === 'para') { G.slow = 6; SFX.power(); say('slowMo'); showMsg('🪂 ' + t('slowMo'), 1.6); aiEvent('caught the parachute egg – slow motion', 2); }
+  if (e.type === 'rainbow') { G.disco = 8; SFX.good(); say('disco'); showMsg('🌈 ' + t('disco'), 1.8); aiEvent('caught the rainbow egg – DISCO, double points, everybody dances', 2); coopSay('wow'); }
+  if (e.type === 'surprise') { SFX.gold(); say('eggRain'); showMsg('🎁 ' + t('eggRain'), 1.6); aiEvent('caught the surprise egg – eggs pour down all four shelves', 2);
+    [0, 1, 2, 3, 0, 2].forEach((rp, k) => setTimeout(() => { if (game === G && scene === 'play') coopAddEgg(G, (rp + G.slot) % 4, Math.random() < 0.25 ? 'gold' : 'mini', 1.6 + k * 0.15); }, k * 300)); }
+  if (e.type === 'spot') { addChick(G, G.bx, G.by, G.chase > 0); SFX.peep(); setTimeout(SFX.peep, 120); SFX.good(); showMsg('🐣 ' + t('hatched'), 1.4);
+    aiEvent(`caught a spotted egg on the ${sideTxt} shelf – a chick hatched and follows the farmer (chicks: ${G.chicks.length})`, 2); }
+  else G.inBasket++;
+  if (e.type === 'growup') {
+    G.chaseSeen = true; G.chase = 10; G.pecks = 0; SFX.power(); tone(220, 0.8, 'sawtooth', 0.1, -120);
+    while (G.chicks.length < 3) { const h = Math.floor(Math.random() * 4), [x0, y0] = coopRamp(h); addChick(G, x0, y0, false); G.hens[h].puff = 0.6; }
+    G.chicks.forEach(c => { c.tgt = 1; c.peckT = 1.2; }); showMsg('🐔💢 ' + t('chaseOn'), 2.4); say('chaseOn'); coopSay('oops', 1.5);
+    aiEvent('caught the grow-up egg – all the chicks grew into big angry hens and now chase the farmer! Jump to shoo them, or run to the other side', 3);
+  }
+  if (e.type === 'gold') SFX.gold(); else if (!['spot', 'grow', 'para', 'rainbow', 'surprise', 'growup'].includes(e.type)) SFX.coin();
+  G.pops.push({ s: '+' + pts, t: 1, c: e.type === 'gold' ? '#ffd54f' : e.type === 'spot' ? '#ffb74d' : G.disco > 0 ? `hsl(${(performance.now() / 5) % 360},90%,70%)` : '#fff' });
+}
+function finishCoop() {
+  const G = game, ratio = G.goodSpawned ? G.caught / G.goodSpawned : 0;
+  const stars = 1 + (ratio >= 0.45 ? 1 : 0) + (ratio >= 0.75 ? 1 : 0), record = G.score > (P.coopBest || 0) && G.score > 0;
+  P.coopBest = Math.max(P.coopBest || 0, G.score); P.coopStars = Math.min(999, (P.coopStars || 0) + stars); P.coins += G.score; persist();
+  resultData = { stars, coins: G.score, newWorld: false, record };
+  scene = 'results'; resT = 0; aiRoundEnd(); say(record ? 'record' : 'roundOver');
+  for (let i = 0; i < stars; i++) SFX.star(0.6 + i * 0.45);
+}
+/* the farmer holding the basket out to one side, high or low */
+function coopJoints(G, tp) {
+  const J = defaultJoints({ lhUp: false, rhUp: false, sq: false }, tp), hipY = coopGround() - 1.2 * tp - G.lift, sd = G.face;
+  const half = coopHalf(), hy = G.by + half * 0.45 - hipY, hx = G.bx - G.fx;      // the hands hold the basket's sides
+  const shN = sd < 0 ? 'L' : 'R', shF = sd < 0 ? 'R' : 'L';
+  J['wr' + shN] = [hx + sd * half * 0.5, hy]; J['wr' + shF] = [hx - sd * half * 0.5, hy];
+  [shN, shF].forEach(k => { const s0 = J['sh' + k], w0 = J['wr' + k]; J['el' + k] = [(s0[0] + w0[0]) / 2 - sd * 0.12 * tp, (s0[1] + w0[1]) / 2 + 0.18 * tp]; });
+  J.nose = [sd * 0.12 * tp, -1.45 * tp];
+  const sw = Math.sin(G.run) * 0.3 * tp * Math.min(1, Math.abs(G.fx - (W / 2 + G.face * 1.4 * tp)) / (0.3 * tp));
+  J.anL[0] += sw; J.anR[0] -= sw; J.knL[0] += sw * 0.5; J.knR[0] -= sw * 0.5;
+  if (G.lift > 0) { J.knL[1] -= 0.15 * tp; J.knR[1] -= 0.15 * tp; J.anL[1] -= 0.2 * tp; J.anR[1] -= 0.2 * tp; }
+  return { J, hipY };
+}
+
+/* ---------------- SNEEZE MONSTER: duck when it sneezes high, jump when it sneezes low, and don't fall for the fake-outs ---------------- */
+const SNZ = { lt: { ah: ['A...', 'A-a...', 'A-A-AAA...', 'A-A-A-AAAA...'], choo: 'APČI!', nope: '...ne!' }, en: { ah: ['Ah...', 'Ah-ah...', 'AH-AH-AAAH...', 'AH-AH-AH-AAAAH...'], choo: 'ACHOO!', nope: '...nope!' } };
+const SNZ_SAY = { lt: { thanks: 'Ačiū!', oops: 'Oi, atsiprašau!', hehe: 'Cha cha!', tickle: 'Kutena...', sorry: 'Ups!' }, en: { thanks: 'Thank you!', oops: 'Oops, sorry!', hehe: 'Hehe!', tickle: 'Tickly...', sorry: 'Whoops!' } };
+const snzTP = () => H * 0.13, snzGround = () => H * 0.93, snzR = () => H * 0.25;
+const snzL = () => SNZ[S.lang] || SNZ.en, snzW = k => (SNZ_SAY[S.lang] || SNZ_SAY.en)[k];
+function newSneezeGame() {
+  return { kind: 'sneeze', t: 0, dur: S.eggSec, side: -1, mx: W * 0.2, hop: 0, phase: 'idle', pt: 0, next: 1.8, ah: 0, ahs: 3, ahDur: 0.8,
+    plan: null, blast: null, tissue: null, handsT: 0, ducked: false, jumpT: 0, gooT: 0, slipT: 0,
+    score: 0, dodged: 0, hits: 0, sneezes: 0, fakes: 0, notFooled: 0, gotcha: 0, honks: 0, combo: 0, bestCombo: 0, sinceSwap: 0,
+    goo: [], conf: [], pops: [], bubble: '', bubbleT: 0, kidSay: '', kidSayT: 0, mood: 'calm', moodT: 0, shake: 0, msg: '', msgT: 0, seen: {}, started: false };
+}
+function startSneeze() { aiReset(); game = newSneezeGame(); startCount(); }
+const snzDuck = () => IN.squat || IN.kbSquat;
+const snzAir = G => G.jumpT > 0 || (trackOn() && T.present && GS.rise > C.jumpThr * 0.6);
+const snzSfx = {
+  ah: k => tone(240 + k * 110, 0.5, 'triangle', 0.1, 220),
+  choo: big => { const a = audio(); if (!a || !S.sound || !noiseBuf) return; noise(a.currentTime, big ? 0.75 : 0.45, big ? 1 : 0.7, 'bandpass', big ? 1200 : 1800); tone(700, 0.35, 'sawtooth', 0.12, -520); },
+  squelch: () => { tone(170, 0.32, 'sine', 0.22, -100); tone(95, 0.28, 'square', 0.06, -35, 0.06); },
+  raspberry: () => { for (let i = 0; i < 8; i++) tone(105 + (i % 2) * 25, 0.07, 'sawtooth', 0.11, 0, i * 0.055); },
+  giggle: () => [880, 1046, 880, 1175, 988].forEach((f, i) => tone(f, 0.08, 'sine', 0.08, 0, i * 0.085)),
+  honk: () => { tone(190, 0.55, 'square', 0.12, -50); tone(250, 0.5, 'square', 0.07, -70, 0.04); }
+};
+function snzSay(G, k, d = 1.4) { G.bubble = snzW(k); G.bubbleT = d; }
+function snzPlan(G, prog) {
+  const P0 = { low: G.sneezes >= 2 && Math.random() < 0.18 + 0.2 * prog, fake: G.sneezes >= 2 && Math.random() < 0.16 + 0.16 * prog, big: false, double: false, tissue: false };
+  if (!P0.fake) { P0.big = Math.random() < 0.15; P0.double = !P0.big && prog > 0.25 && Math.random() < 0.2; P0.tissue = G.sneezes >= 3 && Math.random() < 0.16; }
+  if (!G.seen.fake && G.sneezes === 3) P0.fake = true;           // make sure every round has at least one fake-out early on
+  if (!G.seen.low && G.sneezes === 5 && !P0.fake) P0.low = true;
+  if (!G.seen.tissue && G.sneezes >= 4 && !P0.fake && !P0.low) { P0.tissue = true; P0.double = false; }
+  return P0;
+}
+function sneezeStep(dt, now, evs) {
+  const G = game;
+  if (trackOn() && !T.present && now - T.lastSeen > 1000) { pause('lost'); return; }
+  G.t += dt; const prog = Math.min(1, G.t / G.dur), tp = snzTP();
+  for (const e of evs) if (e === 'jump') { G.jumpT = 0.75; }
+  for (const k of ['jumpT', 'gooT', 'slipT', 'bubbleT', 'kidSayT', 'moodT', 'shake', 'msgT']) G[k] = Math.max(0, G[k] - dt);
+  if (G.moodT <= 0) G.mood = 'calm';
+  // monster hops to the other side now and then
+  const tx = W / 2 + G.side * W * 0.3; G.mx += (tx - G.mx) * Math.min(1, dt * 3); G.hop = Math.abs(G.mx - tx) > 8 * F ? Math.abs(Math.sin(G.t * 9)) * 50 * F : 0;
+  G.pt += dt;
+  if (G.phase === 'idle') {
+    if (G.pt >= G.next && G.t < G.dur - 2.5 && Math.abs(G.mx - tx) < 10 * F) {
+      if (G.sinceSwap >= 4 && Math.random() < 0.5) { G.side = -G.side; G.sinceSwap = 0; G.pt = G.next - 1.2; SFX.boing(); return; }
+      G.plan = snzPlan(G, prog); G.phase = 'windup'; G.pt = 0; G.ah = 0; G.ducked = false;
+      G.ahs = 2 + rnd(2) + (G.plan.big ? 1 : 0); G.ahDur = lerp(0.95, 0.68, prog); snzSfx.ah(0);
+      if (G.plan.low && !G.seen.low) { G.seen.low = true; showMsg('⬆ ' + t('snzLowFirst'), 2.4); say('snzLowFirst'); }
+      if (G.plan.big && !G.seen.big) { G.seen.big = true; showMsg('💥 ' + t('snzBig'), 2); }
+      if (G.plan.tissue) { G.tissue = { y: -80 * F, given: false, fly: 0 }; G.handsT = 0; if (!G.seen.tissue) { G.seen.tissue = true; showMsg('🧻 ' + t('snzTissue'), 2.6); say('snzTissue'); } }
+    }
+  } else if (G.phase === 'windup') {
+    if (snzDuck() || snzAir(G)) G.ducked = true; else if (G.pt < G.ahDur * (G.ahs - 1)) G.ducked = false;    // only ducking near the end counts as "fooled"
+    const a = Math.floor(G.pt / G.ahDur);
+    if (a > G.ah && a < G.ahs) { G.ah = a; snzSfx.ah(a); }
+    // tissue: both hands up while the box is there -> the monster blows its nose instead
+    if (G.tissue && !G.tissue.given) {
+      G.tissue.y += (H * 0.3 - G.tissue.y) * Math.min(1, dt * 4);
+      const hands = (IN.lhUp && IN.rhUp) || IN.kbLH || IN.kbRH || evs.includes('hands');
+      G.handsT = hands ? G.handsT + dt : 0;
+      if (G.handsT > 0.25) {
+        G.tissue.given = true; G.plan.double = false; G.honks++; G.score += 2; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo); G.phase = 'honk'; G.pt = 0;
+        snzSfx.honk(); setTimeout(snzSfx.honk, 260); G.mood = 'happy'; G.moodT = 1.6; snzSay(G, 'thanks', 1.6); G.pops.push({ s: '+2 🧻', t: 1.2, c: '#80d8ff' });
+        aiEvent('gave the monster a tissue with both hands up – it blew its nose with a loud HONK instead of sneezing (+2)', 2); return;
+      }
+    }
+    if (G.pt >= G.ahDur * G.ahs) {
+      G.pt = 0;
+      if (G.plan.fake) { G.phase = 'fake'; G.fakes++; G.seen.fake = true; G.mood = 'grin'; G.moodT = 1.6; snzSfx.giggle(); }
+      else { G.phase = 'choo'; G.sneezes++; G.sinceSwap++; snzBlast(G); }
+    }
+  } else if (G.phase === 'fake') {
+    if (snzDuck() || snzAir(G)) G.ducked = true;
+    if (G.pt > 0.55 && G.ducked !== 'done') {
+      if (G.ducked) { G.gotcha++; snzSfx.raspberry(); G.combo = 0; showMsg('😜 ' + t('snzGotcha'), 1.8); snzSay(G, 'hehe', 1.5); G.mood = 'laugh'; G.moodT = 1.5;
+        aiEvent('the monster faked a sneeze ("…nope!") and the child ducked for nothing – GOTCHA!', 2); }
+      else { G.notFooled++; G.score += 1; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo); SFX.good(); showMsg('😎 ' + t('snzNotFooled'), 1.6); G.pops.push({ s: '+1', t: 1, c: '#69f0ae' });
+        aiEvent('the monster faked a sneeze but the child was not fooled and stayed standing (+1)', 2); }
+      G.ducked = 'done';
+    }
+    if (G.pt > 1.5) { G.phase = 'idle'; G.pt = 0; G.next = lerp(1.8, 1.0, prog) * (0.8 + Math.random() * 0.5); }
+  } else if (G.phase === 'choo' || G.phase === 'honk') {
+    if (G.phase === 'honk' && G.tissue) { G.tissue.fly = Math.min(1, G.tissue.fly + dt * 3); }
+    if (G.pt > (G.phase === 'honk' ? 1.6 : 0.9) && (!G.blast || G.blast.done)) {
+      if (G.plan && G.plan.double === true) { G.plan.double = 'done'; G.plan.big = false; G.phase = 'windup'; G.pt = 0; G.ah = 0; G.ahs = 1; G.ahDur = 0.55; G.ducked = false; snzSfx.ah(2);
+        if (!G.seen.double) { G.seen.double = true; showMsg('‼️ ' + t('snzDouble'), 1.6); } }
+      else { G.phase = 'idle'; G.pt = 0; G.tissue = null; G.next = lerp(1.8, 1.0, prog) * (0.8 + Math.random() * 0.5); }
+    }
+  }
+  // the blast flies across; when its front reaches the child it is decided
+  const B = G.blast;
+  if (B) {
+    B.t += dt; B.x += B.vx * dt;
+    const d = (B.x - W / 2) * Math.sign(B.vx);                 // how far the front is past the child
+    if (!B.done && d > -0.4 * tp && (B.low ? snzAir(G) : snzDuck())) B.safe = true;
+    if (!B.done && d > 0.8 * tp) {
+      B.done = true;
+      const safe = B.safe, pts = B.big ? 3 : 1;
+      if (safe) { G.dodged++; G.score += pts; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo); SFX.coin(); G.pops.push({ s: '+' + pts, t: 1, c: B.big ? '#ffd54f' : '#fff' });
+        G.kidSay = t('snzBless'); G.kidSayT = 1.3; setTimeout(() => { if (game === G) snzSay(G, 'thanks', 1.2); }, 450);
+        if (G.combo > 0 && G.combo % 5 === 0) { G.score += 2; SFX.good(); G.pops.push({ s: `×${G.combo} +2`, t: 1.3, c: '#ffeb3b' }); snzConfetti(G); aiEvent(`dodged ${G.combo} sneezes in a row – confetti!`, 1); }
+        aiEvent(B.low ? 'jumped over a low floor sneeze' : B.big ? 'ducked under a GIANT sneeze (+3)' : 'ducked under the sneeze', 1); }
+      else { G.hits++; G.combo = 0; G.gooT = 3; snzSfx.squelch(); snzGoo(G, B); G.mood = 'oops'; G.moodT = 1.6; snzSay(G, 'oops', 1.6); G.kidSay = S.lang === 'lt' ? 'Fui!' : 'Ewww!'; G.kidSayT = 1.4;
+        if (B.low) G.slipT = 1.4; G.shake = 0.4;
+        aiEvent(B.low ? 'did not jump – the floor sneeze made the shoes all slimy and slippery' : 'got splattered with green monster sneeze goo – ewww!', 2); }
+    }
+    if (B.x < -W * 0.4 || B.x > W * 1.4) G.blast = null;
+  }
+  G.goo.forEach(d => { d.t += dt; d.y += d.vy * dt; d.vy = Math.min(d.vy + 20 * F * dt, 60 * F); }); G.goo = G.goo.filter(d => d.t < d.life);
+  G.conf.forEach(c => { c.t -= dt; c.vy += 900 * F * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += dt * 8; }); G.conf = G.conf.filter(c => c.t > 0);
+  G.pops.forEach(p => p.t -= dt); G.pops = G.pops.filter(p => p.t > 0);
+  if (G.t >= G.dur && G.phase === 'idle' && !G.blast) finishSneeze();
+}
+const snzHighY = G => (G.headY == null ? snzGround() - 2.65 * snzTP() : G.headY) - 0.25 * snzTP();   // aim at the child's standing head
+function snzNose(G) { const R = snzR(); return [G.mx - G.side * R * 0.78, snzGround() - R * 1.25 - G.hop]; }
+function snzBlast(G) {
+  const tp = snzTP(), [nx] = snzNose(G), low = !!G.plan.low, big = !!G.plan.big;
+  G.blast = { x: nx, x0: nx, vx: -G.side * W * (big ? 0.5 : 0.6), y: low ? snzGround() - 0.25 * tp : snzHighY(G), low, big, t: 0, done: false, seed: Math.random() * 100 };
+  snzSfx.choo(big); G.mood = 'sneeze'; G.moodT = 0.7; G.shake = big ? 0.6 : 0.3; if (G.tissue) G.tissue.blown = true;
+}
+function snzGoo(G, B) {
+  const n = B.big ? 16 : 10;
+  for (let i = 0; i < n; i++) G.goo.push({ x: B.low ? W / 2 + (Math.random() - 0.5) * W * 0.35 : W * (0.15 + Math.random() * 0.7), y: B.low ? snzGround() - Math.random() * 40 * F : H * (0.12 + Math.random() * 0.6),
+    r: (30 + Math.random() * 50) * F * (B.big ? 1.3 : 1), vy: (4 + Math.random() * 14) * F, t: 0, life: 2.6 + Math.random() * 1.4, k: Math.random() * 10 });
+}
+function snzConfetti(G) { for (let i = 0; i < 60; i++) G.conf.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 1400 * F, vy: -Math.random() * 1100 * F, rot: Math.random() * 6, t: 1.8, c: `hsl(${rnd(360)},90%,60%)` }); }
+function finishSneeze() {
+  const G = game; G.mood = 'happy'; G.moodT = 99; G.blast = null; G.goo = [];
+  const tries = G.dodged + G.hits + G.gotcha, ratio = tries ? (G.dodged + G.notFooled * 0.5) / tries : 0;
+  const stars = 1 + (ratio >= 0.5 ? 1 : 0) + (ratio >= 0.8 ? 1 : 0), record = G.score > (P.sneezeBest || 0) && G.score > 0;
+  P.sneezeBest = Math.max(P.sneezeBest || 0, G.score); P.sneezeStars = Math.min(999, (P.sneezeStars || 0) + stars); P.coins += G.score; persist();
+  resultData = { stars, coins: G.score, newWorld: false, record };
+  scene = 'results'; resT = 0; aiRoundEnd(); say(record ? 'record' : 'roundOver');
+  for (let i = 0; i < stars; i++) SFX.star(0.6 + i * 0.45);
+}
+
+/* ---- sneeze monster drawing ---- */
+function drawPlayroom(now) {
+  const gy = snzGround(), gr = g.createLinearGradient(0, 0, 0, gy); gr.addColorStop(0, '#4db6ac'); gr.addColorStop(1, '#80cbc4'); g.fillStyle = gr; g.fillRect(0, 0, W, gy);
+  g.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 14; i++) { const x = (hash(i * 17) / 1000) * W, y = (hash(i * 29) / 1000) * gy * 0.8; emoji(['⭐', '🌙', '☁️'][i % 3], x, y, 34 * F); }
+  const wx = W / 2, wy = H * 0.22, ww = W * 0.14, wh = H * 0.2; g.fillStyle = '#bbdefb'; g.fillRect(wx - ww / 2, wy - wh / 2, ww, wh);
+  g.fillStyle = '#fff59d'; circ(wx + ww * 0.22, wy - wh * 0.15, 22 * F); g.strokeStyle = '#6d4c41'; g.lineWidth = 10 * F; g.strokeRect(wx - ww / 2, wy - wh / 2, ww, wh);
+  g.lineWidth = 5 * F; g.beginPath(); g.moveTo(wx, wy - wh / 2); g.lineTo(wx, wy + wh / 2); g.moveTo(wx - ww / 2, wy); g.lineTo(wx + ww / 2, wy); g.stroke();
+  g.fillStyle = '#a1887f'; g.fillRect(0, gy, W, H - gy); g.fillStyle = 'rgba(0,0,0,.12)'; for (let x = 0; x < W; x += 90 * F) g.fillRect(x, gy, 3 * F, H - gy);
+  g.fillStyle = '#ef9a9a'; ell(W / 2, gy + (H - gy) * 0.45, W * 0.22, (H - gy) * 0.35);
+}
+function drawMonster(x, y, R, side, G, now) {
+  // x, y = feet centre; side = -1 on the left (faces right), +1 on the right (faces left)
+  const f = -side, mood = G ? G.mood : 'calm', ph = G ? G.phase : 'idle';
+  const swell = G && ph === 'windup' ? Math.min(1, (G.pt / (G.ahDur * G.ahs))) : 0, sneeze = mood === 'sneeze';
+  const breathe = 1 + Math.sin(now / 400) * 0.02 + swell * 0.08, cy = y - R * 0.95;
+  g.save(); g.translate(x, cy); if (sneeze) g.rotate(f * -0.12); else if (swell) g.rotate(f * swell * 0.12);
+  // feet + body + fur
+  g.fillStyle = '#6a1b9a'; ell(-R * 0.4, R * 0.88, R * 0.3, R * 0.14); ell(R * 0.4, R * 0.88, R * 0.3, R * 0.14);
+  g.fillStyle = '#8e24aa'; for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; circ(Math.cos(a) * R * 0.86 * breathe, Math.sin(a) * R * 0.9 * breathe, R * 0.16); }
+  ell(0, 0, R * 0.88 * breathe, R * 0.92 * breathe);
+  g.fillStyle = '#ce93d8'; ell(f * R * 0.08, R * 0.35, R * 0.48, R * 0.42);
+  // horns + arms
+  g.fillStyle = '#fff3e0'; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * R * 0.45, -R * 0.72); g.lineTo(s * R * 0.62, -R * 1.18); g.lineTo(s * R * 0.25, -R * 0.82); g.fill(); });
+  g.fillStyle = '#8e24aa'; const armUp = mood === 'happy' || mood === 'laugh' ? -R * 0.35 : 0;
+  ell(f * R * 0.85, R * 0.25 + armUp, R * 0.2, R * 0.13); ell(-f * R * 0.88, R * 0.25 + armUp * 0.5, R * 0.2, R * 0.13);
+  // eyes: look at the child, down for a low sneeze, squeeze shut just before the sneeze
+  const look = G && G.plan && G.plan.low && (ph === 'windup' || sneeze) ? 1 : 0, shut = sneeze || (ph === 'windup' && swell > 0.8) || mood === 'laugh';
+  const blink = !shut && Math.sin(now / 1700) > 0.985;
+  [-0.28, 0.28].forEach((ex, i) => { const exx = (ex + f * 0.12) * R, eyy = -R * 0.38, er = R * (i === (f > 0 ? 1 : 0) ? 0.2 : 0.17);
+    if (shut || blink) { g.strokeStyle = '#1a0033'; g.lineWidth = R * 0.05; g.beginPath(); g.arc(exx, eyy, er * 0.8, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); return; }
+    g.fillStyle = '#fff'; circ(exx, eyy, er); g.fillStyle = '#1a0033'; circ(exx + f * er * 0.35, eyy + er * (0.1 + look * 0.45) + (mood === 'oops' ? -er * 0.3 : 0), er * 0.5);
+    g.fillStyle = '#fff'; circ(exx + f * er * 0.45, eyy - er * 0.1 + look * er * 0.4, er * 0.15); });
+  if (mood === 'oops') { g.strokeStyle = '#1a0033'; g.lineWidth = R * 0.04; [-0.28, 0.28].forEach(ex => { g.beginPath(); g.moveTo((ex + f * 0.12) * R - R * 0.14, -R * 0.68); g.lineTo((ex + f * 0.12) * R + R * 0.14, -R * 0.62); g.stroke(); }); }
+  // mouth
+  g.fillStyle = '#4a0072';
+  if (sneeze) { ell(f * R * 0.15, R * 0.12, R * 0.3, R * 0.2); }
+  else if (ph === 'windup') { ell(f * R * 0.12, R * 0.12, R * (0.08 + swell * 0.12), R * (0.1 + swell * 0.16)); }
+  else if (mood === 'grin' || mood === 'laugh' || mood === 'happy') { g.beginPath(); g.arc(f * R * 0.1, R * 0.02, R * 0.3, 0.15 * Math.PI, 0.85 * Math.PI); g.fill(); g.fillStyle = '#ff80ab'; ell(f * R * 0.1, R * 0.24, R * 0.12, R * 0.06); }
+  else if (mood === 'oops') { g.strokeStyle = '#4a0072'; g.lineWidth = R * 0.05; g.beginPath(); for (let i = 0; i <= 6; i++) g.lineTo(f * R * 0.1 + (i - 3) * R * 0.07, R * 0.15 + (i % 2) * R * 0.05); g.stroke(); }
+  else { g.strokeStyle = '#4a0072'; g.lineWidth = R * 0.05; g.beginPath(); g.arc(f * R * 0.1, R * 0.02, R * 0.22, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
+  // the giant nose: swells and goes red during the wind-up
+  const nr = R * (0.24 + swell * 0.16 + (sneeze ? -0.04 : 0)), nx = f * R * 0.72, ny = -R * 0.18, red = Math.round(lerp(128, 30, swell));
+  g.fillStyle = `rgb(255,${red},${Math.round(lerp(171, 60, swell))})`; ell(nx, ny, nr * 1.15, nr); g.fillStyle = 'rgba(255,255,255,.5)'; ell(nx - f * nr * 0.3, ny - nr * 0.4, nr * 0.3, nr * 0.18);
+  g.fillStyle = '#4a0072'; ell(nx + f * nr * 0.55, ny + nr * 0.35, nr * 0.16, nr * 0.24 * (1 + swell)); ell(nx + f * nr * 0.15, ny + nr * 0.5, nr * 0.14, nr * 0.2 * (1 + swell));
+  if (swell > 0.5 && !sneeze) { g.fillStyle = '#ffeb3b'; for (let i = 0; i < 3; i++) { const a = now / 90 + i * 2.1; txt('!', nx + Math.cos(a) * nr * 1.6, ny - nr * 1.4 + Math.sin(a) * 6 * F, nr * 0.7, '#ffeb3b', 'center', 900); } }
+  g.restore();
+  return [x + f * R * 0.72, cy - R * 0.18];
+}
+function drawBlast(B, now) {
+  const tp = snzTP(), dir = Math.sign(B.vx), len = Math.abs(B.x - B.x0), h = (B.big ? 0.9 : 0.6) * tp;
+  for (let i = 0; i < 36; i++) {
+    const k = i / 35, px = B.x0 + dir * len * k, spread = h * (0.25 + 0.75 * k), wob = Math.sin(now / 60 + i * 1.7 + B.seed) * spread * 0.5;
+    const r = (B.big ? 26 : 18) * F * (0.6 + 0.8 * ((hash(i * 7 + (B.seed | 0)) % 100) / 100));
+    g.globalAlpha = 0.25 + 0.65 * k; g.fillStyle = i % 4 === 0 ? '#e8f5e9' : i % 3 ? '#8bc34a' : '#689f38'; circ(px, B.y + wob, r);
+  }
+  g.globalAlpha = 1; g.fillStyle = '#9ccc65'; ell(B.x, B.y, h * 0.55, h * 0.45); g.fillStyle = '#c5e1a5'; ell(B.x - dir * h * 0.1, B.y - h * 0.12, h * 0.2, h * 0.12);
+}
+/* the child's pose: the tracked skeleton, or a puppet when playing with the keyboard; also remembers the standing head height */
+function snzKid(G, now) {
+  const tp = snzTP(), gy = snzGround(), tracking = trackOn() && T.present && T.lm, duck = snzDuck(), lift = G.jumpT > 0 ? Math.sin(Math.PI * G.jumpT / 0.75) * 0.7 * tp : 0;
+  const J = tracking ? poseJoints(tp) : defaultJoints({ lhUp: IN.kbLH || IN.kbRH, rhUp: IN.kbLH || IN.kbRH, lh: 0.6, rh: 0.6, sq: duck }, tp);
+  if (!tracking && duck) { J.shL[1] += 0.25 * tp; J.shR[1] += 0.25 * tp; J.nose[1] += 0.3 * tp; J.knL[0] -= 0.1 * tp; J.knR[0] += 0.1 * tp; J.anL[1] -= 0.15 * tp; J.anR[1] -= 0.15 * tp; }
+  const hipY = tracking ? gy - Math.max(0.5 * tp, Math.max(J.anL[1], J.anR[1]) + 0.08 * tp) : gy - (duck ? 0.7 : 1.2) * tp - lift, wob = G.slipT > 0 ? Math.sin(now / 50) * 18 * F : 0;
+  const head = [W / 2 + wob + J.nose[0], hipY + J.nose[1]];
+  if (!duck && G.jumpT <= 0 && !(tracking && Math.abs(GS.rise) > C.jumpThr * 0.4)) G.headY = G.headY == null ? head[1] : lerp(G.headY, head[1], 0.08);
+  return { J, hipY, wob, head, tracking, duck };
+}
+function renderSneeze(now) {
+  const G = game, tp = snzTP(), gy = snzGround(), R = snzR(), sh = G.shake > 0 ? (Math.random() - 0.5) * 18 * F * G.shake : 0;
+  const d3 = is3D(), KD = d3 ? null : snzKid(G, now);
+  g.save(); g.translate(sh, 0);
+  if (!d3) drawPlayroom(now);
+  // the danger line: where the sneeze will fly
+  if (G.phase === 'windup' && G.plan) {
+    const ly = G.plan.low ? gy - 0.25 * tp : snzHighY(G), k = Math.min(1, G.pt / (G.ahDur * G.ahs));
+    g.globalAlpha = 0.25 + 0.5 * k; g.strokeStyle = '#c6ff00'; g.lineWidth = 6 * F; g.setLineDash([18 * F, 14 * F]); g.lineDashOffset = -now / 20;
+    g.beginPath(); g.moveTo(G.mx - G.side * R, ly); g.lineTo(G.side < 0 ? W : 0, ly); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  }
+  let nx = G.mx - G.side * R * 0.72, ny = gy - G.hop - R * 1.13, headY = G.headY == null ? gy - 2.65 * tp : G.headY;
+  if (!d3) {
+    [nx, ny] = drawMonster(G.mx, gy - G.hop, R, G.side, G, now);
+    if (G.phase === 'idle' && G.pt > 0.4 && G.pt < G.next - 0.2) {   // a floating feather tickles the nose
+      const a = now / 260; g.save(); g.translate(nx - G.side * 30 * F + Math.cos(a) * 14 * F, ny + 30 * F + Math.sin(a * 1.3) * 10 * F); g.rotate(Math.sin(a * 2) * 0.6); emoji('🪶', 0, 0, 52 * F); g.restore();
+    }
+    const { J, hipY, wob, head } = KD; headY = head[1];
+    drawPuppet(J, W / 2 + wob, hipY, tp, { shirt: '#ff7043', lhUp: false, rhUp: false }, now, gy);
+    if (G.gooT > 0 && !(G.blast && G.blast.low)) { g.globalAlpha = Math.min(1, G.gooT); g.fillStyle = '#8bc34a'; ell(head[0], head[1] - 0.15 * tp, 0.5 * tp, 0.32 * tp); g.fillStyle = '#689f38'; [-0.3, 0, 0.28].forEach((dx, i) => ell(head[0] + dx * tp, head[1] + 0.2 * tp + ((now / 15 + i * 30) % 30) * F * 0.6, 0.08 * tp, 0.14 * tp)); g.globalAlpha = 1; }
+    if (G.slipT > 0) { g.fillStyle = 'rgba(139,195,74,.8)'; ell(W / 2, gy + 6 * F, 1.1 * tp, 0.16 * tp); }
+  }
+  if (G.tissue && !G.tissue.blown) { const tx = lerp(W / 2, nx, G.tissue.fly), ty = lerp(G.tissue.given ? headY - 1.1 * tp : G.tissue.y, ny, G.tissue.fly);
+    if (!d3 && G.tissue.fly < 1) { g.fillStyle = '#29b6f6'; rr(tx - 50 * F, ty - 25 * F, 100 * F, 50 * F, 8 * F); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(tx - 20 * F, ty - 25 * F); g.quadraticCurveTo(tx, ty - 75 * F + Math.sin(now / 120) * 8 * F, tx + 22 * F, ty - 25 * F); g.fill(); }
+    if (!G.tissue.given) { txt('🙌 ' + t('snzTissueShort'), W / 2, ty + 80 * F, 34 * F, '#e1f5fe', 'center', 900); const k = Math.min(1, G.handsT / 0.25); if (k > 0) { g.fillStyle = '#81d4fa'; rr(W / 2 - 60 * F, ty + 106 * F, 120 * F * k, 12 * F, 6 * F); } } }
+  if (G.blast && !d3) drawBlast(G.blast, now);
+  g.restore();
+  // words: the wind-up, the sneeze, the fake-out
+  const L = snzL(), wx = G.mx - G.side * R * 0.2, wy = gy - R * 2.35;
+  if (G.phase === 'windup') { const k = Math.min(G.ahs - 1, G.ah), s = (48 + 22 * (k + (G.plan.big ? 1 : 0))) * F * (1 + (G.pt % G.ahDur) / G.ahDur * 0.15);
+    txt(L.ah[Math.min(L.ah.length - 1, k + (G.ahs >= 4 ? 1 : 0))], wx, wy, s, '#fff', 'center', 900);
+    if (k >= G.ahs - 1) txt(G.plan.low ? '⬆ ' + t('snzJump') : '👇 ' + t('snzDuck'), W / 2, gy - 3.35 * tp, 64 * F * (1 + Math.sin(now / 80) * 0.06), G.plan.low ? '#80d8ff' : '#ffeb3b', 'center', 900); }
+  if (G.phase === 'choo' && G.pt < 0.9) txt(L.choo, wx - G.side * 80 * F, wy, (G.plan && G.plan.big ? 150 : 110) * F * (1 + Math.max(0, 0.3 - G.pt)), '#c6ff00', 'center', 900);
+  if (G.phase === 'honk' && G.pt < 1.2) txt('HONK!', wx - G.side * 60 * F, wy, 110 * F, '#80d8ff', 'center', 900);
+  if (G.phase === 'fake') txt(L.nope, wx, wy, 80 * F, '#ff80ab', 'center', 900);
+  if (G.bubbleT > 0) { g.globalAlpha = Math.min(1, G.bubbleT * 3); const bx = G.mx + G.side * R * 0.2, by = gy - R * 2.0 - 70 * F; g.font = `800 ${32 * F}px system-ui,sans-serif`; const bw = g.measureText(G.bubble).width + 40 * F;
+    g.fillStyle = '#fff'; rr(bx - bw / 2, by - 28 * F, bw, 56 * F, 24 * F); g.font = `800 ${32 * F}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#4a0072'; g.fillText(G.bubble, bx, by); g.globalAlpha = 1; }
+  if (G.kidSayT > 0) { g.globalAlpha = Math.min(1, G.kidSayT * 3); txt(G.kidSay, W / 2 + G.side * 1.6 * tp, gy - 3.0 * tp, 44 * F, '#fff59d', 'center', 900); g.globalAlpha = 1; }
+  // goo on the "camera"
+  G.goo.forEach(d => { const a = Math.min(1, (d.life - d.t) / 0.8); g.globalAlpha = a * 0.92;
+    const gr = g.createRadialGradient(d.x - d.r * 0.35, d.y - d.r * 0.35, d.r * 0.1, d.x, d.y, d.r * 1.1); gr.addColorStop(0, 'rgba(200,240,140,.85)'); gr.addColorStop(0.55, 'rgba(124,179,66,.8)'); gr.addColorStop(1, 'rgba(70,120,30,.9)');
+    g.fillStyle = gr; circ(d.x, d.y, d.r); ell(d.x + Math.sin(d.k) * d.r * 0.3, d.y + d.r * 0.9, d.r * 0.28, d.r * 0.55 + d.t * 10 * F); circ(d.x + Math.sin(d.k) * d.r * 0.3, d.y + d.r * 1.4 + d.t * 10 * F, d.r * 0.3);
+    g.fillStyle = 'rgba(255,255,255,.75)'; ell(d.x - d.r * 0.38, d.y - d.r * 0.42, d.r * 0.22, d.r * 0.12); circ(d.x + d.r * 0.3, d.y + d.r * 0.25, d.r * 0.07); g.globalAlpha = 1; });
+  G.conf.forEach(c => { g.save(); g.translate(c.x, c.y); g.rotate(c.rot); g.fillStyle = c.c; g.fillRect(-6 * F, -10 * F, 12 * F, 20 * F); g.restore(); });
+  G.pops.forEach(p => { g.globalAlpha = Math.min(1, p.t * 2); txt(p.s, W / 2, gy - (3.9 + (1 - p.t) * 1.2) * tp, 60 * F, p.c || '#fff'); g.globalAlpha = 1; });
+  // HUD
+  emoji('🤧', 70 * F, 70 * F, 64 * F); txt(String(G.score), 120 * F, 72 * F, 70 * F, '#fff', 'left', 900);
+  if (G.combo >= 2) { g.font = `900 ${70 * F}px system-ui,sans-serif`; txt(`×${G.combo}`, 130 * F + g.measureText(String(G.score)).width + 20 * F, 74 * F, 46 * F, '#ffe082', 'left', 900); }
+  const bw = W * 0.3, bx = W / 2 - bw / 2, rem = Math.max(0, 1 - G.t / G.dur);
+  g.fillStyle = 'rgba(0,0,0,.35)'; rr(bx, 34 * F, bw, 26 * F, 13 * F); g.fillStyle = rem < 0.15 ? '#ff7043' : '#66bb6a'; rr(bx, 34 * F, Math.max(26 * F, bw * rem), 26 * F, 13 * F);
+  if (G.msgT > 0) { g.globalAlpha = Math.min(1, G.msgT * 2); txt(G.msg, W / 2, H * 0.17, 54 * F, '#fff59d', 'center', 900); g.globalAlpha = 1; }
+}
+
 /* ---------------- MUSIC STAGE game ---------------- */
 const STYLES = [
   { id: 'pop', lt: 'Popsas', en: 'Pop', icon: '🎤', bpm: 100, hue: 280 },
@@ -894,6 +1335,8 @@ const SONGS = {
     'A4', 'C5', 'E5', 'A5', 'G5', 'E5', 'C5', 'E5', 'G4', 'B4', 'D5', 'G5', 'F5', 'D5', 'B4', 'D5', 'F4', 'A4', 'C5', 'F5', 'E5', 'C5', 'A4', 'C5', 'E4', 'G#4', 'B4', 'E5', 'D5', 'B4', 'G#4', 'B4',
     'A5', '-', 'A5', 'G5', 'E5', '-', 'E5', 'C5', 'D5', '-', 'D5', 'E5', 'G5', '-', 'G5', 'B5', 'C6', 'B5', 'A5', 'G5', 'F5', 'E5', 'D5', 'C5', 'B4', '-', 'E5', '-', 'G#5', '-', 'B5', '-'] }
 };
+SONGS.coop = Object.assign({}, SONGS.eggs, { bpm: 126 });
+SONGS.sneeze = Object.assign({}, SONGS.eggs, { bpm: 100 });
 let bgmBus = null;
 function bgmStep(song, st, t) {
   if (!bgmBus) { bgmBus = ac.createGain(); bgmBus.gain.value = 0.55; bgmBus.connect(mBus); }
@@ -1353,6 +1796,8 @@ const GAME_INFO = {
   runner: 'Kart Runner: the child steps left/right to change lanes, jumps over logs, squats under bars and collects coins.',
   eggs: 'Egg Catch: a farmer holds a basket over the head and walks with the child to catch eggs laid by hens; golden eggs +5, green rotten eggs must be avoided, orange spotted eggs hatch chicks that follow the farmer; jumping lifts the basket.',
   music: 'Music Stage: the child makes music with body moves – hands play notes (higher hand = higher note), lifting a leg raises the pitch, standing on one leg changes the music style, jumping makes drums, squatting sounds underwater.',
+  coop: 'Coop Chaos: four sloping shelves (two on the left, two on the right, one high and one low) with hens; eggs roll down and drop off the end; the child steps left/right to move the farmer and raises the hands to hold the basket at the top shelf or lowers them for the bottom shelf; same special eggs as Egg Catch (gold, spotted eggs hatch a following chick, purple giant basket, grey tiny basket, parachute slow motion, rainbow disco, surprise egg rain, chameleon, rotten); the blue grow-up egg turns the chicks into big cross hens that chase and peck the farmer – jumping shoos them; a rooster crows on 5-egg streaks.',
+  sneeze: 'Sneeze Monster: a big furry purple monster with a giant nose winds up "ah… ah… AAAH…" and sneezes green goo across the room; the child squats to duck under a high sneeze and jumps over a low floor sneeze (the monster looks down first); sometimes it fakes ("…nope!") and ducking too early earns a raspberry – staying standing gives +1; a big sneeze is worth +3, a double sneeze comes twice, and raising both hands when a tissue box appears makes the monster blow its nose with a HONK (+2). Getting hit only covers the screen in silly goo.',
   pac: 'Pac-Maze: the child steers Pac-Man through a labyrinth with the body – both hands up = up, lifting either leg = down, left hand up = left, right hand up = right – eating dots and fruit and searching for the green EXIT door; ghosts wander from the second maze; a big power pellet makes ghosts scared and edible; 3 mazes per round.',
   birds: 'Shoo, Birds!: birds land on a wire, a fence and a hedge; if they sit too long they poop on the ground; players scare them away by touching them with their character\'s hands; poop can land on a player\'s head.'
 };
@@ -1374,6 +1819,8 @@ function aiState(now) {
   const G0 = game, k = G0.kind, st = { game: k, about: GAME_INFO[k], phase: scene === 'results' ? 'finished' : scene === 'count' ? 'starting' : 'playing' };
   if (G0.dur) st.secondsLeft = Math.max(0, Math.round(G0.dur - G0.t));
   if (k === 'runner') Object.assign(st, { world: G0.w.name.en, coins: G0.coins, hearts: G0.hearts, crashes: G0.crashes });
+  if (k === 'coop') Object.assign(st, { score: G0.score, eggsCaught: G0.caught, missed: G0.missed, basketAt: ['left top', 'left bottom', 'right top', 'right bottom'][G0.slot], chicksFollowing: G0.chicks.length, bigHensChasing: G0.chase > 0, pecked: G0.pecks, streak: G0.combo });
+  if (k === 'sneeze') Object.assign(st, { score: G0.score, sneezesDodged: G0.dodged, splatteredByGoo: G0.hits, fakeOutsSeen: G0.fakes, fooledByFakeOut: G0.gotcha, notFooled: G0.notFooled, tissuesGiven: G0.honks, streak: G0.combo, monsterIs: G0.phase === 'windup' ? 'winding up to sneeze' : G0.phase });
   if (k === 'eggs') Object.assign(st, { score: G0.score, eggsCaught: G0.caught, missed: G0.missed, chicksFollowing: G0.chicks.length, streak: G0.combo });
   if (k === 'music') Object.assign(st, { notesPlayed: G0.notes, style: STYLES[G0.style].en, standingZone: CH_NAME[G0.zone] }, G0.mel ? { melody: G0.melTitle, melodyBy: G0.melSrc === 'ai' ? 'AI' : 'built-in composer', melodyNotesPlayed: G0.melPlayed } : {});
   if (k === 'pac') Object.assign(st, { maze: `${G0.level + 1} of 3`, score: G0.score, dotsLeft: G0.dotsLeft, timesCaughtByGhost: G0.caught, secondsInThisMaze: Math.round(G0.lt), ghosts: G0.ghosts.length, ghostsScared: G0.fright > 0 });
@@ -1783,7 +2230,7 @@ function update(dt, now) {
           const gi = Math.max(0, GAMES.indexOf(P.game));
           if (e === 'left' && gi > 0) { P.game = GAMES[gi - 1]; SFX.move(); persist(); }
           else if (e === 'right' && gi < GAMES.length - 1) { P.game = GAMES[gi + 1]; SFX.move(); persist(); }
-          else if (e === 'hands') { if (P.game === 'runner') { menuLevel = 'worlds'; SFX.good(); } else if (P.game === 'eggs') startEggs(); else if (P.game === 'music') startMusic(); else if (P.game === 'birds') startBirds(); else startPac(); }
+          else if (e === 'hands') { if (P.game === 'runner') { menuLevel = 'worlds'; SFX.good(); } else if (P.game === 'eggs') startEggs(); else if (P.game === 'coop') startCoop(); else if (P.game === 'sneeze') startSneeze(); else if (P.game === 'music') startMusic(); else if (P.game === 'birds') startBirds(); else startPac(); }
         } else {
           if (e === 'left') { if (P.world === 0) { menuLevel = 'games'; SFX.move(); } else pickWorld(-1); }
           else if (e === 'right') pickWorld(1); else if (e === 'hands') tryStart();
@@ -1795,11 +2242,11 @@ function update(dt, now) {
       if (n < lastBeep && n >= 1 && n <= 3) { lastBeep = n; SFX.beep(); }
       if (countT <= 0) {
         scene = 'play'; SFX.go();
-        if (!game.started) { game.started = true; const ik = game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : 'intro' + game.wi; showMsg(t(ik), 3); say(ik); }
+        if (!game.started) { game.started = true; const ik = game.kind === 'sneeze' ? 'introSneeze' : game.kind === 'coop' ? 'introCoop' : game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : 'intro' + game.wi; showMsg(t(ik), 3); say(ik); }
       }
       break;
     }
-    case 'play': if (setOpen) break; if (game.kind === 'eggs') eggStep(dt, now, evs); else if (game.kind === 'music') musicStep(dt, now, evs); else if (game.kind === 'birds') birdStep(dt, now, evs); else if (game.kind === 'pac') pacStep(dt, now, evs); else stepGame(dt, now, evs); break;
+    case 'play': if (setOpen) break; if (game.kind === 'eggs') eggStep(dt, now, evs); else if (game.kind === 'coop') coopStep(dt, now, evs); else if (game.kind === 'sneeze') sneezeStep(dt, now, evs); else if (game.kind === 'music') musicStep(dt, now, evs); else if (game.kind === 'birds') birdStep(dt, now, evs); else if (game.kind === 'pac') pacStep(dt, now, evs); else stepGame(dt, now, evs); break;
     case 'paused':
       if (pauseReason === 'lost' && T.present && now - T.presentSince > 800) startCount();
       if (setOpen) break;
@@ -2091,6 +2538,8 @@ function renderMenu(now) {
 function renderGame(now) {
   const G0 = game;
   if (G0.kind === 'eggs') renderEggs(now);
+  else if (G0.kind === 'coop') renderCoop(now);
+  else if (G0.kind === 'sneeze') renderSneeze(now);
   else if (G0.kind === 'music') renderMusic(now);
   else if (G0.kind === 'birds') renderBirds(now);
   else if (G0.kind === 'pac') renderPac(now);
@@ -2102,7 +2551,7 @@ function renderGame(now) {
     const n = Math.ceil(countT);
     g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, 0, W, H);
     txt(n >= 1 ? String(n) : t('go'), W / 2, H * 0.42, 260 * F * (1 + (countT % 1) * 0.3), '#ffeb3b', 'center', 900);
-    txt(G0.kind === 'eggs' ? t('gameEggs') : G0.kind === 'music' ? t('gameMusic') : G0.kind === 'birds' ? t('gameBirds') : G0.kind === 'pac' ? t('gamePac') : G0.w.name[S.lang], W / 2, H * 0.18, 70 * F, '#fff');
+    txt(G0.kind === 'eggs' ? t('gameEggs') : G0.kind === 'coop' ? t('gameCoop') : G0.kind === 'sneeze' ? t('gameSneeze') : G0.kind === 'music' ? t('gameMusic') : G0.kind === 'birds' ? t('gameBirds') : G0.kind === 'pac' ? t('gamePac') : G0.w.name[S.lang], W / 2, H * 0.18, 70 * F, '#fff');
   }
   if (scene === 'paused') {
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, W, H);
@@ -2113,7 +2562,7 @@ function renderGame(now) {
 }
 function renderResults(now) {
   const G0 = game;
-  if (!is3D()) { if (G0.kind === 'eggs') drawEggScene(now); else if (G0.kind === 'music') drawStage(now); else if (G0.kind === 'birds') drawPark(now); else if (G0.kind === 'pac') drawMaze(G0, now); else drawWorld(G0.w, G0.dist + resT * 3, now, null); }
+  if (!is3D()) { if (G0.kind === 'eggs') drawEggScene(now); else if (G0.kind === 'coop') drawCoopScene(now); else if (G0.kind === 'sneeze') { drawPlayroom(now); drawMonster(G0.mx, snzGround(), snzR(), G0.side, null, now); } else if (G0.kind === 'music') drawStage(now); else if (G0.kind === 'birds') drawPark(now); else if (G0.kind === 'pac') drawMaze(G0, now); else drawWorld(G0.w, G0.dist + resT * 3, now, null); }
   g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H);
   txt(t(G0.kind === 'music' ? 'concertOver' : G0.kind === 'runner' ? 'roundOver' : G0.kind === 'pac' ? 'pacAll' : 'gameOver'), W / 2, H * 0.16, 110 * F, '#fff', 'center', 900);
   for (let i = 0; i < 3; i++) {
@@ -2129,7 +2578,7 @@ function renderResults(now) {
       txt(String(resultData.scores[i]), x - 50 * F, H * 0.648, 90 * F, '#fff', 'left', 900); if (win === i) emoji('👑', x - 110 * F, H * 0.57, 60 * F); });
     if (win < 0) txt(t('draw'), W / 2, H * 0.76, 54 * F, '#fff59d');
   } else {
-  emoji(G0.kind === 'eggs' ? '🥚' : G0.kind === 'music' ? '🎵' : G0.kind === 'birds' ? '🐦' : G0.kind === 'pac' ? '🍒' : '🪙', W / 2 - 90 * F, H * 0.64, 80 * F); txt(`+${resultData.coins}`, W / 2 - 30 * F, H * 0.645, 90 * F, '#ffe082', 'left', 900);
+  emoji(G0.kind === 'eggs' || G0.kind === 'coop' ? '🥚' : G0.kind === 'sneeze' ? '🤧' : G0.kind === 'music' ? '🎵' : G0.kind === 'birds' ? '🐦' : G0.kind === 'pac' ? '🍒' : '🪙', W / 2 - 90 * F, H * 0.64, 80 * F); txt(`+${resultData.coins}`, W / 2 - 30 * F, H * 0.645, 90 * F, '#ffe082', 'left', 900);
   if (resultData.record) txt('🏆 ' + t('record'), W / 2, H * 0.76, 64 * F, '#ffd54f');
   }
   if (resultData.newWorld) txt('🔓 ' + WORLDS[G0.wi + 1].name[S.lang] + '!', W / 2, H * 0.76, 64 * F, '#69f0ae');
@@ -2163,13 +2612,14 @@ function drawEgg(x, y, r, type, rot, now, e) {
   const hue = (now / 4) % 360, green = e && e.green;
   const col = { white: ['#fffaf0', '#d7ccc8'], gold: ['#ffd54f', '#ff8f00'], rotten: ['#9ccc65', '#558b2f'], spot: ['#ff9800', '#e65100'],
     grow: ['#ba68c8', '#6a1b9a'], shrink: ['#b0bec5', '#546e7a'], para: ['#81d4fa', '#0277bd'], surprise: ['#f48fb1', '#ad1457'],
-    rainbow: [`hsl(${hue},90%,65%)`, `hsl(${(hue + 60) % 360},90%,45%)`], chameleon: green ? ['#9ccc65', '#33691e'] : ['#fffaf0', '#8d6e63'] }[type] || ['#fffaf0', '#d7ccc8'];
+    rainbow: [`hsl(${hue},90%,65%)`, `hsl(${(hue + 60) % 360},90%,45%)`], chameleon: green ? ['#9ccc65', '#33691e'] : ['#fffaf0', '#8d6e63'], growup: ['#4dd0e1', '#00838f'] }[type] || ['#fffaf0', '#d7ccc8'];
   g.fillStyle = col[1]; g.beginPath(); g.ellipse(0, 0, r * 0.8, r, 0, 0, Math.PI * 2); g.fill();
   g.fillStyle = col[0]; g.beginPath(); g.ellipse(0, 0, r * 0.74, r * 0.94, 0, 0, Math.PI * 2); g.fill();
   if (type === 'spot') { g.fillStyle = '#5d4037'; [[-0.3, -0.35, 0.12], [0.25, -0.5, 0.09], [0.3, 0.05, 0.13], [-0.25, 0.25, 0.1], [0.05, 0.6, 0.1], [-0.05, -0.05, 0.08], [0.45, 0.4, 0.07]].forEach(([a, b, c]) => circ(r * a, r * b, r * c)); }
   if (type === 'rotten') { g.fillStyle = '#6d4c41'; circ(-r * 0.2, r * 0.2, r * 0.13); circ(r * 0.25, -r * 0.1, r * 0.1); circ(0, r * 0.55, r * 0.08); }
   if (type === 'rainbow') for (let i = 0; i < 4; i++) { g.fillStyle = `hsl(${(hue + i * 90) % 360},90%,60%)`; g.fillRect(-r * 0.72, -r * 0.6 + i * r * 0.36, r * 1.44, r * 0.16); }
   if (type === 'grow' || type === 'shrink') { g.fillStyle = '#fff'; g.fillRect(-r * 0.32, -r * 0.08, r * 0.64, r * 0.16); if (type === 'grow') g.fillRect(-r * 0.08, -r * 0.32, r * 0.16, r * 0.64); }
+  if (type === 'growup') { g.fillStyle = '#fff'; [[-0.35, -0.45], [0.4, 0.3], [-0.3, 0.5]].forEach(([a, b]) => circ(r * a, r * b, r * 0.09)); g.font = `900 ${r * 1.1}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', 0, r * 0.08); }
   if (type === 'surprise') { g.font = `900 ${r * 1.1}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('?', 0, r * 0.08); }
   if (type === 'para') { g.strokeStyle = '#fff'; g.lineWidth = 2 * F; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(-r * 0.5, i * r * 0.35); g.quadraticCurveTo(0, i * r * 0.35 - r * 0.2, r * 0.5, i * r * 0.35); g.stroke(); } }
   if (type === 'chameleon') {                                          // googly eyes that look around
@@ -2288,6 +2738,91 @@ function renderEggs(now) {
   [[E.grow || E.big, '🧺', '#ce93d8'], [E.shrink, '🔽', '#b0bec5'], [E.slow, '🪂', '#81d4fa'], [E.disco, '🌈', '#fff59d']].forEach(([v, ic, c]) => {
     if (v > 0) { g.fillStyle = 'rgba(0,0,0,.3)'; circ(ixx, iy, 34 * F); emoji(ic, ixx, iy - 3 * F, 40 * F); txt(String(Math.ceil(v)), ixx + 44 * F, iy + 4 * F, 30 * F, c, 'left', 900); iy += 76 * F; } });
   if (E.msgT > 0) { g.globalAlpha = Math.min(1, E.msgT * 2); txt(E.msg, W / 2, H * 0.42, 84 * F, '#fff59d'); g.globalAlpha = 1; }
+}
+
+/* ---------------- coop chaos drawing (2D scene + overlay used on top of the 3D world) ---------------- */
+function drawCoopScene(now) {
+  const G = game && game.kind === 'coop' ? game : null, gy = coopGround();
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#6d4027'); gr.addColorStop(1, '#3e2415'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let x = 0; x < W; x += 70 * F) { g.fillStyle = (x / (70 * F)) % 2 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.08)'; g.fillRect(x, 0, 70 * F, gy); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, 0, 3 * F, gy); }
+  // window with the sky
+  const wx = W / 2, wy = H * 0.3, ww = W * 0.16, wh = H * 0.18; g.fillStyle = '#8fd3ff'; g.fillRect(wx - ww / 2, wy - wh / 2, ww, wh);
+  g.fillStyle = '#fff59d'; circ(wx + ww * 0.25, wy - wh * 0.15, 26 * F); g.fillStyle = '#7cb342'; g.fillRect(wx - ww / 2, wy + wh * 0.25, ww, wh * 0.25);
+  g.strokeStyle = '#4e2c18'; g.lineWidth = 12 * F; g.strokeRect(wx - ww / 2, wy - wh / 2, ww, wh); g.lineWidth = 6 * F; g.beginPath(); g.moveTo(wx, wy - wh / 2); g.lineTo(wx, wy + wh / 2); g.moveTo(wx - ww / 2, wy); g.lineTo(wx + ww / 2, wy); g.stroke();
+  // straw floor + hay bales
+  g.fillStyle = '#d9b45a'; g.fillRect(0, gy, W, H - gy); g.strokeStyle = 'rgba(120,80,20,.4)'; g.lineWidth = 2 * F;
+  for (let i = 0; i < 80; i++) { const x = (hash(i * 13) / 1000) * W, y = gy + (hash(i * 7) / 1000) * (H - gy); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18 * F, y - 4 * F); g.stroke(); }
+  if (G && G.disco > 0) { const hue = (now / 6) % 360; g.globalAlpha = Math.min(0.3, G.disco * 0.15);
+    for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(${(hue + i * 45) % 360},90%,60%)`; g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W * (i / 8) + Math.sin(now / 300 + i) * 80 * F, H); g.lineTo(W * ((i + 0.5) / 8) + Math.sin(now / 300 + i) * 80 * F, H); g.fill(); }
+    g.globalAlpha = 1; }
+  // shelves: posts first, then the boards, then the nest boxes
+  for (let i = 0; i < 4; i++) { const [x0, y0, x1, y1] = coopRamp(i), px = lerp(x0, x1, 0.3), py = lerp(y0, y1, 0.3);
+    g.fillStyle = '#5d3a1f'; g.fillRect(px - 9 * F, py, 18 * F, gy - py); }
+  for (let i = 0; i < 4; i++) { const [x0, y0, x1, y1] = coopRamp(i), th = 24 * F;
+    g.fillStyle = '#b08155'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x1, y1 + th); g.lineTo(x0, y0 + th); g.fill(); g.fillStyle = '#8a5f3a'; g.beginPath(); g.moveTo(x0, y0 + th * 0.6); g.lineTo(x1, y1 + th * 0.6); g.lineTo(x1, y1 + th); g.lineTo(x0, y0 + th); g.fill();
+    g.strokeStyle = '#6d4c41'; g.lineWidth = 3 * F; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    const sd = i < 2 ? -1 : 1, nx = x0 + sd * 0.005 * W; g.fillStyle = '#7b4a2a'; rr(nx - W * 0.045, y0 - 30 * F, W * 0.09, 46 * F, 6 * F);
+    g.fillStyle = '#e6c56b'; ell(nx, y0 - 30 * F, W * 0.05, 12 * F); }
+}
+function drawBigHen(x, y, s, dir, now, angry) {       // a grown-up, cross hen running after the farmer
+  drawHen(x, y - s * 0.45, s, Math.sin(now / 70) * 0.12, dir < 0);
+  if (angry) { g.strokeStyle = '#3e2723'; g.lineWidth = Math.max(2, s * 0.07); const hx = x + dir * s * 0.42, hy = y - s * 0.45 - s * 0.6;
+    g.beginPath(); g.moveTo(hx - dir * s * 0.12, hy - s * 0.06); g.lineTo(hx + dir * s * 0.12, hy + s * 0.02); g.stroke();
+    emoji('💢', x - dir * s * 0.2, y - s * 1.45, s * 0.45); }
+}
+function renderCoop(now) {
+  const G = game, d3 = is3D(), tp = CTP(), gy = coopGround(), r = COOP_EGG_R();
+  if (!d3) {
+    drawCoopScene(now);
+    G.splats.forEach(sp => { g.globalAlpha = Math.min(1, sp.t); g.fillStyle = sp.type === 'rotten' ? '#8bc34a' : '#fffde7'; ell(sp.x, gy + 6 * F, 46 * F, 12 * F);
+      g.fillStyle = sp.type === 'rotten' ? '#558b2f' : sp.type === 'gold' ? '#ffb300' : '#ffca28'; ell(sp.x, gy + 3 * F, 15 * F, 8 * F); g.globalAlpha = 1; });
+    G.hens.forEach((h, i) => { const [x0, y0] = coopRamp(i), sd = i < 2 ? -1 : 1, s = 58 * F * (1 + h.puff * 0.4);
+      const bob = G.disco > 0 ? Math.abs(Math.sin(now / 150 + i)) * 12 * F : 0;
+      drawHen(x0 + sd * 0.005 * W, y0 - 52 * F - bob, s, h.lay ? Math.sin(now / 40) * 0.18 : Math.sin(now / 600 + i) * 0.05, sd > 0); });
+    G.eggs.forEach(e => drawEgg(e.x, e.y, e.type === 'mini' ? r : r, e.type, e.rot, now, e));
+    G.runners.forEach(rn => drawChick(rn.x, gy - Math.abs(Math.sin(rn.t * 14)) * 10 * F, tp * 0.22, Math.sign(rn.vx), 0, now));
+    G.chicks.forEach(c => { if (c.size > 0.5) drawBigHen(c.x, c.y - c.hop, tp * (0.35 + 0.45 * c.size), c.dir || 1, now, G.chase > 0);
+      else drawChick(c.x, c.y - c.hop, tp * (0.26 + 0.3 * c.size), c.dir || 1, c.age, now); });
+    const { J, hipY } = coopJoints(G, tp);
+    drawPuppet(J, G.fx, hipY, tp, { shirt: '#43a047', hat: 0 }, now, gy);
+    const hc = [G.fx + J.nose[0] * 0.6, hipY - 1.62 * tp];
+    g.fillStyle = '#f9a825'; ell(hc[0], hc[1] - 0.3 * tp, 0.62 * tp, 0.12 * tp); ell(hc[0], hc[1] - 0.42 * tp, 0.32 * tp, 0.2 * tp);
+    g.fillStyle = '#e53935'; g.fillRect(hc[0] - 0.32 * tp, hc[1] - 0.38 * tp, 0.64 * tp, 0.06 * tp);
+    drawBasket(G.bx, G.by, coopHalf(), G.inBasket, now, true);
+    g.fillStyle = '#ffcc80'; circ(G.fx + J.wrL[0], hipY + J.wrL[1], 0.13 * tp); circ(G.fx + J.wrR[0], hipY + J.wrR[1], 0.13 * tp);
+    if (G.stink > 0) { g.globalAlpha = Math.min(1, G.stink); g.fillStyle = 'rgba(139,195,74,.55)'; for (let i = 0; i < 6; i++) circ(G.bx + Math.cos(now / 200 + i) * coopHalf() * 0.8, G.by - 40 * F + Math.sin(now / 170 + i * 2) * 30 * F, 30 * F); g.globalAlpha = 1; }
+  }
+  // overlay (both 2D and 3D)
+  G.feathers.forEach(f => { g.save(); g.globalAlpha = Math.min(1, f.t); g.translate(f.x, f.y); g.rotate(f.rot); g.fillStyle = f.c; ell(0, 0, 14 * F, 5 * F); g.restore(); });
+  G.splats.forEach(sp => { if (sp.word) { g.globalAlpha = Math.min(1, sp.t); txt(sp.word, sp.x, gy - (40 + (2 - sp.t) * 40) * F, 34 * F, '#fff8e1', 'center', 900); g.globalAlpha = 1; } });
+  G.hens.forEach((h, i) => { if (h.bub <= 0) return; const [x0, y0] = coopRamp(i), sd = i < 2 ? -1 : 1, bx = x0 - sd * W * 0.09, byy = y0 - 120 * F;
+    g.globalAlpha = Math.min(1, h.bub * 3); g.fillStyle = '#fff'; rr(bx - 70 * F, byy - 24 * F, 140 * F, 46 * F, 20 * F);
+    g.beginPath(); g.moveTo(bx + sd * 30 * F, byy + 18 * F); g.lineTo(bx + sd * 62 * F, byy + 44 * F); g.lineTo(bx + sd * 6 * F, byy + 20 * F); g.fill();
+    g.font = `800 ${24 * F}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5d4037'; g.fillText(h.say, bx, byy); g.globalAlpha = 1; });
+  if (G.faceT > 0) { const w = (COOP_WORDS[G.faceKind] || COOP_WORDS.wow)[S.lang === 'lt' ? 0 : 1];
+    txt(w, G.fx - G.face * 1.1 * tp, coopGround() - 2.9 * tp - G.lift, 44 * F, G.faceKind === 'yuck' ? '#aed581' : G.faceKind === 'ouch' ? '#ff8a80' : '#fff59d', 'center', 900); }
+  G.pops.forEach(p => { g.globalAlpha = Math.min(1, p.t * 2); txt(p.s, G.bx, G.by - (60 + (1 - p.t) * 90) * F, 56 * F, p.c || '#fff'); g.globalAlpha = 1; });
+  if (G.chase > 0) G.chicks.forEach((c, i) => { if (c.size > 0.6 && c.peckT > 1.1) txt(S.lang === 'lt' ? 'Kapt!' : 'Peck!', c.x, c.y - tp * 1.3, 34 * F, '#ff8a80', 'center', 900); });
+  G.runners.forEach(rn => { if (rn.t < 0.8) txt(S.lang === 'lt' ? 'Pyp!' : 'Peep!', rn.x, gy - tp * 0.7, 28 * F, '#fff59d', 'center', 900); });
+  // the rooster on the roof beam crows on every 5-egg streak
+  const rx = W / 2, ry = H * 0.075; emoji('🐓', rx + W * 0.13, ry + (G.crow > 0 ? -Math.abs(Math.sin(now / 90)) * 10 * F : 0), 58 * F);
+  if (G.crow > 0) { g.globalAlpha = Math.min(1, G.crow * 2); txt(S.lang === 'lt' ? 'Kakarieku!' : 'Cock-a-doodle-doo!', rx + W * 0.13, ry + 60 * F, 34 * F, '#ffeb3b', 'center', 900); g.globalAlpha = 1; }
+  // HUD
+  emoji('🥚', 70 * F, 70 * F, 64 * F); txt(String(G.score), 120 * F, 72 * F, 70 * F, '#fff', 'left', 900);
+  if (G.combo >= 2) { g.font = `900 ${70 * F}px system-ui,sans-serif`; txt(`×${G.combo}`, 130 * F + g.measureText(String(G.score)).width + 20 * F, 74 * F, 46 * F, '#ffe082', 'left', 900); }
+  if (G.chicks.length) { emoji(G.chase > 0 ? '🐔' : '🐥', 70 * F, 150 * F, 50 * F); txt(String(G.chicks.length), 110 * F, 152 * F, 50 * F, '#fff59d', 'left', 900); }
+  const bw = W * 0.3, bx = W / 2 - bw / 2, rem = Math.max(0, 1 - G.t / G.dur);
+  g.fillStyle = 'rgba(0,0,0,.35)'; rr(bx, 34 * F, bw, 26 * F, 13 * F); g.fillStyle = rem < 0.15 ? '#ff7043' : '#66bb6a'; rr(bx, 34 * F, Math.max(26 * F, bw * rem), 26 * F, 13 * F);
+  // where the basket is: a little 2 x 2 shelf map with the hands hint
+  const mw = 64 * F, mh = 30 * F, mx = W / 2, my = 86 * F;
+  for (let i = 0; i < 4; i++) { const cx = mx + (i < 2 ? -1 : 1) * (mw / 2 + 6 * F), cy = my + (i % 2) * (mh + 8 * F), on = i === G.slot || (G.grow > 0 && (i < 2 ? 0 : 1) === G.side);
+    g.fillStyle = on ? '#ffeb3b' : 'rgba(0,0,0,.35)'; rr(cx - mw / 2, cy, mw, mh, 8 * F); if (on) emoji('🧺', cx, cy + mh / 2, 22 * F); }
+  txt('🙌', mx - mw - 44 * F, my + mh / 2, 26 * F); txt('👇', mx - mw - 44 * F, my + mh * 1.5 + 8 * F, 26 * F);
+  const fxs = [[G.grow, '🧺', '#ce93d8'], [G.shrink, '🔽', '#b0bec5'], [G.slow, '🪂', '#81d4fa'], [G.disco, '🌈', '#fff59d'], [G.chase, '🐔', '#ff8a80']].filter(([v]) => v > 0);
+  fxs.forEach(([v, ic, c], k) => { const ix = W / 2 + (k - (fxs.length - 1) / 2) * 120 * F, iy = 185 * F;
+    g.fillStyle = 'rgba(0,0,0,.35)'; rr(ix - 52 * F, iy - 26 * F, 104 * F, 52 * F, 26 * F); emoji(ic, ix - 20 * F, iy - 2 * F, 34 * F); txt(String(Math.ceil(v)), ix + 24 * F, iy + 2 * F, 30 * F, c, 'center', 900); });
+  if (G.chase > 0 && Math.sin(now / 250) > -0.3) txt('⬆ ' + t('chaseHint'), W / 2, H * 0.44, 40 * F, '#ff8a80', 'center', 900);
+  if (G.msgT > 0) { g.globalAlpha = Math.min(1, G.msgT * 2); g.font = `900 ${56 * F}px system-ui`; const ms = Math.min(56 * F, 56 * F * W * 0.84 / Math.max(1, g.measureText(G.msg).width)); txt(G.msg, W / 2, H * 0.3, ms, '#fff59d'); g.globalAlpha = 1; }
 }
 
 /* ---------------- music stage drawing ---------------- */
@@ -2624,6 +3159,37 @@ function initThree(THREE) {
       const a = t * 0.9; fly.position.set(Math.cos(a) * 1.4, 2.9 + Math.sin(t * 2) * 0.2, Math.sin(a) * 1.4); fly.rotation.y = -a - Math.PI / 2;
       fly.w.forEach((w, k) => { w.rotation.x = (k ? -1 : 1) * Math.sin(t * 18) * 0.9; }); }; }
   // pac-maze
+  // coop chaos: two sloping shelves, a hen, a rolling egg and the basket
+  { const I = island(0xd4a24c), b = I.body; isl.coop = I;
+    const wood = Mt(0xb8875a), dark = Mt(0x5d3a1f);
+    add(box(2.6, 2.2, 0.12), Mt(0x8d5a34), 0, 1.2, -1.2, b);
+    const sh = [[1.55, 0], [0.75, 1]].map(([y, k]) => { const m = add(box(1.9, 0.08, 0.5), wood, -0.55, y, -0.6, b); m.rotation.z = -0.28; add(box(0.08, y - 0.2, 0.08), dark, -1.05, (y + 0.2) / 2, -0.7, b); return m; });
+    const hen = grp(b, -1.45, 2.05, -0.6); add(sph(0.26), Mt(0xffffff), 0, 0, 0, hen).scale.set(1.2, 0.9, 0.9); add(sph(0.15), Mt(0xffffff), 0.26, 0.2, 0, hen);
+    add(sph(0.05), Mt(0xe53935), 0.26, 0.38, 0, hen); const bk = add(cone(0.05, 0.12, 6), Mt(0xff9800), 0.44, 0.2, 0, hen); bk.rotation.z = -Math.PI / 2;
+    const egg = add(new THREE.SphereGeometry(0.11, 12, 10), Mt(0xfff3e0), 0, 0, -0.6, b); egg.scale.set(1, 1.3, 1);
+    const egg2 = add(new THREE.SphereGeometry(0.11, 12, 10), Mt(0x26c6da), 0, 0, -0.6, b); egg2.scale.set(1, 1.3, 1);
+    const basket = add(new THREE.CylinderGeometry(0.42, 0.3, 0.32, 14, 1, true), Mt(0xa1887f, { side: THREE.DoubleSide }), 0.6, 0.6, -0.5, b);
+    const big = grp(b, 1.4, 0.55, 0.7); add(sph(0.3), Mt(0xf5f0e8), 0, 0, 0, big).scale.set(1.2, 0.95, 0.9); add(sph(0.17), Mt(0xf5f0e8), -0.3, 0.25, 0, big); add(sph(0.06), Mt(0xe53935), -0.3, 0.45, 0, big);
+    const bk2 = add(cone(0.05, 0.14, 6), Mt(0xff9800), -0.5, 0.25, 0, big); bk2.rotation.z = Math.PI / 2;
+    tree(b, 1.9, -1.0, 0.8);
+    I.anim = t => { const k = (t * 0.45) % 1, ramp = k < 0.75, u = Math.min(1, k / 0.75), y0 = 1.55;
+      egg.position.set(-1.3 + u * 1.7, ramp ? y0 + 0.28 - u * 0.48 + 0.12 : y0 - 0.2 - (k - 0.75) * 3.2, -0.6); egg.rotation.z = -u * 12;
+      const k2 = (t * 0.45 + 0.5) % 1, u2 = Math.min(1, k2 / 0.75); egg2.position.set(-1.3 + u2 * 1.7, k2 < 0.75 ? 0.75 + 0.28 - u2 * 0.48 + 0.12 : 0.55 - (k2 - 0.75) * 2.2, -0.6); egg2.rotation.z = -u2 * 12;
+      basket.position.y = Math.sin(t * 0.9) > 0 ? 1.05 : 0.45; hen.rotation.z = Math.sin(t * 6) * 0.08;
+      big.position.x = 1.4 + Math.sin(t * 2) * 0.3; big.position.y = 0.55 + Math.abs(Math.sin(t * 8)) * 0.12; big.rotation.y = Math.cos(t * 2) > 0 ? Math.PI : 0; }; }
+  // sneeze monster: a furry purple ball with a giant nose sneezing green puffs
+  { const I = island(0x4db6ac), b = I.body; isl.sneeze = I;
+    const mon = grp(b, -0.6, 1.05, -0.2), fur = Mt(0x8e24aa, { roughness: 1 });
+    add(new THREE.IcosahedronGeometry(0.8, 1), fur, 0, 0, 0, mon); add(sph(0.45), Mt(0xce93d8), 0.25, -0.2, 0.55, mon);
+    [-0.25, 0.25].forEach(z => { add(sph(0.17), Mt(0xffffff), 0.45, 0.35, z + 0.25, mon); add(sph(0.08), Mt(0x1a0033), 0.58, 0.35, z + 0.3, mon);
+      const h = add(cone(0.1, 0.35, 6), Mt(0xfff3e0), 0, 0.85, z * 1.6, mon); h.rotation.z = z * 0.8; });
+    const nose = add(sph(0.26), Mt(0xff80ab, { emissive: 0x6d0030, emissiveIntensity: 0.2 }), 0.78, 0.08, 0.3, mon); nose.scale.set(1.25, 1, 1);
+    const puffs = []; for (let i = 0; i < 7; i++) { const m = add(sph(0.12 + i * 0.02, 8, 6), Mt(0x9ccc65, { transparent: true, opacity: 0.9 }), 0, 0, 0, b); puffs.push(m); }
+    const kid = grp(b, 1.4, 0.3, 0.4); add(cyl(0.12, 0.15, 0.55, 8), Mt(0xff7043), 0, 0.3, 0, kid); add(sph(0.16), Mt(0xffcc80), 0, 0.72, 0, kid);
+    I.anim = t => { const k = (t * 0.4) % 1, wind = k < 0.6, s = wind ? 1 + k * 0.7 : 1; nose.scale.set(1.25 * s, s, s); mon.rotation.z = wind ? -k * 0.25 : 0.25 * Math.max(0, 1 - (k - 0.6) * 4);
+      nose.material.color.setRGB(1, 0.5 - (wind ? k * 0.6 : 0), 0.67 - (wind ? k * 0.7 : 0));
+      puffs.forEach((p, i) => { const u = (k - 0.6) / 0.4 - i * 0.06; p.visible = !wind && u > 0; p.position.set(0.3 + u * 2.6, 1.15 + Math.sin(i * 2 + t * 9) * 0.12, 0.1 + i * 0.03); });
+      kid.scale.y = !wind && k < 0.95 ? 0.6 : 1; }; }
   { const I = island(0x1a237e), b = I.body; isl.pac = I;
     const wall = Mt(0x2979ff, { emissive: 0x0d3bd6, emissiveIntensity: 0.55 });
     [[0, -1.3, 3.2, 0.2], [0, 1.3, 3.2, 0.2], [-1.6, 0, 0.2, 2.8], [1.6, 0, 0.2, 2.8], [-0.5, -0.55, 1.4, 0.2], [0.6, 0.55, 1.4, 0.2]].forEach(([x, z, w, d]) => add(box(w, 0.35, d), wall, x, 0.42, z, b));
@@ -2672,7 +3238,357 @@ function initThree(THREE) {
   };
   TH.THREE = THREE; TH.rd = rd; TH.ready = true;
 }
-const WORLD3 = { eggs: buildEggWorld, runner: buildRunnerWorld, music: buildMusicWorld, birds: buildBirdWorld, pac: buildPacWorld };
+/* ---------------- COOP CHAOS in 3D: a cosy barn, four wooden shelves with nest boxes, rolling eggs ---------------- */
+function buildCoopWorld(THREE, rd) {
+  const sc = new THREE.Scene(), K = kit3(THREE, sc), cam = new THREE.PerspectiveCamera();
+  sc.background = new THREE.Color(0x3b2314);
+  const hemi = new THREE.HemisphereLight(0xffe6c4, 0x5a3a20, 1.25); sc.add(hemi);
+  const sun = K.sun(0xffe3b0, 2.2); const fill = new THREE.DirectionalLight(0xbfdcff, 0.45); sc.add(fill);
+  const disco = [0xff4081, 0x40c4ff, 0xffeb3b, 0x69f0ae].map(c => { const l = new THREE.PointLight(c, 0, 0, 0); sc.add(l); return l; });
+  // textures
+  const plankT = K.tex(512, 256, (x, w, h) => { for (let i = 0; i < 8; i++) { const c = 70 + (i * 37 % 25); x.fillStyle = `rgb(${c + 60},${c + 18},${c - 30})`; x.fillRect(i * w / 8, 0, w / 8, h);
+    for (let k = 0; k < 40; k++) { x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(i * w / 8 + Math.random() * w / 8, Math.random() * h, 2, 20 + Math.random() * 40); }
+    x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(i * w / 8, 0, 3, h); x.fillStyle = 'rgba(40,20,10,.7)'; x.beginPath(); x.arc(i * w / 8 + 30, 40 + i * 25 % 200, 4, 0, 7); x.fill(); } }, [6, 2]);
+  const strawT = K.tex(256, 256, (x, w, h) => { x.fillStyle = '#d8b25a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.strokeStyle = Math.random() < 0.5 ? 'rgba(140,95,25,.45)' : 'rgba(255,235,160,.55)'; x.lineWidth = 1.5; const a = Math.random() * 6.28, px = Math.random() * w, py = Math.random() * h; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * 14, py + Math.sin(a) * 4); x.stroke(); } }, [14, 4]);
+  const woodT = K.tex(256, 64, (x, w, h) => { x.fillStyle = '#b8875a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { x.strokeStyle = 'rgba(90,55,25,.35)'; x.lineWidth = 1 + Math.random() * 2; x.beginPath(); x.moveTo(0, Math.random() * h); x.bezierCurveTo(w / 3, Math.random() * h, w * 2 / 3, Math.random() * h, w, Math.random() * h); x.stroke(); } });
+  const wall = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: plankT, roughness: 0.9 })); wall.castShadow = false;
+  const floor = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: strawT, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+  // window with a sunny sky
+  const skyT = K.tex(256, 160, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4fa8f0'); gr.addColorStop(0.7, '#bfe6ff'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#fff59d'; x.beginPath(); x.arc(w * 0.75, h * 0.3, 22, 0, 7); x.fill(); x.fillStyle = '#7cb342'; x.beginPath(); x.moveTo(0, h); x.quadraticCurveTo(w * 0.3, h * 0.6, w * 0.6, h * 0.8); x.quadraticCurveTo(w * 0.8, h * 0.65, w, h * 0.75); x.lineTo(w, h); x.fill();
+    x.fillStyle = '#fff'; [[50, 40], [130, 55]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 14, 0, 7); x.arc(a + 16, b - 6, 16, 0, 7); x.arc(a + 32, b, 13, 0, 7); x.fill(); }); });
+  const win = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: skyT })); win.castShadow = false;
+  const frameM = K.M(0x4e2c18, { roughness: 0.8 }), frames = [0, 1, 2, 3, 4, 5].map(() => K.mesh(K.BOX, frameM));
+  const beam = K.mesh(K.BOX, new THREE.MeshStandardMaterial({ map: woodT, color: 0x8d5a34, roughness: 0.8 }));
+  const shaft = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.08, depthWrite: false })); shaft.castShadow = false;
+  const bales = [0, 1, 2, 3].map(() => { const b = K.mesh(K.BOX, new THREE.MeshStandardMaterial({ map: strawT, color: 0xf0d080, roughness: 1 })); return b; });
+  const shelfM = new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.75 }), postM = K.M(0x5d3a1f, { roughness: 0.85 }), nestM = K.M(0x7b4a2a, { roughness: 0.85 }), strawM = new THREE.MeshStandardMaterial({ map: strawT, color: 0xffe08a, roughness: 1 });
+  const shelves = [0, 1, 2, 3].map(() => ({ board: K.mesh(K.BOX, shelfM), lip: K.mesh(K.BOX, shelfM), post: K.mesh(K.BOX, postM), brace: K.mesh(K.BOX, postM), nest: K.mesh(K.BOX, nestM), straw: K.mesh(K.SPH, strawM) }));
+  const ball = K.mesh(new THREE.IcosahedronGeometry(1, 1), K.M(0xdddddd, { metalness: 0.9, roughness: 0.15, flatShading: true }));
+  // birds
+  function makeHen(body = 0xffffff) {
+    const g0 = K.grp(), bm = K.M(body, { roughness: 0.75 }), red = K.M(0xe53935, { roughness: 0.5 });
+    const b = K.mesh(K.SPH, bm, g0); b.scale.set(1, 0.78, 0.72);
+    const head = K.mesh(K.SPH, bm, g0); head.scale.setScalar(0.45); head.position.set(0.72, 0.62, 0);
+    [[0.62, 1.05, 0.12], [0.76, 1.08, 0.13], [0.9, 1.0, 0.11]].forEach(([x, y, r]) => { const c = K.mesh(K.SPH, red, g0); c.scale.setScalar(r); c.position.set(x, y, 0); });
+    const wat = K.mesh(K.SPH, red, g0); wat.scale.set(0.08, 0.14, 0.08); wat.position.set(1.02, 0.36, 0);
+    const beak = K.mesh(K.CONE, K.M(0xff9800), g0); beak.scale.set(0.12, 0.32, 0.12); beak.rotation.z = -Math.PI / 2; beak.position.set(1.22, 0.58, 0);
+    [-1, 1].forEach(s => { const e = K.mesh(K.SPH, K.M(0x111111, { roughness: 0.2 }), g0); e.scale.setScalar(0.075); e.position.set(0.95, 0.72, s * 0.26); });
+    const brows = [-1, 1].map(s => { const br = K.mesh(K.BOX, K.M(0x3e2723), g0); br.scale.set(0.24, 0.05, 0.05); br.position.set(0.95, 0.86, s * 0.27); br.rotation.z = -0.5; return br; });
+    const tail = K.mesh(K.CONE, bm, g0); tail.scale.set(0.38, 0.75, 0.2); tail.rotation.z = Math.PI / 2 + 0.6; tail.position.set(-1.0, 0.35, 0);
+    const wings = [-1, 1].map(s => { const pv = K.grp(g0); pv.position.set(0, 0.15, s * 0.6); const w = K.mesh(K.SPH, K.M(body === 0xffffff ? 0xeeeeee : body, { roughness: 0.75 }), pv); w.scale.set(0.6, 0.35, 0.12); w.position.set(-0.15, 0, 0); pv.userData.s = s; return pv; });
+    const legs = [-1, 1].map(s => { const l = K.mesh(K.CYL, K.M(0xff9800), g0); l.scale.set(0.06, 0.5, 0.06); l.position.set(0.05, -0.9, s * 0.22); return l; });
+    g0.userData = { wings, legs, brows }; return g0;
+  }
+  function makeChick() {
+    const g0 = K.grp(), y = K.M(0xffeb3b, { roughness: 0.7 });
+    const b = K.mesh(K.SPH, y, g0); b.scale.set(1, 0.85, 0.85); const h = K.mesh(K.SPH, y, g0); h.scale.setScalar(0.6); h.position.set(0.55, 0.75, 0);
+    const beak = K.mesh(K.CONE, K.M(0xff9800), g0); beak.scale.set(0.12, 0.3, 0.12); beak.rotation.z = -Math.PI / 2; beak.position.set(1.18, 0.72, 0);
+    [-1, 1].forEach(s => { const e = K.mesh(K.SPH, K.M(0x111111, { roughness: 0.2 }), g0); e.scale.setScalar(0.09); e.position.set(0.95, 0.88, s * 0.28); });
+    const legs = [-1, 1].map(s => { const l = K.mesh(K.CYL, K.M(0xff9800), g0); l.scale.set(0.07, 0.45, 0.07); l.position.set(0, -0.95, s * 0.3); return l; });
+    g0.userData = { legs }; return g0;
+  }
+  const hens = [0, 1, 2, 3].map(i => makeHen(i % 2 ? 0xffffff : 0xffffff));
+  const flock = K.pool(() => { const g0 = K.grp(), chick = makeChick(), hen = makeHen(0xf5f0e8); g0.add(chick); g0.add(hen); g0.userData = { chick, hen }; return g0; });
+  const runP = K.pool(() => makeChick());
+  // eggs
+  const eggTex = (base, deco) => K.tex(128, 128, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); deco && deco(x, w, h); });
+  const dots = (c, n) => (x, w, h) => { x.fillStyle = c; for (let i = 0; i < n; i++) { x.beginPath(); x.arc(hash(i * 17) / 1000 * w, hash(i * 29) / 1000 * h, 5 + hash(i * 7) % 7, 0, 7); x.fill(); } };
+  const label = s => (x, w, h) => { x.fillStyle = '#fff'; x.font = '900 54px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, w * 0.25, h / 2); x.fillText(s, w * 0.75, h / 2); };
+  const EM = {
+    white: K.M(0xfffaf0, { roughness: 0.45 }), mini: K.M(0xfffaf0, { roughness: 0.45 }),
+    gold: K.M(0xffd54f, { metalness: 0.7, roughness: 0.25, emissive: 0x4a3000 }),
+    rotten: new THREE.MeshStandardMaterial({ map: eggTex('#9ccc65', dots('#5d4037', 14)), roughness: 0.7 }),
+    spot: new THREE.MeshStandardMaterial({ map: eggTex('#ff9800', dots('#5d4037', 24)), roughness: 0.5 }),
+    grow: new THREE.MeshStandardMaterial({ map: eggTex('#ba68c8', label('+')), roughness: 0.45 }),
+    shrink: new THREE.MeshStandardMaterial({ map: eggTex('#b0bec5', label('−')), roughness: 0.45 }),
+    para: K.M(0x81d4fa, { roughness: 0.45 }),
+    surprise: new THREE.MeshStandardMaterial({ map: eggTex('#f48fb1', label('?')), roughness: 0.45 }),
+    rainbow: new THREE.MeshStandardMaterial({ map: K.tex(128, 128, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = `hsl(${i * 45},90%,60%)`; x.fillRect(0, i * h / 8, w, h / 8 + 1); } }), roughness: 0.35, emissive: 0x222222 }),
+    chameleonW: new THREE.MeshStandardMaterial({ map: eggTex('#fffaf0', dots('#8d6e63', 6)), roughness: 0.45 }), chameleonG: new THREE.MeshStandardMaterial({ map: eggTex('#9ccc65', dots('#33691e', 6)), roughness: 0.6 }),
+    growup: new THREE.MeshStandardMaterial({ map: eggTex('#26c6da', (x, w, h) => { dots('#ffffff', 10)(x, w, h); label('!')(x, w, h); }), roughness: 0.4, emissive: 0x003a40 })
+  };
+  const eggP = K.pool(() => { const g0 = K.grp(), body = K.mesh(K.SPH, EM.white, g0); body.scale.set(0.8, 1, 0.8);
+    const chute = K.grp(g0), can = K.mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), K.M(0xff7043, { side: THREE.DoubleSide }), chute); can.scale.set(1.2, 0.8, 1.2); can.position.y = 2.2;
+    [-1, 1].forEach(s => { const l = K.mesh(K.CYL, K.M(0x777777), chute); l.scale.set(0.03, 1.4, 0.03); l.position.set(s * 0.6, 1.5, 0); l.rotation.z = -s * 0.4; });
+    g0.userData = { body, chute }; return g0; });
+  const splatP = K.pool(() => { const g0 = K.grp(), w = K.mesh(K.CYL, K.M(0xfffde7, { roughness: 0.3 }), g0); w.scale.set(1, 0.05, 0.45); const y = K.mesh(K.SPH, K.M(0xffca28, { roughness: 0.25 }), g0); y.scale.set(0.35, 0.18, 0.3); y.position.y = 0.05;
+    const s1 = K.mesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), K.M(0xfffaf0, { side: THREE.DoubleSide }), g0); s1.scale.setScalar(0.32); s1.position.set(-0.7, 0.05, 0.1); s1.rotation.z = 2.4;
+    g0.userData = { w, y }; return g0; });
+  // farmer, hat and basket
+  const farmer = puppet3(K, { shirt: 0x43a047 });
+  const hat = K.grp(), hatM = K.M(0xf9a825, { roughness: 0.85 }); const brim = K.mesh(K.CYL, hatM, hat); brim.scale.set(1, 0.06, 1); const crown = K.mesh(K.CYL, hatM, hat); crown.scale.set(0.55, 0.45, 0.55); crown.position.y = 0.25;
+  const band = K.mesh(K.CYL, K.M(0xe53935), hat); band.scale.set(0.57, 0.1, 0.57); band.position.y = 0.1;
+  const basket = K.grp(), wickerT = K.tex(128, 64, (x, w, h) => { x.fillStyle = '#a1887f'; x.fillRect(0, 0, w, h); x.strokeStyle = '#6d4c41'; x.lineWidth = 3; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16, h); x.stroke(); } for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(0, k * 16 + 8); x.lineTo(w, k * 16 + 8); x.stroke(); } }, [3, 1]);
+  const bWall = K.mesh(new THREE.CylinderGeometry(1, 0.78, 1, 20, 1, true), new THREE.MeshStandardMaterial({ map: wickerT, side: THREE.DoubleSide, roughness: 0.9 }), basket);
+  const bBot = K.mesh(K.CYL, K.M(0x795548), basket); bBot.scale.set(0.78, 0.04, 0.78); bBot.position.y = -0.5;
+  const bRim = K.mesh(new THREE.TorusGeometry(1, 0.07, 8, 28), K.M(0x5d4037), basket); bRim.rotation.x = Math.PI / 2; bRim.position.y = 0.5;
+  const inB = [0, 1, 2, 3, 4].map(i => { const e = K.mesh(K.SPH, EM.white, basket); e.scale.set(0.16, 0.2, 0.16); e.position.set((i - 2) * 0.3, 0.42, (i % 2) * 0.2 - 0.1); return e; });
+  let lw = 0, lh = 0;
+  function layout() {
+    lw = W; lh = H; const gy = H - coopGround();
+    wall.scale.set(W * 3, H * 3, 1); wall.position.set(W / 2, H / 2, -260);
+    floor.scale.set(W * 3, 1400, 1); floor.position.set(W / 2, gy, 300);
+    const wx = W / 2, wy = H - H * 0.3, ww = W * 0.16, wh = H * 0.18; win.scale.set(ww, wh, 1); win.position.set(wx, wy, -255);
+    [[wx, wy + wh / 2, ww + 24 * F, 18 * F], [wx, wy - wh / 2, ww + 24 * F, 18 * F], [wx - ww / 2, wy, 18 * F, wh], [wx + ww / 2, wy, 18 * F, wh], [wx, wy, 8 * F, wh], [wx, wy, ww, 8 * F]].forEach(([x, y, a, b], i) => { frames[i].scale.set(a, b, 20 * F); frames[i].position.set(x, y, -248); });
+    beam.scale.set(W * 1.4, 40 * F, 60 * F); beam.position.set(W / 2, H - H * 0.03, -200);
+    shaft.scale.set(ww * 1.6, H * 0.9, 1); shaft.position.set(wx + ww * 0.3, H * 0.45, -150); shaft.rotation.z = 0.35;
+    [[W * 0.02, 1.2], [W * 0.98, 1.2], [W * 0.13, 0.9], [W * 0.87, 0.9]].forEach(([x, s], i) => { const b = bales[i], bh = 90 * F * s; b.scale.set(160 * F * s, bh, 110 * F * s); b.position.set(x, gy + bh / 2, -170 + i * 15); });
+    for (let i = 0; i < 4; i++) {
+      const [x0, y0, x1, y1] = coopRamp(i), sd = i < 2 ? -1 : 1, Y = y => H - y, th = 22 * F, len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(Y(y1) - Y(y0), x1 - x0), S0 = shelves[i];
+      S0.board.scale.set(len, th, 110 * F); S0.board.rotation.z = ang; S0.board.position.set((x0 + x1) / 2 + Math.sin(ang) * th / 2, (Y(y0) + Y(y1)) / 2 - Math.cos(ang) * th / 2, 0);
+      S0.lip.scale.set(len, 22 * F, 8 * F); S0.lip.rotation.z = ang; S0.lip.position.set((x0 + x1) / 2, (Y(y0) + Y(y1)) / 2 + 4 * F, -52 * F);
+      const px = lerp(x0, x1, 0.3), py = Y(lerp(y0, y1, 0.3)) - th; S0.post.scale.set(18 * F, py - gy, 18 * F); S0.post.position.set(px, (py + gy) / 2, -40 * F);
+      const bx2 = lerp(x0, x1, 0.62), by2 = Y(lerp(y0, y1, 0.62)) - th, bl = Math.hypot(bx2 - px, by2 - (py - 90 * F)); S0.brace.scale.set(12 * F, bl, 12 * F);
+      S0.brace.position.set((bx2 + px) / 2, (by2 + py - 90 * F) / 2, -40 * F); S0.brace.rotation.z = Math.atan2(bx2 - px, (py - 90 * F) - by2);
+      const nx = x0 + sd * 0.005 * W; S0.nest.scale.set(W * 0.09, 46 * F, 120 * F); S0.nest.position.set(nx, Y(y0 - 7 * F), -10 * F);
+      S0.straw.scale.set(W * 0.048, 16 * F, 55 * F); S0.straw.position.set(nx, Y(y0 - 30 * F), -10 * F);
+    }
+    sun.position.set(W * 0.35, H * 2.2, 1800); sun.target.position.set(W / 2, H * 0.3, 0); Object.assign(sun.shadow.camera, { left: -W, right: W, top: H * 1.5, bottom: -H * 1.5, near: 100, far: 6000 }); sun.shadow.camera.updateProjectionMatrix();
+    fill.position.set(-W * 0.5, H, 1500); ball.scale.setScalar(36 * F);
+  }
+  return { render(G, now) {
+    if (W !== lw || H !== lh) layout();
+    const tp = CTP(), t = now / 1000, Y = y => H - y, r = COOP_EGG_R(), gy = H - coopGround();
+    // disco lights
+    const dOn = G && G.disco > 0; ball.visible = dOn; hemi.intensity = dOn ? 0.7 : 1.25;
+    disco.forEach((l, i) => { l.intensity = dOn ? 1.6 : 0; const a = t * 1.6 + i * Math.PI / 2; l.position.set(W / 2 + Math.cos(a) * W * 0.35, H * 0.55 + Math.sin(a * 1.3) * H * 0.25, 350); });
+    if (dOn) { ball.position.set(W / 2, H - H * 0.1, -60); ball.rotation.y = t * 2; }
+    // hens on the nest boxes
+    hens.forEach((m, i) => { const h = G ? G.hens[i] : { lay: null, puff: 0 }, [x0, y0] = coopRamp(i), sd = i < 2 ? -1 : 1, s = 42 * F * (1 + (h.puff || 0) * 0.5);
+      const bob = G && G.disco > 0 ? Math.abs(Math.sin(t * 6.5 + i)) * 14 * F : 0;
+      m.position.set(x0 + sd * 0.005 * W, Y(y0 - 78 * F) + bob, 10 * F); m.scale.setScalar(s); m.rotation.set(0, sd < 0 ? -0.5 : Math.PI + 0.5, h.lay ? Math.sin(t * 25) * 0.15 : Math.sin(t * 1.5 + i) * 0.05);
+      m.userData.wings.forEach(pv => { pv.rotation.x = pv.userData.s * (h.lay ? 0.6 + Math.sin(t * 30) * 0.4 : 0.05); }); m.userData.brows.forEach(b => b.visible = false); m.userData.legs.forEach(l => l.visible = false); });
+    if (!G) { K.offAxis(cam, H * 1.6, H * 0.5); rd.render(sc, cam); return; }
+    // eggs
+    G.eggs.forEach((e, i) => { const m = eggP.at(i), u = m.userData, rr0 = r * (e.type === 'mini' ? 0.7 : e.type === 'shrink' ? 0.8 : 1);
+      u.body.material = e.type === 'chameleon' ? (e.green ? EM.chameleonG : EM.chameleonW) : (EM[e.type] || EM.white);
+      m.position.set(e.x, Y(e.y), 20 * F); m.scale.setScalar(rr0); m.rotation.set(0, 0, -e.rot);
+      u.chute.visible = e.type === 'para' || G.slow > 0; if (u.chute.visible) u.chute.rotation.z = e.rot; });
+    eggP.hide(G.eggs.length);
+    // splats on the floor
+    G.splats.forEach((sp, i) => { const m = splatP.at(i); m.position.set(sp.x, gy + 2, 60 * F); m.scale.setScalar(44 * F); m.userData.y.material = K.M(sp.type === 'rotten' ? 0x558b2f : sp.type === 'gold' ? 0xffb300 : 0xffca28, { roughness: 0.25 });
+      m.userData.w.material = K.M(sp.type === 'rotten' ? 0x9ccc65 : 0xfffde7, { roughness: 0.3 }); }); splatP.hide(G.splats.length);
+    // chicks / big chasing hens
+    G.chicks.forEach((c, i) => { const m = flock.at(i), u = m.userData, big = c.size > 0.5, dir = c.dir || 1;
+      u.chick.visible = !big; u.hen.visible = big;
+      const s = big ? tp * (0.18 + 0.22 * c.size) : tp * (0.12 + 0.12 * c.size);
+      m.position.set(c.x, Y(c.y - c.hop) + s * (big ? 1.4 : 1.4), 90 * F + (i % 3) * 25 * F); m.scale.setScalar(s); m.rotation.set(0, dir > 0 ? -0.35 : Math.PI + 0.35, big && G.chase > 0 ? Math.sin(t * 18 + i) * 0.12 : 0);
+      if (big) { u.hen.userData.brows.forEach(b => b.visible = G.chase > 0); u.hen.userData.wings.forEach(pv => { pv.rotation.x = pv.userData.s * (G.chase > 0 ? 0.5 + Math.sin(t * 22 + i) * 0.5 : 0.05); });
+        u.hen.userData.legs.forEach((l, k) => { l.rotation.z = Math.sin(t * 16 + k * Math.PI) * 0.5; }); }
+      else u.chick.userData.legs.forEach((l, k) => { l.rotation.z = Math.sin(t * 16 + k * Math.PI) * 0.4; }); });
+    flock.hide(G.chicks.length);
+    G.runners.forEach((rn, i) => { const m = runP.at(i), s = tp * 0.13; m.position.set(rn.x, gy + s * 1.4 + Math.abs(Math.sin(rn.t * 14)) * 8 * F, 110 * F); m.scale.setScalar(s); m.rotation.y = rn.vx > 0 ? -0.3 : Math.PI + 0.3;
+      m.userData.legs.forEach((l, k) => { l.rotation.z = Math.sin(rn.t * 24 + k * Math.PI) * 0.6; }); }); runP.hide(G.runners.length);
+    // the farmer with the basket
+    const { J, hipY } = coopJoints(G, tp), res = farmer.update(J, G.fx, hipY, tp, { z: 40 * F, sing: G.faceT > 0 });
+    hat.position.set(res.head[0], res.head[1] + 0.32 * tp, res.head[2]); hat.scale.setScalar(0.62 * tp);
+    const half = coopHalf(), bh = half * 0.62; basket.position.set(G.bx, Y(G.by + bh / 2), 40 * F + 0.3 * tp); basket.scale.set(half, bh, half * 0.6);
+    inB.forEach((e, k) => { e.visible = k < Math.min(5, G.inBasket); });
+    K.offAxis(cam, H * 1.6, H * 0.5); rd.render(sc, cam);
+  } };
+}
+
+/* ---------------- SNEEZE MONSTER in 3D: a furry monster in a real-looking playroom ---------------- */
+function snzFace(G, now) {
+  const ph = G ? G.phase : 'idle', mood = G ? G.mood : 'calm', swell = G && ph === 'windup' ? Math.min(1, G.pt / (G.ahDur * G.ahs)) : 0, sneeze = mood === 'sneeze';
+  return { ph, mood, swell, sneeze, shut: sneeze || (ph === 'windup' && swell > 0.8) || mood === 'laugh', look: G && G.plan && G.plan.low && (ph === 'windup' || sneeze) ? 1 : 0, blink: Math.sin(now / 1700) > 0.985 };
+}
+function buildSneezeWorld(THREE, rd) {
+  const sc = new THREE.Scene(), K = kit3(THREE, sc), cam = new THREE.PerspectiveCamera();
+  sc.background = new THREE.Color(0xd9e6e1);
+  // image-based lighting: a soft room with a bright window, so glossy things reflect something real
+  { const es = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 10), new THREE.MeshBasicMaterial({ color: 0xb9a999, side: THREE.BackSide })); es.add(room);
+    const winL = new THREE.Mesh(new THREE.PlaneGeometry(3, 2), new THREE.MeshBasicMaterial({ color: 0xffffff })); winL.position.set(0, 1, -4.9); es.add(winL);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ color: 0xfff4e0 })); top.rotation.x = Math.PI / 2; top.position.y = 2.95; es.add(top);
+    const pm = new THREE.PMREMGenerator(rd); sc.environment = pm.fromScene(es, 0.04).texture; pm.dispose(); }
+  const hemi = new THREE.HemisphereLight(0xfff4e6, 0x6b4f3a, 0.45); sc.add(hemi);
+  const key = K.sun(0xfff0dc, 2.1); key.shadow.radius = 5; key.shadow.blurSamples = 16; key.shadow.mapSize.set(2048, 2048);
+  const rim = new THREE.DirectionalLight(0xdfefff, 1.6); sc.add(rim); sc.add(rim.target);
+  const lampL = new THREE.PointLight(0xffc27a, 0, 0, 2); sc.add(lampL);
+  // ---- textures (all drawn here, no downloads)
+  const woodT = K.tex(1024, 1024, (x, w, h) => {
+    const rows = 8; for (let r = 0; r < rows; r++) { const y0 = r * h / rows, off = (r * 397) % w;
+      for (let k = -1; k < 3; k++) { const x0 = off + k * w * 0.55, hue = 24 + (hash(r * 13 + k * 7) % 10), li = 38 + (hash(r * 31 + k) % 14);
+        x.fillStyle = `hsl(${hue},45%,${li}%)`; x.fillRect(x0, y0, w * 0.55, h / rows);
+        for (let i = 0; i < 46; i++) { x.strokeStyle = `rgba(${40 + i % 30},${22 + i % 15},10,${0.08 + (i % 5) * 0.03})`; x.lineWidth = 0.6 + (i % 4) * 0.6; x.beginPath();
+          const yy = y0 + (i + 0.5) * h / rows / 46; x.moveTo(x0, yy); for (let s = 0; s <= 12; s++) x.lineTo(x0 + s * w * 0.55 / 12, yy + Math.sin(s * 0.9 + i * 1.7 + r) * 2.2); x.stroke(); }
+        if (hash(r * 5 + k) % 3 === 0) { x.fillStyle = 'rgba(60,30,10,.35)'; x.beginPath(); x.ellipse(x0 + w * 0.2, y0 + h / rows / 2, 14, 6, 0, 0, 7); x.fill(); }
+        x.fillStyle = 'rgba(20,10,4,.75)'; x.fillRect(x0, y0, 3, h / rows); }
+      x.fillStyle = 'rgba(20,10,4,.8)'; x.fillRect(0, y0, w, 3); } }, [3, 3]);
+  const paperT = K.tex(512, 512, (x, w, h) => { x.fillStyle = '#dfeae4'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,.35)' : 'rgba(120,160,150,.12)'; x.fillRect(i * w / 16, 0, w / 32, h); }
+    for (let i = 0; i < 40; i++) { const px = (i % 8) * w / 8 + (Math.floor(i / 8) % 2) * w / 16 + w / 32, py = Math.floor(i / 8) * h / 5 + h / 10;
+      x.fillStyle = 'rgba(214,150,140,.45)'; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; x.beginPath(); x.ellipse(px + Math.cos(a) * 6, py + Math.sin(a) * 6, 5, 3, a, 0, 7); x.fill(); }
+      x.fillStyle = 'rgba(240,200,120,.7)'; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill(); }
+    for (let i = 0; i < 2000; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.03})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, [5, 2]);
+  const skyT = K.tex(512, 384, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5aa7e8'); gr.addColorStop(0.75, '#cfe9fb'); gr.addColorStop(1, '#e9f5fb'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.9)'; [[90, 90, 1], [330, 60, 0.8], [420, 150, 0.6]].forEach(([a, b, s]) => { for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(a + k * 22 * s, b + Math.sin(k * 2) * 8 * s, (26 - Math.abs(k - 2.5) * 4) * s, 0, 7); x.fill(); } });
+    x.fillStyle = '#7fae62'; x.beginPath(); x.moveTo(0, h); x.quadraticCurveTo(w * 0.25, h * 0.68, w * 0.55, h * 0.8); x.quadraticCurveTo(w * 0.8, h * 0.7, w, h * 0.78); x.lineTo(w, h); x.fill();
+    x.fillStyle = '#4e7d3c'; for (let i = 0; i < 9; i++) { const tx = 30 + i * 58, ty = h * 0.8 - (i % 3) * 8; x.beginPath(); x.arc(tx, ty, 20 + (i % 3) * 5, 0, 7); x.fill(); } });
+  const rugT = K.tex(512, 512, (x, w, h) => { const cols = ['#c0504d', '#e9c46a', '#2a9d8f', '#f4a261', '#e76f51', '#264653']; for (let i = 0; i < 12; i++) { x.fillStyle = cols[i % cols.length]; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - i * w / 24, 0, 7); x.fill(); }
+    for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${Math.random() * 0.08})`; x.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } });
+  const featherT = K.tex(128, 512, (x, w, h) => { x.strokeStyle = '#f5f5f5'; x.lineWidth = 4; x.beginPath(); x.moveTo(w / 2, h); x.lineTo(w / 2, 10); x.stroke();
+    for (let i = 0; i < 110; i++) { const y = 20 + i * 4.2, L = Math.sin((i / 110) * Math.PI) * w * 0.46 + 6; x.strokeStyle = `rgba(${235 + i % 20},${120 + i % 40},${150 + i % 30},.9)`; x.lineWidth = 1.6;
+      [-1, 1].forEach(s => { x.beginPath(); x.moveTo(w / 2, y); x.quadraticCurveTo(w / 2 + s * L * 0.6, y - 6, w / 2 + s * L, y - 18); x.stroke(); }); } });
+  const boxT = K.tex(256, 128, (x, w, h) => { x.fillStyle = '#4fc3f7'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 14; i++) { x.beginPath(); x.arc((i * 47) % w, (i * 31) % h, 10, 0, 7); x.fill(); }
+    x.fillStyle = '#01579b'; x.font = '900 34px system-ui'; x.textAlign = 'center'; x.fillText('TISSUES', w / 2, h * 0.62); });
+  const letterT = ch => K.tex(128, 128, (x, w, h) => { x.fillStyle = ['#ef5350', '#42a5f5', '#66bb6a', '#ffca28'][ch.charCodeAt(0) % 4]; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 10; x.strokeRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '900 86px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, w / 2, h / 2 + 4); });
+  const ballT = K.tex(256, 128, (x, w, h) => { ['#e53935', '#fdd835', '#1e88e5', '#fafafa', '#43a047', '#fb8c00'].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * w / 6, 0, w / 6 + 1, h); }); });
+  // ---- room
+  const floorM = new THREE.MeshPhysicalMaterial({ map: woodT, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.35 });
+  const floor = K.mesh(new THREE.PlaneGeometry(1, 1), floorM); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+  const wall = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: paperT, roughness: 0.95 })); wall.castShadow = false;
+  const wains = K.mesh(K.BOX, new THREE.MeshPhysicalMaterial({ color: 0xf7f3ea, roughness: 0.45, clearcoat: 0.2 })); const wainsCap = K.mesh(K.BOX, K.M(0xffffff, { roughness: 0.4 }));
+  const grooves = [...Array(14)].map(() => K.mesh(K.BOX, K.M(0xe3ddd0, { roughness: 0.6 })));
+  const sky = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: skyT })); sky.castShadow = false;
+  const frameM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.35, clearcoat: 0.3 }), wframe = [...Array(7)].map(() => K.mesh(K.BOX, frameM));
+  const glass = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.12, clearcoat: 1 })); glass.castShadow = false;
+  const curtainGeo = new THREE.PlaneGeometry(1, 1, 48, 6); { const p = curtainGeo.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5; p.setZ(i, Math.sin(u * Math.PI * 7) * (0.6 + 0.4 * (1 - v))); } curtainGeo.computeVertexNormals(); }
+  const curtainM = new THREE.MeshStandardMaterial({ color: 0xc97b63, roughness: 0.95, side: THREE.DoubleSide }), curtains = [0, 1].map(() => K.mesh(curtainGeo, curtainM)), rod = K.mesh(K.CYL, K.M(0x8d6e63, { metalness: 0.6, roughness: 0.3 }));
+  const rug = K.mesh(K.CYL, new THREE.MeshStandardMaterial({ map: rugT, roughness: 1 })); rug.castShadow = false;
+  const shelf = K.grp(), shelfM = new THREE.MeshPhysicalMaterial({ map: woodT, color: 0xd7b48a, roughness: 0.5, clearcoat: 0.2 });
+  const shelfParts = [...Array(6)].map(() => K.mesh(K.BOX, shelfM, shelf)); const books = [...Array(14)].map((_, i) => K.mesh(K.BOX, K.M([0xc62828, 0x1565c0, 0x2e7d32, 0xf9a825, 0x6a1b9a, 0x00838f][i % 6], { roughness: 0.7 }), shelf));
+  const lamp = K.grp(), lampPole = K.mesh(K.CYL, K.M(0x424242, { metalness: 0.8, roughness: 0.3 }), lamp), lampBase = K.mesh(K.CYL, K.M(0x424242, { metalness: 0.8, roughness: 0.3 }), lamp);
+  const shade = K.mesh(new THREE.CylinderGeometry(0.55, 1, 1, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xfff3e0, emissive: 0xffb74d, emissiveIntensity: 0.6, roughness: 0.9, side: THREE.DoubleSide }), lamp);
+  const blocks = ['A', 'B', 'C'].map(ch => { const t = letterT(ch); return K.mesh(K.BOX, new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.35, clearcoat: 0.6 })); });
+  const toyBall = K.mesh(K.SPH, new THREE.MeshPhysicalMaterial({ map: ballT, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }));
+  const picture = K.grp(), picFrame = K.mesh(K.BOX, K.M(0x6d4c41, { roughness: 0.5 }), picture), picArt = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: K.tex(256, 192, (x, w, h) => { x.fillStyle = '#fff8e1'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffb300'; x.beginPath(); x.arc(60, 60, 30, 0, 7); x.fill(); x.fillStyle = '#8e24aa'; x.beginPath(); x.arc(150, 130, 45, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(140, 115, 10, 0, 7); x.arc(165, 115, 10, 0, 7); x.fill(); x.fillStyle = '#111'; x.beginPath(); x.arc(142, 117, 4, 0, 7); x.arc(167, 117, 4, 0, 7); x.fill(); }), roughness: 0.8 }), picture);
+  // ---- the monster (built at radius 1, scaled to R pixels)
+  const mon = K.grp(), bodyG = K.grp(mon), FUR = 0x7b2ea0;
+  const skinM = new THREE.MeshPhysicalMaterial({ color: 0x3f1257, roughness: 0.95, sheen: 0.8, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x9a62bf) });
+  const bodyGeo = new THREE.SphereGeometry(1, 64, 48); { const p = bodyGeo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + 0.035 * Math.sin(v.x * 7 + v.y * 5) * Math.cos(v.z * 6 - v.y * 3); p.setXYZ(i, v.x * 0.88 * n, v.y * 0.92 * n, v.z * 0.8 * n); } bodyGeo.computeVertexNormals(); }
+  const body = K.mesh(bodyGeo, skinM, bodyG);
+  // fur: thousands of tapered strands along the surface normals, drooping a little, lighter on the belly
+  { const N = 7500, strand = new THREE.ConeGeometry(1, 1, 4, 1); strand.translate(0, 0.5, 0);
+    const furM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.8, sheen: 0.6, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xa874cc) });
+    const fur = new THREE.InstancedMesh(strand, furM, N); fur.castShadow = false; fur.receiveShadow = true; bodyG.add(fur);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), n = new THREE.Vector3(), pos = new THREE.Vector3(), sc3 = new THREE.Vector3(), col = new THREE.Color();
+    for (let i = 0; i < N; i++) {
+      const yy = 1 - (i + 0.5) / N * 2, rr = Math.sqrt(1 - yy * yy), th = i * 2.39996; d.set(Math.cos(th) * rr, yy, Math.sin(th) * rr);
+      pos.set(d.x * 0.86, d.y * 0.9, d.z * 0.78); n.set(d.x / 0.88, d.y / 0.92, d.z / 0.8).normalize();
+      const face = d.z > 0.45 && Math.abs(d.x) < 0.62 && d.y > -0.62 && d.y < 0.2, belly = d.z > 0.25 && d.y < -0.15;
+      const jit = (Math.random() - 0.5) * 0.5; n.add(new THREE.Vector3(jit * 0.5, -0.55 + Math.random() * 0.2, (Math.random() - 0.5) * 0.35)).normalize(); q.setFromUnitVectors(up, n);
+      const len = face ? 0.035 + Math.random() * 0.025 : 0.09 + Math.random() * 0.08 + (d.y > 0.7 ? 0.07 : 0), wd = 0.011 + Math.random() * 0.008;
+      sc3.set(wd, len, wd); m4.compose(pos, q, sc3); fur.setMatrixAt(i, m4);
+      if (belly) col.setHSL(0.79, 0.4, 0.5 + Math.random() * 0.1); else col.setHSL(0.775 + Math.random() * 0.035, 0.6 + Math.random() * 0.15, 0.24 + Math.random() * 0.14);
+      fur.setColorAt(i, col);
+    }
+    fur.instanceMatrix.needsUpdate = true; fur.instanceColor.needsUpdate = true; }
+  // horns
+  const hornGeo = new THREE.LatheGeometry([...Array(12)].map((_, i) => new THREE.Vector2(0.11 * (1 - i / 11) + 0.004, i * 0.05)), 16);
+  const hornM = new THREE.MeshPhysicalMaterial({ color: 0xf1e2c4, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  [-1, 1].forEach(s => { const h = K.mesh(hornGeo, hornM, bodyG); h.position.set(s * 0.42, 0.72, 0.05); h.rotation.z = -s * 0.45; h.scale.setScalar(1.15);
+    for (let k = 0; k < 3; k++) { const ring = K.mesh(new THREE.TorusGeometry(0.1 - k * 0.025, 0.012, 6, 16), K.M(0xd9c7a4, { roughness: 0.5 }), h); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06 + k * 0.1; } });
+  // eyes: glossy eyeballs, golden irises, eyelids that blink and squeeze shut
+  const eyeM = new THREE.MeshPhysicalMaterial({ color: 0xfbfbf6, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const irisM = new THREE.MeshPhysicalMaterial({ color: 0xe0a21a, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, emissive: 0x2a1800 });
+  const pupilM = new THREE.MeshPhysicalMaterial({ color: 0x050505, roughness: 0.1, clearcoat: 1 }), lidM = new THREE.MeshPhysicalMaterial({ color: 0x6a2690, roughness: 0.85, sheen: 1, sheenColor: new THREE.Color(0xd59cf0), side: THREE.DoubleSide });
+  const eyes = [-1, 1].map(s => { const e = K.grp(bodyG), r = s > 0 ? 0.2 : 0.18; e.position.set(s * 0.27, 0.36, 0.66); K.mesh(K.SPH, eyeM, e).scale.setScalar(r);
+    const look = K.grp(e), iris = K.mesh(K.SPH, irisM, look); iris.scale.set(r * 0.55, r * 0.55, r * 0.2); iris.position.z = r * 0.8; const pup = K.mesh(K.SPH, pupilM, look); pup.scale.set(r * 0.27, r * 0.3, r * 0.12); pup.position.z = r * 0.9;
+    const lid = K.mesh(new THREE.SphereGeometry(1.12, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), lidM, e); lid.scale.setScalar(r); const low = K.mesh(new THREE.SphereGeometry(1.07, 28, 10, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38), lidM, e); low.scale.setScalar(r);
+    const brow = K.mesh(new THREE.CapsuleGeometry(0.03, 0.2, 4, 8), K.M(0x3b0f52, { roughness: 0.9 }), e); brow.rotation.z = Math.PI / 2; brow.position.set(0, r * 1.35, r * 0.4);
+    return { e, look, lid, brow, s, r }; });
+  // nose: big, wet and swelling
+  const noseM = new THREE.MeshPhysicalMaterial({ color: 0xff7fa8, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.3 });
+  const noseG = K.grp(bodyG); noseG.position.set(0, 0.02, 0.86); const nose = K.mesh(K.SPH, noseM, noseG); nose.scale.set(0.3, 0.24, 0.24);
+  const nost = [-1, 1].map(s => { const m = K.mesh(K.SPH, K.M(0x3a0018, { roughness: 0.6 }), noseG); m.position.set(s * 0.09, -0.11, 0.17); m.scale.set(0.05, 0.035, 0.04); return m; });
+  // mouth
+  const mouthG = K.grp(bodyG); mouthG.position.set(0, -0.34, 0.72); mouthG.rotation.x = -0.25;
+  const cav = K.mesh(K.SPH, K.M(0x2b0712, { roughness: 0.7 }), mouthG), tongue = K.mesh(K.SPH, new THREE.MeshPhysicalMaterial({ color: 0xff6f8e, roughness: 0.4, clearcoat: 0.6 }), mouthG);
+  const teeth = [-1, 1].map(s => { const t = K.mesh(K.BOX, new THREE.MeshPhysicalMaterial({ color: 0xfffdf5, roughness: 0.2, clearcoat: 1 }), mouthG); return t; });
+  // arms and feet
+  const armM = new THREE.MeshPhysicalMaterial({ color: FUR, roughness: 0.9, sheen: 1, sheenColor: new THREE.Color(0xd59cf0) }), clawM = new THREE.MeshPhysicalMaterial({ color: 0xf1e2c4, roughness: 0.3, clearcoat: 1 });
+  const arms = [-1, 1].map(s => { const a = K.grp(bodyG); a.position.set(s * 0.82, -0.05, 0.15); const m = K.mesh(new THREE.CapsuleGeometry(0.14, 0.32, 6, 12), armM, a); m.position.y = -0.2; return a; });
+  const feet = [-1, 1].map(s => { const f = K.grp(mon); f.position.set(s * 0.4, -0.9, 0.2); const m = K.mesh(K.SPH, armM, f); m.scale.set(0.3, 0.13, 0.34);
+    for (let k = -1; k <= 1; k++) { const c = K.mesh(K.CONE, clawM, f); c.scale.set(0.035, 0.1, 0.035); c.rotation.x = Math.PI / 2; c.position.set(k * 0.12, -0.02, 0.36); } return f; });
+  // feather that tickles the nose
+  const feather = K.mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: featherT, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, roughness: 0.9 })); feather.castShadow = false;
+  // ---- the child, the tissue box, the goo
+  const kid = puppet3(K, { shirt: 0xff7043 });
+  const tBox = K.grp(); const tb = K.mesh(K.BOX, new THREE.MeshStandardMaterial({ map: boxT, roughness: 0.6 }), tBox); tb.scale.set(1, 0.5, 0.6);
+  const tissue = K.mesh(new THREE.IcosahedronGeometry(0.5, 2), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.95, sheen: 1, sheenColor: new THREE.Color(0xffffff) }), tBox); tissue.scale.set(0.5, 0.75, 0.3); tissue.position.y = 0.55;
+  const gooM = new THREE.MeshPhysicalMaterial({ color: 0x7cb82f, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.88, ior: 1.4, specularIntensity: 1 });
+  const mistM = new THREE.MeshStandardMaterial({ color: 0xd7f0c0, roughness: 1, transparent: true, opacity: 0.18, depthWrite: false });
+  const DROPS = 140, drops = new THREE.InstancedMesh(K.SPH, gooM, DROPS), MIST = 40, mist = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), mistM, MIST); drops.castShadow = true; mist.castShadow = false; drops.frustumCulled = mist.frustumCulled = false; sc.add(drops); sc.add(mist);
+  const headGoo = K.grp(); const hg = K.mesh(K.SPH, gooM, headGoo); hg.scale.set(1, 0.55, 0.9); const hDrips = [0, 1, 2].map(i => { const d = K.mesh(new THREE.CapsuleGeometry(0.12, 0.5, 4, 8), gooM, headGoo); d.position.set((i - 1) * 0.55, -0.45, 0.6); return d; });
+  const puddle = K.mesh(K.CYL, gooM); puddle.castShadow = false;
+  const M4 = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), V0 = new THREE.Vector3(), V1 = new THREE.Vector3(), Z0 = new THREE.Vector3();
+  let lw = 0, lh = 0;
+  function layout() {
+    lw = W; lh = H; const fy = H - snzGround(), zW = -620;
+    floor.scale.set(W * 3, 2400, 1); floor.position.set(W / 2, fy, -200);
+    wall.scale.set(W * 3, H * 3, 1); wall.position.set(W / 2, fy + H * 1.5, zW);
+    const wh = H * 0.3; wains.scale.set(W * 3, wh, 14); wains.position.set(W / 2, fy + wh / 2, zW + 7); wainsCap.scale.set(W * 3, 16 * F, 30); wainsCap.position.set(W / 2, fy + wh, zW + 15);
+    grooves.forEach((g0, i) => { g0.scale.set(4 * F, wh * 0.8, 4); g0.position.set(W * (-0.6 + i * 0.17), fy + wh / 2, zW + 15); });
+    const wx = W / 2, wy = fy + H * 0.62, ww = W * 0.3, whh = H * 0.42; sky.scale.set(ww, whh, 1); sky.position.set(wx, wy, zW + 2); glass.scale.set(ww, whh, 1); glass.position.set(wx, wy, zW + 12);
+    const fw = 22 * F; [[wx, wy + whh / 2, ww + fw * 2, fw], [wx, wy - whh / 2, ww + fw * 4, fw * 1.3], [wx - ww / 2, wy, fw, whh], [wx + ww / 2, wy, fw, whh], [wx, wy, fw * 0.5, whh], [wx, wy + whh * 0.1, ww, fw * 0.5], [wx, wy - whh / 2 - fw, ww + fw * 5, fw * 0.6]].forEach(([x, y, a, b], i) => { wframe[i].scale.set(a, b, i === 6 ? 60 * F : 26 * F); wframe[i].position.set(x, y, zW + (i === 6 ? 30 * F : 14)); });
+    curtains.forEach((c, s) => { c.scale.set(ww * 0.34, whh * 1.35, 26 * F); c.position.set(wx + (s ? 1 : -1) * (ww / 2 + ww * 0.1), wy - whh * 0.08, zW + 60); });
+    rod.scale.set(6 * F, ww * 1.75, 6 * F); rod.rotation.z = Math.PI / 2; rod.position.set(wx, wy + whh * 0.6, zW + 60);
+    rug.scale.set(W * 0.3, 3, 260); rug.position.set(W / 2, fy + 1.5, 40);
+    const sh = H * 0.62, swd = W * 0.16; shelf.position.set(W * 0.92, fy, zW + 90);
+    [[0, sh / 2, 12 * F, sh, 120], [swd, sh / 2, 12 * F, sh, 120], [swd / 2, 6 * F, swd, 12 * F, 120], [swd / 2, sh * 0.36, swd, 10 * F, 120], [swd / 2, sh * 0.7, swd, 10 * F, 120], [swd / 2, sh, swd + 12 * F, 12 * F, 130]].forEach(([x, y, a, b, c], i) => { shelfParts[i].scale.set(a, b, c); shelfParts[i].position.set(x - swd / 2, y, 0); });
+    books.forEach((b, i) => { const row = i < 7 ? 0 : 1, k = i % 7, bh = (sh * 0.3) * (0.7 + (hash(i * 11) % 30) / 100); b.scale.set(swd / 9, bh, 90); b.position.set(-swd / 2 + 14 * F + k * swd / 8.2, (row ? sh * 0.7 : sh * 0.36) + 5 * F + bh / 2, 0); b.rotation.z = k === 6 ? 0.25 : 0; });
+    lamp.position.set(W * 0.07, fy, zW + 140); lampBase.scale.set(40 * F, 8 * F, 40 * F); lampBase.position.y = 4 * F; lampPole.scale.set(5 * F, H * 0.6, 5 * F); lampPole.position.y = H * 0.3; shade.scale.set(70 * F, 80 * F, 70 * F); shade.position.y = H * 0.62;
+    lampL.position.set(W * 0.07, fy + H * 0.6, zW + 160); lampL.intensity = 2.5 * H * H * 0.12; lampL.decay = 2;
+    blocks.forEach((b, i) => { const s = 46 * F; b.scale.setScalar(s); b.position.set(W * (0.7 + i * 0.045) + (i === 2 ? -W * 0.02 : 0), fy + s / 2 + (i === 2 ? s : 0), -330 + i * 20); b.rotation.y = 0.3 + i * 0.4; });
+    toyBall.scale.setScalar(42 * F); toyBall.position.set(W * 0.3, fy + 42 * F, -380);
+    picture.position.set(W * 0.17, fy + H * 0.62, zW + 8); picFrame.scale.set(W * 0.11, H * 0.17, 8); picArt.scale.set(W * 0.095, H * 0.14, 1); picArt.position.z = 5;
+    key.position.set(W * 0.2, H * 2.4, 1600); key.target.position.set(W / 2, fy, 0); Object.assign(key.shadow.camera, { left: -W, right: W, top: H * 1.6, bottom: -H * 1.6, near: 100, far: 7000 }); key.shadow.camera.updateProjectionMatrix();
+    rim.position.set(W * 0.55, H * 1.4, -2200); rim.target.position.set(W / 2, fy + H * 0.3, 0);
+  }
+  return { render(G, now) {
+    if (W !== lw || H !== lh) layout();
+    const t = now / 1000, gy = snzGround(), fy = H - gy, R = snzR(), tp = snzTP(), Y = y => H - y, F0 = snzFace(G, now);
+    const side = G ? G.side : -1, f = -side, mx = G ? G.mx : W * 0.2, hop = G ? G.hop : 0;
+    // ---- monster pose
+    const breathe = 1 + Math.sin(t * 2.5) * 0.02 + F0.swell * 0.07;
+    mon.position.set(mx, Y(gy - hop - R * 0.95), -R * 0.45); mon.scale.setScalar(R); mon.rotation.set(0, f * 0.55, 0);
+    bodyG.scale.set(breathe * (F0.sneeze ? 1.06 : 1), breathe * (F0.sneeze ? 0.94 : 1), breathe);
+    bodyG.rotation.z = F0.sneeze ? -f * 0.0 : 0; bodyG.rotation.x = F0.sneeze ? 0.22 : -F0.swell * 0.18;
+    const ns = 1 + F0.swell * 0.6 - (F0.sneeze ? 0.12 : 0); nose.scale.set(0.3 * ns, 0.24 * ns, 0.24 * ns); noseG.position.z = 0.86 + F0.swell * 0.08;
+    noseM.color.setRGB(1, lerp(0.5, 0.12, F0.swell), lerp(0.66, 0.2, F0.swell)); noseM.emissive.setRGB(F0.swell * 0.25, 0, 0);
+    nost.forEach(n => { n.scale.set(0.05 * (1 + F0.swell * 0.8), 0.035 * (1 + F0.swell * 1.2), 0.04); });
+    const lidOpen = F0.shut || F0.blink ? 1.45 : F0.mood === 'grin' ? 0.35 : F0.ph === 'windup' ? -0.8 + F0.swell * 1.6 : -0.9;
+    eyes.forEach(E => { E.lid.rotation.x = lidOpen; E.look.rotation.set(F0.look ? 0.45 : (F0.mood === 'oops' ? -0.15 : 0.05), f * 0.25 + Math.sin(t * 0.7) * 0.05, 0);
+      E.brow.visible = F0.mood === 'oops' || F0.mood === 'laugh'; E.brow.rotation.z = Math.PI / 2 + E.s * (F0.mood === 'oops' ? 0.35 : -0.2); });
+    let ms = [0.24, 0.06, 0.5], tongueOn = false, teethOn = false;
+    if (F0.sneeze) { ms = [0.34, 0.26, 0.6]; tongueOn = true; teethOn = true; }
+    else if (F0.ph === 'windup') ms = [0.08 + F0.swell * 0.12, 0.1 + F0.swell * 0.16, 0.6];
+    else if (F0.mood === 'grin' || F0.mood === 'happy') { ms = [0.34, 0.13, 0.5]; teethOn = true; tongueOn = true; }
+    else if (F0.mood === 'laugh') { ms = [0.32, 0.2 + Math.abs(Math.sin(t * 14)) * 0.06, 0.55]; tongueOn = true; teethOn = true; }
+    else if (F0.mood === 'oops') ms = [0.26, 0.05, 0.5];
+    cav.scale.set(ms[0], ms[1], 0.12); tongue.visible = tongueOn; tongue.scale.set(ms[0] * 0.55, ms[1] * 0.45, 0.08); tongue.position.set(0, -ms[1] * 0.5, 0.04);
+    teeth.forEach((th, k) => { th.visible = teethOn; th.scale.set(0.06, 0.06, 0.03); th.position.set((k ? 1 : -1) * ms[0] * 0.35, ms[1] * 0.78, 0.07); });
+    const wave = F0.mood === 'happy' || F0.mood === 'laugh';
+    arms.forEach((a, k) => { const s = k ? 1 : -1; a.rotation.z = s * (wave ? 1.9 + Math.sin(t * 10) * 0.3 : F0.sneeze ? 0.7 : 0.25 + F0.swell * 0.4); });
+    feet.forEach(ft => { ft.visible = true; });
+    const tickle = G && G.phase === 'idle' && G.pt > 0.4 && G.pt < G.next - 0.2; feather.visible = !!tickle;
+    if (tickle) { mon.updateMatrixWorld(); V0.set(0, 0.02, 1.25).applyMatrix4(mon.matrixWorld); feather.position.set(V0.x + Math.cos(t * 3.8) * 14 * F, V0.y - 20 * F + Math.sin(t * 5) * 10 * F, V0.z + 30 * F); feather.scale.set(40 * F, 150 * F, 1); feather.rotation.set(0, 0, -f * 1.1 + Math.sin(t * 7) * 0.5); }
+    if (!G) { kid.root.visible = false; drops.count = 0; mist.count = 0; tBox.visible = headGoo.visible = puddle.visible = false; K.offAxis(cam, H * 1.6, H * 0.5); rd.render(sc, cam); return; }
+    // ---- the child
+    const KD = snzKid(G, now), res = kid.update(KD.J, W / 2 + KD.wob, KD.hipY, tp, { z: 40 * F, sing: G.kidSayT > 0 });
+    headGoo.visible = G.gooT > 0 && !(G.blast && G.blast.low); if (headGoo.visible) { const s = 0.5 * tp * Math.min(1, G.gooT); headGoo.position.set(res.head[0], res.head[1] + 0.25 * tp, res.head[2] + 0.1 * tp); headGoo.scale.setScalar(s); hDrips.forEach((d, i) => { d.scale.y = 1 + ((t * 0.8 + i * 0.3) % 1) * 0.8; }); }
+    puddle.visible = G.slipT > 0; if (puddle.visible) { puddle.scale.set(1.1 * tp, 2, 0.5 * tp); puddle.position.set(W / 2, fy + 2, 40 * F); }
+    // ---- tissue box
+    tBox.visible = !!(G.tissue && !G.tissue.blown && G.tissue.fly < 1);
+    if (tBox.visible) { mon.updateMatrixWorld(); V1.set(0, 0.02, 1.0).applyMatrix4(mon.matrixWorld); const nx = V1.x, ny = H - V1.y, k = G.tissue.fly, tx = lerp(W / 2, nx, k), ty = lerp(G.tissue.given ? (KD.head[1] - 1.1 * tp) : G.tissue.y, ny, k);
+      tBox.position.set(tx, Y(ty), 60 * F); tBox.scale.setScalar(100 * F); tBox.rotation.set(0.25, Math.sin(t * 1.5) * 0.3, Math.sin(t * 2) * 0.05); tissue.rotation.z = Math.sin(t * 4) * 0.2; }
+    // ---- the sneeze: glossy droplets and a fine mist along the blast
+    const B = G.blast; let nD = 0, nM = 0;
+    if (B) { mon.updateMatrixWorld(); V1.set(0, -0.05, 1.05).applyMatrix4(mon.matrixWorld); const x0 = V1.x, dir = Math.sign(B.vx), len = Math.max(0, (B.x - x0) * dir), h = (B.big ? 0.9 : 0.6) * tp;
+      for (let i = 0; i < DROPS && len > 0; i++) { const k = (i + 0.5) / DROPS, sd = hash(i * 13 + (B.seed | 0)) / 1000, sd2 = hash(i * 7 + 3) / 1000, spread = h * (0.2 + 0.8 * k);
+        const px = x0 + dir * len * Math.pow(k, 0.85), py = lerp(V1.y, Y(B.y), Math.min(1, Math.pow(k, 0.85) * len / Math.max(1, 0.35 * W) * 1.6)) + (sd - 0.5) * spread * 1.4 + Math.sin(t * 12 + i) * 3 * F, pz = 40 * F + (sd2 - 0.5) * spread * 1.2;
+        const r = (B.big ? 19 : 14) * F * (0.35 + 1.1 * sd * sd) * (0.6 + 0.6 * k); V0.set(px, py, pz); Z0.set(r * (1 + dir * 0.4), r, r); M4.compose(V0, Q0, Z0); drops.setMatrixAt(nD++, M4); }
+      if (len > 0) { V0.set(B.x, Y(B.y), 40 * F); Z0.set(h * 0.6, h * 0.45, h * 0.45); M4.compose(V0, Q0, Z0); drops.setMatrixAt(nD++ % DROPS, M4); }
+      for (let i = 0; i < MIST && len > 0; i++) { const k = (i + 0.5) / MIST, sd = hash(i * 31 + 5) / 1000; V0.set(x0 + dir * len * k, lerp(V1.y, Y(B.y), Math.min(1, k * len / Math.max(1, 0.35 * W) * 1.6)) + (sd - 0.5) * h * 1.6, 40 * F + (hash(i * 17) / 1000 - 0.5) * h); const r = h * (0.3 + k * 0.6); Z0.set(r, r, r); M4.compose(V0, Q0, Z0); mist.setMatrixAt(nM++, M4); } }
+    drops.count = Math.min(DROPS, nD); mist.count = nM; drops.instanceMatrix.needsUpdate = true; mist.instanceMatrix.needsUpdate = true;
+    const shake = G.shake > 0 ? (Math.random() - 0.5) * 16 * F * G.shake : 0;
+    K.offAxis(cam, H * 1.6, H * 0.5, W / 2 + shake); rd.render(sc, cam);
+  } };
+}
+
+const WORLD3 = { sneeze: buildSneezeWorld, coop: buildCoopWorld, eggs: buildEggWorld, runner: buildRunnerWorld, music: buildMusicWorld, birds: buildBirdWorld, pac: buildPacWorld };
 /* which 3D world (if any) draws the current screen */
 function game3D() {
   if (!TH.ready || S.gfx3d === false || setOpen) return null;
@@ -3349,8 +4265,8 @@ function renderGameSelect3D(now) {
   txt(t('pickGame'), W / 2, H * 0.1, 84 * F, '#ffeb3b', 'center', 900);
   const gi = Math.max(0, GAMES.indexOf(P.game));
   GAMES.forEach((id, i) => { g.fillStyle = i === gi ? '#ffeb3b' : 'rgba(255,255,255,.35)'; circ(W / 2 + (i - (GAMES.length - 1) / 2) * 34 * F, H * 0.175, (i === gi ? 11 : 8) * F); });
-  const name = { runner: t('gameRunner'), eggs: t('gameEggs'), music: t('gameMusic'), birds: t('gameBirds'), pac: t('gamePac') }[P.game];
-  const stat = { runner: '⭐ ' + P.stars.reduce((a, b) => a + b, 0), eggs: `⭐ ${P.eggStars || 0}   🏆 ${P.eggBest || 0}`, music: `⭐ ${P.musicStars || 0}   🎵 ${P.musicBest || 0}`,
+  const name = { runner: t('gameRunner'), eggs: t('gameEggs'), coop: t('gameCoop'), sneeze: t('gameSneeze'), music: t('gameMusic'), birds: t('gameBirds'), pac: t('gamePac') }[P.game];
+  const stat = { runner: '⭐ ' + P.stars.reduce((a, b) => a + b, 0), eggs: `⭐ ${P.eggStars || 0}   🏆 ${P.eggBest || 0}`, coop: `⭐ ${P.coopStars || 0}   🏆 ${P.coopBest || 0}   🐔`, sneeze: `⭐ ${P.sneezeStars || 0}   🏆 ${P.sneezeBest || 0}   🤧`, music: `⭐ ${P.musicStars || 0}   🎵 ${P.musicBest || 0}`,
     birds: `⭐ ${P.birdStars || 0}   🏆 ${P.birdBest || 0}   👥`, pac: `⭐ ${P.pacStars || 0}   🏆 ${P.pacBest || 0}` }[P.game];
   g.fillStyle = 'rgba(10,5,40,.5)'; g.font = `900 ${72 * F}px system-ui,sans-serif`; const nw = Math.max(g.measureText(name).width + 120 * F, 520 * F); rr(W / 2 - nw / 2, H * 0.665, nw, 150 * F, 30 * F);
   txt(name, W / 2, H * 0.665 + 52 * F, 72 * F, '#fff', 'center', 900);
@@ -3371,8 +4287,8 @@ function renderGameSelect(now) {
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#283593'); gr.addColorStop(1, '#6a1b9a');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   txt(t('pickGame'), W / 2, H * 0.11, 90 * F, '#ffeb3b', 'center', 900);
-  const cw = W * 0.18, ch = H * 0.52, cy = H * 0.46, gi = Math.max(0, GAMES.indexOf(P.game));
-  GAMES.map((id, i) => [id, W * (0.1 + i * 0.2)]).forEach(([id, cx]) => {
+  const cw = W * 0.9 / GAMES.length, ch = H * 0.52, cy = H * 0.46, gi = Math.max(0, GAMES.indexOf(P.game));
+  GAMES.map((id, i) => [id, W * (i + 0.5) / GAMES.length]).forEach(([id, cx]) => {
     const sel = P.game === id, sc = sel ? 1 + 0.02 * Math.sin(now / 200) : 0.9;
     g.save(); g.translate(cx, cy); g.scale(sc, sc);
     g.fillStyle = sel ? 'rgba(255,235,59,.22)' : 'rgba(255,255,255,.08)'; rr(-cw / 2, -ch / 2, cw, ch, 30 * F);
@@ -3388,6 +4304,23 @@ function renderGameSelect(now) {
       drawChick(-cw * 0.3, ch * 0.24, 16 * F, 1, 0, now); drawEgg(-cw * 0.33, -ch * 0.05, 24 * F, 'spot', 0.3, now);
       txt(t('gameEggs'), 0, ch * 0.3, 29 * F, '#fff', 'center', 900);
       txt(`⭐ ${P.eggStars || 0}   🏆 ${P.eggBest || 0}`, 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+    } else if (id === 'coop') {
+      g.fillStyle = '#b08155'; [[-0.42, -0.3, -0.05, -0.2], [-0.42, -0.05, -0.05, 0.05]].forEach(([a, b0, c, d]) => { g.save(); g.beginPath(); g.moveTo(cw * a, ch * b0); g.lineTo(cw * c, ch * d); g.lineTo(cw * c, ch * d + 8 * F); g.lineTo(cw * a, ch * b0 + 8 * F); g.fill(); g.restore(); });
+      drawHen(-cw * 0.36, -ch * 0.35, 34 * F, Math.sin(now / 80) * 0.1, false); drawHen(-cw * 0.36, -ch * 0.1, 34 * F, 0, false);
+      const k = (now / 1600) % 1; drawEgg(lerp(-cw * 0.36, -cw * 0.05, Math.min(1, k / 0.7)), k < 0.7 ? lerp(-ch * 0.3, -ch * 0.2, k / 0.7) - 14 * F : -ch * 0.2 + (k - 0.7) * ch * 0.5, 14 * F, 'white', k * 20, now);
+      drawBasket(cw * 0.05, Math.sin(now / 700) > 0 ? -ch * 0.12 : ch * 0.1, cw * 0.14, 2, now, true);
+      drawBigHen(cw * 0.25 + Math.sin(now / 400) * cw * 0.08, ch * 0.22, 40 * F, -1, now, true);
+      txt(t('gameCoop'), 0, ch * 0.3, 26 * F, '#fff', 'center', 900);
+      txt(`⭐ ${P.coopStars || 0}   🏆 ${P.coopBest || 0}`, 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+    } else if (id === 'sneeze') {
+      const ph = (now / 2600) % 1, side = -1, R = ch * 0.17, fake = { phase: ph < 0.55 ? 'windup' : 'idle', mood: ph >= 0.55 && ph < 0.75 ? 'sneeze' : 'calm', pt: ph * 2.6, ahDur: 0.5, ahs: 3, plan: null };
+      drawMonster(-cw * 0.18, ch * 0.18, R, side, fake, now);
+      if (fake.mood === 'sneeze') { g.fillStyle = '#8bc34a'; for (let i = 0; i < 8; i++) circ(-cw * 0.02 + i * cw * 0.05, -ch * 0.03 + Math.sin(now / 50 + i) * 6 * F, (6 + i) * F); txt(snzL().choo, 0, -ch * 0.36, 34 * F, '#c6ff00', 'center', 900); }
+      else if (ph < 0.55) txt(snzL().ah[Math.min(2, Math.floor(ph / 0.55 * 3))], 0, -ch * 0.36, 30 * F, '#fff', 'center', 900);
+      const tp = ch * 0.1, dk = fake.mood === 'sneeze';
+      drawPuppet(defaultJoints({ lhUp: false, rhUp: false, sq: dk }, tp), cw * 0.3, ch * 0.2 - (dk ? 0.85 : 1.2) * tp, tp, { shirt: '#ff7043' }, now, ch * 0.2);
+      txt(t('gameSneeze'), 0, ch * 0.3, 26 * F, '#fff', 'center', 900);
+      txt(`⭐ ${P.sneezeStars || 0}   🏆 ${P.sneezeBest || 0}`, 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'pac') {
       const u = cw * 0.1; g.strokeStyle = '#448aff'; g.lineWidth = 5 * F; g.strokeRect(-cw * 0.38, -ch * 0.36, cw * 0.76, ch * 0.5);
       g.beginPath(); g.moveTo(-cw * 0.38 + 2 * u, -ch * 0.36); g.lineTo(-cw * 0.38 + 2 * u, -ch * 0.1); g.moveTo(cw * 0.05, ch * 0.14); g.lineTo(cw * 0.05, -ch * 0.12); g.lineTo(cw * 0.25, -ch * 0.12); g.stroke();
