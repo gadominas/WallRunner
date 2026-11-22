@@ -1,6 +1,6 @@
 # 🏃 Wall Runner
 
-**Body-controlled projector games for kids.** Project the game onto a wall, point a webcam at the player, and play by moving: step, jump, squat, raise your hands or stand on one leg. Everything runs in one browser tab — no controller, no install, no server.
+**Body-controlled games for kids.** Play on a phone or a laptop with a front-facing camera — or project the game onto a wall for the big version. You play by moving: step, jump, squat, raise your hands or stand on one leg. Everything runs in one browser tab — no controller, no install, no server.
 
 ### ▶ [Play now](https://gadominas.github.io/WallRunner/play/) · 🌐 [Game site](https://gadominas.github.io/WallRunner/)
 
@@ -37,14 +37,22 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 
 ## Setup
 
-**Hardware:** a laptop with a webcam (or an iPhone/iPad), a projector or TV, and ~3 m of floor in front of a wall.
+**Hardware:** a phone/tablet or a laptop with a front-facing camera, and ~3 m of free floor. That's all you need.
 
-1. Connect the laptop to the projector over HDMI.
+**Optional:** a projector or TV for a bigger picture, and an external webcam if the laptop has no built-in camera or you want to place the camera separately.
+
+1. *(Optional)* Connect the laptop to a projector or TV over HDMI.
 2. Open the [game](https://gadominas.github.io/WallRunner/play/) in Chrome/Edge (https is required for the camera) and allow camera access.
-3. Put the webcam at chest height, 2–3 m from the player, with the whole body in view.
+3. Put the laptop/phone (or webcam) at chest height, 2–3 m from the player, with the whole body in view.
 4. Press <kbd>F</kbd> for full screen and follow the calibration.
 
-**iPhone/iPad:** open the game in Safari → *Add to Home Screen*, connect with a USB‑C/Lightning to HDMI adapter, hold the phone sideways facing the player, turn the silent switch off and set Auto-Lock to *Never*.
+**iPhone/iPad:** open the game in Safari → *Add to Home Screen*, hold the phone sideways with the selfie camera facing the player (optionally connect a projector or TV with a USB‑C/Lightning to HDMI adapter), turn the silent switch off and set Auto-Lock to *Never*.
+
+### Body controls in menus
+
+- **One hand up:** pick the previous/next game or world.
+- **Both hands up:** a progress bar fills for 1.5 s, then the game starts.
+- **Both hands up + one leg lifted for 5 s:** leave the game and go back to the menu. A ring with a countdown shows the progress.
 
 ### Keyboard (for the grown-up)
 

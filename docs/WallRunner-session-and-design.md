@@ -2,7 +2,7 @@
 
 *Exported 21 November 2026 · Gediminas Siutilas*
 
-Wall Runner is a set of five body‑controlled games for kids. A laptop or phone sends the picture to a projector (Nebula laser projector over HDMI) that shows it on a wall. A webcam in front of the child tracks their body, so the child plays by moving: stepping, jumping, squatting, raising hands or a leg. No controller and no install are needed: it's one HTML file that runs in the browser.
+Wall Runner is a set of five body‑controlled games for kids. It runs on a phone or a laptop with a front-facing camera, which tracks the child's body. A projector (here a Nebula laser projector over HDMI) and an external webcam are optional: they make the picture bigger and let the camera sit apart from the screen. The camera tracks the body, so the child plays by moving: stepping, jumping, squatting, raising hands or a leg. No controller and no install are needed: it's one HTML file that runs in the browser.
 
 - **Repository:** https://github.com/gadominas/WallRunner
 - **Website (GitHub Pages):** https://gadominas.github.io/WallRunner/
@@ -42,15 +42,16 @@ The game was built step by step in one Cowork session. Each request and what was
 
 ## 2. Hardware & room setup
 
-- **Display:** a projector (or TV) showing the laptop/phone screen. Mirror the display over HDMI.
-- **Camera:** a webcam at chest height, 2–3 m from the player, with the whole body (head to feet) in view.
+- **Minimum:** a phone/tablet or a laptop with a front-facing camera. The device's own screen and camera are enough.
+- **Display (optional):** a projector or TV showing the laptop/phone screen. Mirror the display over HDMI.
+- **Camera:** the built-in front camera, or an optional external webcam, at chest height, 2–3 m from the player, with the whole body (head to feet) in view.
 - **Floor:** about 3–4 m of free space in front of the wall.
 - **Light:** a normally lit room; avoid strong light behind the player.
 - **Computer:** a laptop from the last few years with Chrome/Edge, or a recent iPhone/iPad with Safari.
 
 ### Laptop
 
-1. Connect to the projector over HDMI.
+1. *(Optional)* Connect to a projector or TV over HDMI.
 2. Open https://gadominas.github.io/WallRunner/play/ and allow the camera.
 3. Press `F` for full screen.
 4. Follow the calibration: stand still → step left → step right → jump.
@@ -60,7 +61,7 @@ The game was built step by step in one Cowork session. Each request and what was
 
 1. The page must be served over **https**; a file opened from the Files app can't use the camera.
 2. Open the game in **Safari** → Share → **Add to Home Screen**.
-3. Connect with a **USB‑C to HDMI** (iPhone 15+) or **Lightning Digital AV** adapter. Most Nebula projectors use Chromecast, not AirPlay.
+3. *(Optional, for a projector/TV)* Connect with a **USB‑C to HDMI** (iPhone 15+) or **Lightning Digital AV** adapter. Most Nebula projectors use Chromecast, not AirPlay.
 4. Put the phone **sideways** on a tripod; the selfie camera faces the child.
 5. Turn the **silent switch off** (otherwise no game sound) and set **Auto‑Lock → Never**.
 6. Use an adapter with charge pass‑through. If the phone gets hot, switch off 3D graphics in settings ⚙.

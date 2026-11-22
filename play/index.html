@@ -62,7 +62,7 @@
 </div></div>
 <script type="module">
 /* =====================================================================
-   WALL RUNNER — body-controlled kart runner for a projector + webcam
+   WALL RUNNER — body-controlled games for a phone or laptop front camera (projector + webcam optional)
    Step left/right = change lane, jump = hop logs, squat = duck bars,
    both hands up = start / continue. Parent keys: press H for help.
    ===================================================================== */
@@ -126,7 +126,7 @@ const TXT = {
     onHead: 'Fui! Ant galvos!', rush: 'Paukščių antplūdis!', justInTime: 'Vos spėjai!', player: 'Žaidėjas', winner: 'Laimėjo', draw: 'Lygiosios!', stomp: 'BUMS!',
     mLeg: 'Pakelk koją – aukštesnė muzika', mOneLeg: 'Stovėk ant vienos kojos – kitas stilius',
     mJump: 'Šok – būgnai!', mSquat: 'Pritūpk – po vandeniu!', mSide: 'Eik į šonus – keičiasi daina', hooray: 'Valio!', concertOver: 'Koncertas baigtas!',
-    sJump: 'ŠUOLIS', sSquat: 'PRITŪPIMAS', sHands: 'RANKOS', jumpLine: 'šuolio riba', squatLine: 'pritūpimo riba', resetDone: 'Nustatymai atstatyti'
+    sJump: 'ŠUOLIS', sSquat: 'PRITŪPIMAS', sHands: 'RANKOS', jumpLine: 'šuolio riba', squatLine: 'pritūpimo riba', resetDone: 'Nustatymai atstatyti', exitHold: 'Laikyk – grįžtam į meniu', startHold: 'Laikyk rankas viršuje…'
   },
   en: {
     clickStart: 'Click or press Space to start', camWait: 'Starting camera…', modelWait: 'Loading body tracking…',
@@ -155,7 +155,7 @@ const TXT = {
     onHead: 'Yuck! On your head!', rush: 'Bird rush!', justInTime: 'Just in time!', player: 'Player', winner: 'Winner', draw: "It's a draw!", stomp: 'STOMP!',
     mLeg: 'Lift a leg – higher music', mOneLeg: 'Stand on one leg – new style',
     mJump: 'Jump – drums!', mSquat: 'Squat – underwater!', mSide: 'Walk sideways – change the tune', hooray: 'Hooray!', concertOver: 'Concert over!',
-    sJump: 'JUMP', sSquat: 'SQUAT', sHands: 'HANDS', jumpLine: 'jump line', squatLine: 'squat line', resetDone: 'Settings reset'
+    sJump: 'JUMP', sSquat: 'SQUAT', sHands: 'HANDS', jumpLine: 'jump line', squatLine: 'squat line', resetDone: 'Settings reset', exitHold: 'Hold – back to the menu', startHold: 'Keep both hands up…'
   }
 };
 const t = k => (TXT[S.lang] && TXT[S.lang][k]) || TXT.en[k] || k;
@@ -331,7 +331,7 @@ function processLandmarks(lm, now) {
   const up = vis(15) > 0.3 && vis(16) > 0.3 && lm[15].y < lm[0].y && lm[16].y < lm[0].y;
   if (up) { if (!T.up) T.upSince = now; } else { T.upFired = false; T.torsoDown = T.torsoDown * 0.9 + Math.max(0.05, T.y - T.sy) * 0.1; }
   T.up = up;
-  if (up && !T.upFired && now - T.upSince > 1000) { T.upFired = true; emit('hands'); }
+  if (up && !T.upFired && now - T.upSince > (scene === 'menu' ? HANDS_MENU_MS : 1000)) { T.upFired = true; emit('hands'); }
   // each hand separately (person's own left = landmark 15): 0 at shoulder height, 1 = arm fully up
   const tor = Math.max(0.05, C.torso), hh = (w, sh) => (vis(w) > 0.3 ? (lm[sh].y - lm[w].y) / (tor * 1.2) : -1);
   const lv = hh(15, 11), rv = hh(16, 12);
@@ -1709,6 +1709,39 @@ function renderPac(now) {
   if (M.msgT > 0) { g.globalAlpha = Math.min(1, M.msgT * 2); txt(M.msg, W * 0.41, H * 0.5, 72 * F, '#fff59d'); g.globalAlpha = 1; }
 }
 
+/* exit gesture: both hands up + one leg lifted for 5 s leaves the game (short pose jitter is forgiven) */
+const HANDS_MENU_MS = 1500;
+const EX = { t: 0, gap: 0, HOLD: 5, GRACE: 0.35 };
+function exitGesture(dt) {
+  const inGame = scene === 'play' || scene === 'count' || scene === 'paused' || scene === 'results';
+  const on = inGame && !setOpen && !aiOpen && trackOn() && T.present && IN.lhUp && IN.rhUp && IN.legUp;
+  if (on) { EX.t += dt; EX.gap = 0; } else if (EX.t > 0 && (EX.gap += dt) > EX.GRACE) EX.t = 0;
+  if (!inGame) EX.t = 0;
+  if (EX.t >= EX.HOLD) { EX.t = 0; SFX.move(); toMenu(); }
+}
+function drawExitHold() {
+  if (EX.t < 0.3) return;
+  const k = Math.min(1, EX.t / EX.HOLD), x = W / 2, y = H * 0.42, r = 90 * F, left = Math.ceil(EX.HOLD - EX.t);
+  g.fillStyle = 'rgba(0,0,0,.78)'; circ(x, y, r + 26 * F);
+  g.lineWidth = 14 * F; g.strokeStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#ff7043'; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
+  emoji('🙌', x, y - 26 * F, 64 * F); emoji('🦵', x - 28 * F, y + 36 * F, 44 * F);
+  txt(String(left), x + 28 * F, y + 36 * F, 48 * F, '#fff');
+  const lab = t('exitHold'); g.font = `800 ${40 * F}px system-ui, "Segoe UI", Roboto, sans-serif`; const lw = g.measureText(lab).width + 50 * F;
+  g.fillStyle = 'rgba(0,0,0,.7)'; rr(x - lw / 2, y + r + 32 * F, lw, 60 * F, 30 * F);
+  txt(lab, x, y + r + 62 * F, 40 * F, '#ffccbc');
+}
+function drawStartHold() {                      // menu: progress bar while both hands are held up
+  if (!(trackOn() && T.present && T.up) || T.upFired || setOpen || aiOpen) return;
+  const k = Math.min(1, (performance.now() - T.upSince) / HANDS_MENU_MS); if (k < 0.05) return;
+  const bw = Math.min(W * 0.6, 640 * F), bh = 30 * F, x = (W - bw) / 2, y = H * 0.9;
+  const pw = Math.min(W - 32 * F, Math.max(bw + 60 * F, W * 0.72));
+  g.fillStyle = '#1a1438'; rr((W - pw) / 2, y - 76 * F, pw, H - y + 70 * F, 28 * F);   // covers the menu hint text below
+  g.fillStyle = 'rgba(255,255,255,.2)'; rr(x, y, bw, bh, bh / 2);
+  g.fillStyle = '#ffeb3b'; rr(x, y, Math.max(bh, bw * k), bh, bh / 2);
+  txt('🙌 ' + t('startHold'), W / 2, y - 34 * F, 36 * F, '#fff');
+}
+
 /* menu picking: hold up ONE hand to move left/right; both hands = start (the 'hands' event) */
 const MH = { raw: null, t: 0, fired: false, rep: 0, lock: false, HOLD: 0.45, REPEAT: 1.1 };
 function menuHands(dt) {
@@ -1738,6 +1771,7 @@ function update(dt, now) {
   const evs = IN.ev; IN.ev = [];
   aiTick(now, dt);
   if (toastT > 0) toastT -= dt;
+  exitGesture(dt);
   switch (scene) {
     case 'calib': calUpdate(now); break;
     case 'menu':
@@ -3554,7 +3588,7 @@ function renderDebug(now) {
 }
 const HELP = {
   moves: [['↔', 'žingsnis – juosta / judėti', 'step – change lane / move'], ['⤴', 'šuolis', 'jump'], ['⤵', 'pritūpimas', 'squat'],
-    ['✋', 'viena ranka – rinktis meniu', 'one hand – pick in menus'], ['🙌', 'abi rankos – pradėti', 'both hands – start']],
+    ['✋', 'viena ranka – rinktis meniu', 'one hand – pick in menus'], ['🙌', 'abi rankos – pradėti', 'both hands – start'], ['🙌🦵', 'rankos + koja 5 s – į meniu', 'hands + a leg 5 s – menu']],
   groups: [
     [['Žaidimas', 'Play'], [['← →', 'judėti', 'move'], ['↑ ␣', 'šuolis', 'jump'], ['↓', 'pritūpti', 'squat'], ['Enter', 'pradėti', 'start'], ['Esc', 'meniu', 'menu'], ['P', 'pauzė', 'pause'], ['K', 'klaviatūros režimas', 'keyboard mode']]],
     [['Ekranas ir kamera', 'Screen & camera'], [['F', 'visas ekranas', 'full screen'], ['C', 'kalibruoti', 'recalibrate'], ['A', 'kamera ir judesiai', 'camera & movement'], ['M', 'veidrodis', 'mirror'], ['B', 'mini skeletas', 'mini skeleton'], ['D', 'derinimas', 'debug view']]],
@@ -3608,13 +3642,15 @@ function render(now) {
   if (scene !== 'start' && scene !== 'loading' && scene !== 'calib') drawMini(now);
   if (S.debug && !setOpen && !showHelp) renderDebug(now);
   drawSubtitle();
+  if (scene === 'menu') drawStartHold();
+  drawExitHold();
   if (setOpen) renderSettings(now);
   if (showHelp) renderHelp();
   if (toastT > 0) { g.globalAlpha = Math.min(1, toastT * 2); txt(toastText, W / 2, H - 50 * F, 38 * F, '#fff', 'center', 700); g.globalAlpha = 1; }
 }
 
 // test hook (harmless in normal play)
-window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL,
+window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL, EX,
   feed: lm => { T.ready = true; kbOnly = false; if (scene === 'loading') startCalib(); handlePoses(lm ? [lm] : [], performance.now()); },
   feedAll: list => { T.ready = true; kbOnly = false; handlePoses(list, performance.now()); } };
 requestAnimationFrame(frame);
