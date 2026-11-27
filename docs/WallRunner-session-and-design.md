@@ -2,7 +2,7 @@
 
 *Exported 21 November 2026 · Gediminas Siutilas*
 
-Wall Runner is a set of seven body‑controlled games for kids (Coop Chaos and Sneeze Monster were added later). It runs on a phone or a laptop with a front-facing camera, which tracks the child's body. A projector (here a Nebula laser projector over HDMI) and an external webcam are optional: they make the picture bigger and let the camera sit apart from the screen. The camera tracks the body, so the child plays by moving: stepping, jumping, squatting, raising hands or a leg. No controller and no install are needed: it's one HTML file that runs in the browser.
+Wall Runner is a set of eight body‑controlled games for kids (Coop Chaos, Monster Toss and Wobbly Tower were added later; Monster Toss replaced the earlier Sneeze Monster). It runs on a phone or a laptop with a front-facing camera, which tracks the child's body. A projector (here a Nebula laser projector over HDMI) and an external webcam are optional: they make the picture bigger and let the camera sit apart from the screen. The camera tracks the body, so the child plays by moving: stepping, jumping, squatting, raising hands or a leg. No controller and no install are needed: it's one HTML file that runs in the browser.
 
 - **Repository:** https://github.com/gadominas/WallRunner
 - **Website (GitHub Pages):** https://gadominas.github.io/WallRunner/
