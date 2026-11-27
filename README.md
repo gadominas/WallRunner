@@ -12,20 +12,25 @@
 
 | | |
 |---|---|
-| ![Kart Runner](assets/screens/runner.png) | **🏎 Kart Runner** — race through five worlds (meadow, forest, snow, candy city, space). Step left/right to change lanes, jump over logs, squat under bars. Collect coins and stars to unlock worlds; optional maths gates. |
-| ![Egg Catch](assets/screens/eggs.png) | **🥚 Egg Catch** — the farmer holds a basket overhead; walk under falling eggs and jump to lift the basket. Spotted eggs hatch into chicks that follow you; magic eggs grow/shrink the basket, slow time or start a disco. |
-| ![Coop Chaos](assets/screens/coop.png) | **🐔 Coop Chaos** — eggs roll down four shelves (two left, two right, high and low). Step to a side and raise or lower your hands to hold the basket at the right shelf. All the Egg Catch eggs are here, plus a blue "!" egg that turns the chicks into big cross hens that chase you — jump to shoo them. |
-| ![Monster Toss](assets/screens/toss.png) | **🍎 Monster Toss** — a furry monster throws things high into the air. Walk under the food and catch it with your head (apples, bananas, oranges, strawberries, watermelon, golden apples); dodge fireballs, rocks and old boots — they cost points, make you sad and leave soot on you. Raise both hands and the monster gets so happy it throws a huge burst at once: risky, but fruit counts double. |
-| ![Wobbly Tower](assets/screens/tower.png) | **🧱 Wobbly Tower** — stand on one leg and a numbered wooden block drops onto the tower every second. Wobble and the tower sways; wobble too much and it tips into a giant strawberry jelly or chocolate pudding — SPLOSH! Twelve blocks is sky high: balloons carry the tower away. |
-| ![Music Stage](assets/screens/music.png) | **🎵 Music Stage** — the body is the instrument. Standing position picks the chord, the left hand plays melody, the right hand bells, a raised leg shifts the key, standing on one leg changes style (pop, rock, disco, lullaby, chiptune), jumping fires the drums. With AI on, the left hand plays melodies the AI composes live. |
-| ![Shoo, Birds!](assets/screens/birds.png) | **🐦 Shoo, Birds!** — touch landing birds with your hands before they start pooping. 1 or 2 players, each with their own puppet and score. |
-| ![Pac-Maze](assets/screens/pac.png) | **🍒 Pac-Maze** — find the exit of three mazes. Absolute directions: both hands up = up, raise a leg = down, left hand = left, right hand = right. |
+| ![Tears & Embers](assets/screens/faces.png) | **🔥💧 Tears & Embers** — run along a fallen log over a lava canyon while fire faces and crying faces rain from the sky. Fire faces that fall in make the lava rise, and too much lava toasts you. Fire is too hot to touch: catch a crying face first, then carry it into the fire faces to put them out (TSSSS!). Catch more crying faces to make it bigger; mega fire faces split in two; magic items make you big 🍄 or tiny 🧪, cool the lava 🧊, slow time 🐌 — but avoid the hot chili 🌶️. **1 or 2 players together:** a second child just steps into the picture, carries their own crying face, and both share one lava canyon and one score. *by Ieva* |
+| ![Wobbly Tower](assets/screens/tower.png) | **🧱 Wobbly Tower** — stand on one leg and a numbered wooden block drops onto the tower every second. Wobble and the tower sways; wobble too much and it tips into a giant strawberry jelly or chocolate pudding — SPLOSH! Twelve blocks is sky high: balloons carry the tower away. *by Ieva* |
+| ![Monster Toss](assets/screens/toss.png) | **🍎 Monster Toss** — a furry monster throws things high into the air. Walk under the food and catch it with your head (apples, bananas, oranges, strawberries, watermelon, golden apples); dodge fireballs, rocks and old boots — they cost points, make you sad and leave soot on you. Raise both hands and the monster gets so happy it throws a huge burst at once: risky, but fruit counts double. *by Ieva* |
+| ![Coop Chaos](assets/screens/coop.png) | **🐔 Coop Chaos** — eggs roll down four shelves (two left, two right, high and low). Step to a side and raise or lower your hands to hold the basket at the right shelf. All the Egg Catch eggs are here, plus a blue "!" egg that turns the chicks into big cross hens that chase you — jump to shoo them. *by Gediminas* |
+| ![Kart Runner](assets/screens/runner.png) | **🏎 Kart Runner** — race through five worlds (meadow, forest, snow, candy city, space). Step left/right to change lanes, jump over logs, squat under bars. Collect coins and stars to unlock worlds; optional maths gates. *by Ieva* |
+| ![Egg Catch](assets/screens/eggs.png) | **🥚 Egg Catch** — a realistic meadow (photo backdrop and HDRI lighting, a real wicker basket and farm props); the farmer holds the basket overhead; walk under falling eggs and jump to lift the basket. Spotted eggs hatch into chicks that follow you; magic eggs grow/shrink the basket, slow time or start a disco. *by Ieva* |
+| ![Music Stage](assets/screens/music.png) | **🎵 Music Stage** — the body is the instrument. Standing position picks the chord, the left hand plays melody, the right hand bells, a raised leg shifts the key, standing on one leg changes style (pop, rock, disco, lullaby, chiptune), jumping fires the drums. With AI on, the left hand plays melodies the AI composes live. *by Ieva* |
+| ![Shoo, Birds!](assets/screens/birds.png) | **🐦 Shoo, Birds!** — touch landing birds with your hands before they start pooping. 1 or 2 players, each with their own puppet and score. *by Ieva* |
+| ![Pac-Maze](assets/screens/pac.png) | **🍒 Pac-Maze** — find the exit of three mazes. Absolute directions: both hands up = up, raise a leg = down, left hand = left, right hand = right. *by Gediminas* |
+
+## Ages instead of scores
+
+Each game counts the **minutes you spend moving** in it (also when you leave early). The minutes climb through the ages: 🪨 Stone Age → 🥉 Bronze Age (5 min) → ⚔️ Iron Age (15 min) → 🏰 Castle Age (30 min) → 👑 Golden Age (60 min) → 🚀 Space Age (120 min). The menu shows each game's age and minutes. After a round the results screen shows how long you moved, your jumps 🦘, steps 👣 and raised hands 🙌, and a bar toward the next age, with a celebration when you reach a new one.
 
 ## How it works
 
 - **Pose tracking:** [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (33 body landmarks, up to 2 people) runs in the browser on the GPU. The camera picture never leaves the device.
 - **Gestures:** measured relative to the player's torso length, so they work for kids and adults; a short calibration (stand, step left, step right, jump) adapts to the room. One-Euro filtering smooths the motion.
-- **Graphics:** [three.js](https://threejs.org) 3D worlds with an off-axis camera so the 2D HUD lines up with the 3D scene; automatic 2D fallback.
+- **Graphics:** [three.js](https://threejs.org) 3D worlds (Pac-Maze, Coop Chaos and Tears & Embers are flat 2D) with an off-axis camera so the 2D HUD lines up with the 3D scene; automatic 2D fallback. Egg Catch uses real CC0 assets from [Poly Haven](https://polyhaven.com) (HDRI image-based lighting, glTF models, PBR textures) plus small custom shaders: speckled eggshell with a translucent rim, scalloped feathers, grass and ferns swaying in the wind, and ground that fades into the photo backdrop.
 - **Sound:** all music and effects are synthesized live with the Web Audio API.
 - **Languages:** Lithuanian and English, following the browser language (<kbd>T</kbd> to switch).
 
@@ -48,15 +53,18 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 2. Open the [game](https://gadominas.github.io/WallRunner/play/) in Chrome/Edge (https is required for the camera) and allow camera access.
 3. Put the laptop/phone (or webcam) at chest height, 2–3 m from the player, with the whole body in view.
 4. Go full screen: tap the ⛶ button (bottom right), or on a phone/tablet just tap the screen; <kbd>F</kbd> on a laptop.
-5. Pick a game. A short calibration (stand still with hands up, step left, step right, jump) runs before **every** game, so it fits whoever is playing and wherever the phone stands. A grown-up can press *Skip* or <kbd>Esc</kbd> to reuse the last one.
+5. Pick a game. A funny loading screen shows who made it and how to leave the game, then the game starts. The very first game runs a short calibration (stand still with hands up, step left, step right, jump); later games reuse it. Press <kbd>C</kbd> to recalibrate for a different child or after moving the phone. How-to hints only show in the first seconds of a round, then the game gets the whole screen.
+
+**Phones and tablets** get a lighter version automatically: every game is flat 2D (the 3D library isn't even downloaded) and the menu is a still grid of tiles — tap a tile to pick it, tap it again to play.
 
 **iPhone/iPad:** open the game in Safari → *Add to Home Screen*, hold the phone sideways with the selfie camera facing the player (optionally connect a projector or TV with a USB‑C/Lightning to HDMI adapter), turn the silent switch off and set Auto-Lock to *Never*.
 
 ### Body controls in menus
 
-- **One hand up:** pick the previous/next game or world.
+- **One hand up:** pick the previous/next game or world. The game list loops: past the last game you are back at the first.
+- **Jump 3 times:** start the selected game fresh (its minutes and stars go back to zero). On the keyboard, press <kbd>R</kbd> twice.
 - **Both hands up:** a progress bar fills for 1.5 s, then the game starts.
-- **Both hands up + one leg lifted for 5 s:** leave the game and go back to the menu. A ring with a countdown shows the progress.
+- **Both hands up + one leg lifted for 5 s:** leave the game and go back to the menu. A ring with a countdown shows the progress, and a reminder sits in the bottom-left corner during every game.
 
 ### Keyboard (for the grown-up)
 
@@ -75,7 +83,8 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 
 ```
 index.html          game website (GitHub Pages landing page)
-play/index.html     the game – a single self-contained HTML file
+play/index.html     the game – one HTML file (code, sounds and most 3D models are generated in it)
+assets/eggs/        Egg Catch 3D assets (CC0, Poly Haven – see CREDITS.md), loaded on demand
 assets/screens/     screenshots
 ```
 

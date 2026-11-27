@@ -2,7 +2,7 @@
 
 *Exported 21 November 2026 · Gediminas Siutilas*
 
-Wall Runner is a set of eight body‑controlled games for kids (Coop Chaos, Monster Toss and Wobbly Tower were added later; Monster Toss replaced the earlier Sneeze Monster). It runs on a phone or a laptop with a front-facing camera, which tracks the child's body. A projector (here a Nebula laser projector over HDMI) and an external webcam are optional: they make the picture bigger and let the camera sit apart from the screen. The camera tracks the body, so the child plays by moving: stepping, jumping, squatting, raising hands or a leg. No controller and no install are needed: it's one HTML file that runs in the browser.
+Wall Runner is a set of nine body‑controlled games for kids (Coop Chaos, Monster Toss, Wobbly Tower and Tears & Embers were added later; Monster Toss replaced the earlier Sneeze Monster). It runs on a phone or a laptop with a front-facing camera, which tracks the child's body. A projector (here a Nebula laser projector over HDMI) and an external webcam are optional: they make the picture bigger and let the camera sit apart from the screen. The camera tracks the body, so the child plays by moving: stepping, jumping, squatting, raising hands or a leg. No controller and no install are needed: it's one HTML file that runs in the browser.
 
 - **Repository:** https://github.com/gadominas/WallRunner
 - **Website (GitHub Pages):** https://gadominas.github.io/WallRunner/
@@ -37,6 +37,11 @@ The game was built step by step in one Cowork session. Each request and what was
 | 18 | How to play on iPhone | Instructions (https hosting, Safari, HDMI adapter, silent switch, Auto‑Lock) |
 | 19 | Commit to GitHub, README, screenshots, a real game site | Landing site `index.html`, game in `play/`, README with 7 screenshots, `.nojekyll`; committed locally (pushes are blocked from Cowork, so pushing is done from your own Terminal) |
 | 20 | Compact help dialog; pick games with left/right hand instead of side steps | New help card; menu picking by holding one hand up, both hands to start |
+| 21 | New game from a design document: Tears & Embers; credit who made each game; funny loading screens; an on-screen hint for leaving a game | **Tears & Embers** (see 4.6); author credits (Ieva; Coop Chaos and Pac‑Maze by Gediminas) on the menu and loading screens; a loading screen with a cartoon gag per game; an exit reminder in every game |
+| 22 | Hints must not stay on screen; calibrate only once; Tears & Embers: catch a crying face and use it to put out fire faces, add size-changing dynamics; Pac‑Maze and Coop Chaos flat | Every how-to hint fades after the first seconds; calibration is reused; Tears & Embers reworked (lava only, carry the crying face, merging, mega split, 🍄 🧪 🧊 🐌 🌶️); Pac‑Maze and Coop Chaos drawn in 2D |
+| 23 | Looping game menu; reset one game's score by jumping 3 times or with the keyboard; kid-friendly achievements (active minutes → ages) instead of scores | Menu loops both ways; 3 jumps or `R R` resets the selected game; minutes of moving per game climb Stone → Bronze → Iron → Castle → Golden → Space Age, shown on the menu and the results screen with jumps, steps and hands counts |
+| 24 | Possibility to play in two | Tears & Embers co-op for 2 players: each child carries their own crying face, shared lava and score; player 2 joins or leaves by stepping in or out of the picture |
+| 25 | Update the site, newest games first, light mobile mode | Site cards, README and the in-game menu list the newest games first (Tears & Embers, Wobbly Tower, Monster Toss, Coop Chaos, then the originals) and the menu opens on the newest game; new screenshots of the flat Coop Chaos and Pac-Maze and of the 3D menu; on phones/tablets (coarse pointer, or `?mobile=1`) three.js is not loaded, every game is 2D and the menu is a still tap grid |
 
 ---
 
@@ -138,6 +143,18 @@ Mouse/touch: the ⚙ icon opens settings and the 🎙 icon opens the AI panel. I
 
 - **Fun:** hen speech bubbles ("Cluck!"), farmer reactions, splat words, a cow passing by, background song.
 - **Stars:** 1–3 by the share of good eggs caught (≥50 % = 2 stars, ≥80 % = 3 stars). Round length is 60 s by default.
+- **3D look (realistic redesign):** CC0 assets from Poly Haven in `assets/eggs/` (see `CREDITS.md`):
+  - the *Noon Grass* HDRI gives image-based lighting, and a 90° slice of the same panorama is the photo backdrop (on a cylinder around the camera, so the perspective matches);
+  - glTF models: wicker basket (the farmer's basket), wooden bucket, crate, tree stump, ferns and grass clumps;
+  - PBR textures: leafy grass ground, dirt path, weathered planks for the fence, perch and barn.
+
+  The hens, eggs and farmer stay procedural, since the game and the child's body animate them. Four small custom shaders are patched into the standard materials, so shadows and tone mapping still work:
+  - a speckled eggshell with a translucent warm rim;
+  - scalloped feathers with sheen;
+  - wind sway on the grass and ferns;
+  - ground that fades into the photo with distance.
+
+  The world builds immediately with stand-ins and swaps in the models as they load (about 7 MB, once). If the assets fail to load, it still works.
 
 ### 4.3 Music Stage
 
@@ -189,9 +206,63 @@ The body is the instrument; everything is synthesized with Web Audio.
 - A single hand must be held ~0.2 s, so raising both hands doesn't read as left/right first.
 - An on‑screen control pad lights up the active direction. There is also a background song.
 
-### 4.6 Common features
+### 4.6 Tears & Embers
 
-- **3D graphics** (three.js) for the landing page, the menu and all games, with an automatic 2D fallback. Can be switched off in settings.
+*by Ieva.* The player runs along a fallen log over a **lava** canyon. **Fire faces** and **crying faces** fall from the sky.
+
+- **Running:** the calibrated walking range maps onto the log, which has 5 zones.
+- **Lava:** a thermometer from 0 % to 100 % (it starts at 15 %). A fire face that falls in raises it (a tiny one +10 %, a normal one +18 %, a mega one +30 %). At 100 % the lava overflows the log: "TOASTED!", game over. Below 40 % the points are doubled.
+- **Fire is too hot to touch.** Raising your hands under a fire face only gets "Too hot! Catch a crying face first!".
+- **Catch a crying face:** raise your hands under it. It rides above your hands while they are up, or sits on your head when they are down, with a brave face and one tear-drop for each fire it can still put out (1, 3, or 5 for a big one).
+- **Put out the fire:** move the crying face into a fire face. It hits with a big TSSSS steam cloud (+50, or +80 for a mega face, lava −3 %). Each hit uses one tear; when they run out, the crying face smiles and pops (+20).
+- **Bigger:** catching more crying faces while holding one merges them, and the face grows (up to 9 tears).
+- **A crying face that falls in** cools the lava a little (−8 %). It never floods you.
+- **Mega fire faces** are 1.5× bigger and split into two little fire faces that fly apart when you hit them.
+- **Magic items** (from 0:20) take effect when they reach your head or your crying face:
+
+| Item | Effect |
+|---|---|
+| 🍄 Mushroom | You become big for 8 s: longer reach, bigger target |
+| 🧪 Potion | You become tiny for 6 s (avoid it) |
+| 🧊 Ice cube | Lava −25 % |
+| 🐌 Snail | Everything falls at half speed for 6 s |
+| 🌶️ Hot chili | Lava +15 % and you breathe fire (avoid it) |
+
+- **Phases:**
+
+| Time | Waves | Fall time | New |
+|---|---|---|---|
+| 0:00 | 1 every 3.2 s | 5.5 s | Fire and crying faces |
+| 0:20 | 1 every 2.6 s | 4.8 s | Tiny fire, big crying faces, 🍄 🧊 🐌 |
+| 1:00 | 2 every 2.2 s | 4.2 s | Mega fire faces, 🌶️ 🧪 |
+| 1:50 | 2 every 1.7 s | 3.6 s | Wind pushes fire faces one zone sideways |
+
+  A crying face is always sent when you have none and none is falling.
+- **Score:** 10 points a second (20 below 40 % lava) plus the bonuses above. The round ends at 3:00 ("YOU SURVIVED!") or when the lava overflows. Stars: 1, +1 at 1:00, +1 at 2:00 or for surviving. Coins = points ÷ 100.
+- **Sound and look:** a whoosh for fire, a "waaah" for crying faces, a hiss and a chime for every fire put out, a volcanic gloomph when fire falls in. The tune speeds up 15 % above 60 % lava. It is drawn in 2D.
+- **Keyboard:** ← → move a zone, hold ↑ or tap Space for hands up.
+- **Two players together (co-op):**
+  - **Joining:** a second child steps into the camera picture and joins ("Player 2 joined!"). For the first seconds a "👥 Player 2 – step into the picture" hint shows.
+  - **Players:** each child keeps their number (1 green, 2 orange, a badge by the head) by where they stand, as in Shoo, Birds!. Each child catches and carries their own crying face, and items like 🍄 🧪 🌶️ affect only the child who caught them.
+  - **Shared:** both share the lava, the score and the round. With two players the log maps onto the whole camera width, and a few more faces fall.
+  - **Leaving:** if player 2 walks away for 3 s, the game carries on with one player.
+  - **Results:** the screen shows 👥 2.
+  - **Keyboard:** controls player 1 only.
+
+### 4.7 Common features
+
+- **Order and mobile:** games are listed newest first and the menu opens on the newest one. On phones and tablets everything is 2D (three.js is never downloaded) and the menu is a still grid of tiles: tap to pick, tap again to play; raised-hand picking still works.
+
+- **Authors:** each game shows who made it, on the menu cards, the 3D menu panel and the loading screen. Coop Chaos and Pac‑Maze are by Gediminas; all the others are by Ieva.
+- **Loading screen** before every game (about 4.5 s; Enter, a tap, or both hands up skip it after 1 s): the game's name, its author, a looping cartoon gag (a kart bonking a hay bale, an egg splatting on a head, a boot from the monster, a tower tipping into jelly, two faces making steam, a pigeon pooping…), a progress bar with silly loading lines, and a large box explaining how to leave the game.
+- **Exit reminder:** at the start of every round a pill in the bottom-left corner shows 🙌 + 🦵 5 s → menu (or "Esc – menu" in keyboard mode).
+- **Full screen for the game:** how-to hints only show in the first seconds of a round and then fade. This covers the exit pill, the mini skeleton, the Pac‑Maze control pad, the Music Stage labels and moves list, Wobbly Tower's "lift a leg", the player‑2 hint in Shoo, Birds!, the Coop Chaos 🙌/👇 icons and the Tears & Embers intro strip. The game then uses the whole screen.
+- **Looping menu:** left from the first game goes to the last game, and right from the last goes to the first.
+- **Reset one game:** in the menu, jump 3 times within a few seconds; a card shows 🦘 ● ● ○ as you jump, then "<game> starts fresh". On the keyboard, press `R` twice within 3 s. This resets that game's minutes, stars and best (Kart Runner also re-locks its worlds); other games and coins stay.
+- **Ages instead of scores:** each game counts active minutes (`P.act[game]`, seconds while the player is in view). They climb 🪨 Stone Age → 🥉 Bronze 5 min → ⚔️ Iron 15 → 🏰 Castle 30 → 👑 Golden 60 → 🚀 Space 120. The menu cards and the 3D panel show the age and minutes. The results screen shows time moved, 🦘 jumps, 👣 steps and 🙌 raised hands (plus 💨 fires out in Tears & Embers), and an age bar that fills up; reaching a new age gets a 🎉 and a spoken "New age!". Shoo, Birds! with two players still shows both scores. Coins are still earned in the background.
+- **Calibration once:** the first game calibrates; later games reuse it. `C` (or the settings) recalibrates for a different child or a moved phone.
+
+- **3D graphics** (three.js) for the landing page, the menu and most games, with an automatic 2D fallback. Pac‑Maze, Coop Chaos and Tears & Embers are flat 2D. Can be switched off in settings.
 - **Results screen** with stars, records and coins; progress is saved in the browser.
 - **Voice prompts** in Lithuanian or English (browser speech) for short cues.
 - **Pause** when the player leaves the camera view; the game resumes when they come back.
@@ -249,7 +320,8 @@ Open with `O` (or the 🎙 icon), paste an API key, then save.
 
 ```
 index.html            game website (GitHub Pages landing page)
-play/index.html       the game (single self-contained HTML file)
+play/index.html       the game (one HTML file; most 3D models are generated in code)
+assets/eggs/          Egg Catch 3D assets (CC0, Poly Haven), loaded on demand
 assets/screens/       screenshots: title, menu, runner, eggs, music, birds, pac
 README.md             project README with screenshots
 .nojekyll             serve files as-is on GitHub Pages

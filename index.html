@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wall Runner – play with your whole body</title>
-<meta name="description" content="Eight games for kids, controlled by body movement through a phone or laptop camera. Runs in the browser, no controller, no install.">
+<meta name="description" content="Nine games for kids, controlled by body movement through a phone or laptop camera. Runs in the browser, no controller, no install.">
 <meta property="og:title" content="Wall Runner – play with your whole body">
-<meta property="og:description" content="Eight games for kids, controlled by body movement through a phone or laptop camera. No controller, no install.">
+<meta property="og:description" content="Nine games for kids, controlled by body movement through a phone or laptop camera. No controller, no install.">
 <meta property="og:image" content="https://gadominas.github.io/WallRunner/assets/screens/title.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -59,6 +59,7 @@ h2 { font-size: clamp(32px, 4vw, 46px); line-height: 1.1; margin-bottom: 14px; }
 .game:nth-child(even) { grid-template-columns: 1fr 1.25fr; }
 .game:nth-child(even) .shot { order: 2; }
 .game:last-child { margin-bottom: 0; }
+.game .by { display: inline-block; margin-left: 10px; font: 700 13px Nunito, system-ui, sans-serif; color: var(--mute); }
 .game .tag { display: inline-block; font: 700 13px Nunito, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--c, var(--sun)); margin-bottom: 8px; }
 .game h3 { font-size: 36px; margin-bottom: 10px; }
 .game p { color: var(--mute); margin-bottom: 16px; }
@@ -114,9 +115,9 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 <header class="hero"><div class="wrap">
   <div>
     <h1>WALL RUNNER<span>Your kid is the controller.</span></h1>
-    <p class="lead">Eight games controlled by the body: step, jump, raise your hands, stand on one leg. Play on a phone or a laptop with a front camera, or project them onto a wall. The camera watches, the browser tracks the moves, and nothing needs to be installed.</p>
+    <p class="lead">Nine games controlled by the body: step, jump, raise your hands, stand on one leg. Play on a phone or a laptop with a front camera, or project them onto a wall. The camera watches, the browser tracks the moves, and nothing needs to be installed.</p>
     <div class="cta"><a class="btn" href="play/">▶ Play now</a><a class="btn ghost" href="#setup">How to set up</a></div>
-    <div class="chips"><span class="chip">🎮 8 games</span><span class="chip">👫 2 players</span><span class="chip">🧊 3D graphics</span><span class="chip">🤖 AI commentator</span><span class="chip">🎼 AI melodies</span><span class="chip">🇱🇹 / 🇬🇧</span></div>
+    <div class="chips"><span class="chip">🎮 9 games</span><span class="chip">👫 2 players</span><span class="chip">🧊 3D graphics</span><span class="chip">🤖 AI commentator</span><span class="chip">🎼 AI melodies</span><span class="chip">🇱🇹 / 🇬🇧</span></div>
   </div>
   <div class="wall"><div class="shot zoom"><img src="assets/screens/title.png" alt="Wall Runner title screen with floating 3D islands"></div></div>
 </div></header>
@@ -132,61 +133,68 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 </div></section>
 
 <section id="games" class="alt"><div class="wrap">
-  <h2>Eight games</h2>
-  <p class="sub">Each game uses different moves, so a session becomes a proper workout without anybody noticing.</p>
+  <h2>Nine games</h2>
+  <p class="sub">Each game uses different moves, so a session becomes a proper workout without anybody noticing. Newest games first.</p>
+
+  <div class="game" style="--c:#ff7043">
+    <div class="shot zoom"><img src="assets/screens/faces.png" alt="A child on a fallen log over a lava canyon holding up a crying face, with burning faces falling around" loading="lazy"></div>
+    <div><span class="tag">Balance</span><span class="by">✏️ by Ieva</span><h3>Tears &amp; Embers</h3>
+      <p>Run along a fallen log over a lava canyon while fire faces and crying faces rain from the sky. Every fire face that falls in makes the lava rise. Fire is too hot to touch — catch a crying face first, then carry it into the fire faces to put them out with a huge TSSSS. Catch more crying faces to make yours bigger; mushrooms make you big, potions make you tiny, ice cools the lava — but don't catch the hot chili! Play alone or <b>two together</b>: a second child just steps into the picture.</p>
+      <ul class="moves"><li>↔ <b>Run</b> along the log</li><li>🙌 <b>Hands up</b> catches a crying face</li><li>💨 <b>Carry it into the fire</b> to put it out</li></ul></div>
+  </div>
+
+  <div class="game" style="--c:#ff5a78">
+    <div class="shot zoom"><img src="assets/screens/tower.png" alt="Wooden block tower toppling into a chocolate pudding in a kitchen" loading="lazy"></div>
+    <div><span class="tag">Balance</span><span class="by">✏️ by Ieva</span><h3>Wobbly Tower</h3>
+      <p>Stand on one leg and a numbered wooden block drops onto the tower every second. The tower sways with your body — wobble too much and it tips into a giant strawberry jelly or a chocolate pudding. Reach twelve blocks and balloons carry it into the sky.</p>
+      <ul class="moves"><li>🦵 <b>Stand on one leg</b> to build</li><li>🧘 <b>Stay still</b> — the wobble meter shows how close it is to falling</li><li>🦶 <b>Foot down</b> pauses the building</li></ul></div>
+  </div>
+
+  <div class="game" style="--c:#c6ff00">
+    <div class="shot zoom"><img src="assets/screens/toss.png" alt="A furry purple monster throwing fruit and a fireball at a child in a playroom" loading="lazy"></div>
+    <div><span class="tag">Catch</span><span class="by">✏️ by Ieva</span><h3>Monster Toss</h3>
+      <p>A big furry monster throws things high into the air. Walk under the food and catch it with your head — apples, bananas, watermelon, even golden apples. Dodge the fireballs, rocks and smelly old boots: they cost points, make you sad and leave soot on you. Raise both hands and the monster gets so happy it throws a huge burst all at once.</p>
+      <ul class="moves"><li>↔ <b>Walk</b> under the falling food</li><li>🍎 <b>Catch with your head</b> · 🔥 <b>dodge</b> the bad stuff</li><li>🙌 <b>Both hands up</b> → a big, risky burst</li></ul></div>
+  </div>
+
+  <div class="game" style="--c:#ffb74d">
+    <div class="shot zoom"><img src="assets/screens/coop.png" alt="Flat barn with four egg shelves and a farmer holding a basket up" loading="lazy"></div>
+    <div><span class="tag">Farm</span><span class="by">✏️ by Gediminas</span><h3>Coop Chaos</h3>
+      <p>Eggs roll down four sloping shelves, two on each side, one high and one low. Move the farmer to a side and hold the basket up or down to catch them. Every special egg from Egg Catch is here, and the blue “!” egg grows the chicks into big cross hens that chase you around the barn.</p>
+      <ul class="moves"><li>↔ <b>Step left / right</b> to pick a side</li><li>🙌 <b>Hands up</b> → top shelf · 👇 <b>hands down</b> → bottom shelf</li><li>⤴ <b>Jump</b> to shoo the chasing hens</li></ul></div>
+  </div>
 
   <div class="game" style="--c:#69f0ae">
     <div class="shot zoom"><img src="assets/screens/runner.png" alt="Kart runner game in 3D" loading="lazy"></div>
-    <div><span class="tag">Kart runner</span><h3>Kart Runner</h3>
+    <div><span class="tag">Kart runner</span><span class="by">✏️ by Ieva</span><h3>Kart Runner</h3>
       <p>Race a kart through five worlds — meadow, forest, snow, candy city and space. Dodge hay bales and logs, collect coins, earn stars to unlock the next world. Optional maths gates for school-age players.</p>
       <ul class="moves"><li>↔ <b>Step left / right</b> to change lanes</li><li>⤴ <b>Jump</b> over logs</li><li>⤵ <b>Squat</b> under bars</li></ul></div>
   </div>
 
   <div class="game" style="--c:#ffd23f">
     <div class="shot zoom"><img src="assets/screens/eggs.png" alt="Egg catching game on a farm" loading="lazy"></div>
-    <div><span class="tag">Farm</span><h3>Egg Catch</h3>
-      <p>Hens on a perch drop eggs; the farmer holds a basket above the head. Spotted eggs hatch into chicks that follow you around. Magic eggs grow or shrink the basket, slow time or start a disco.</p>
+    <div><span class="tag">Farm</span><span class="by">✏️ by Ieva</span><h3>Egg Catch</h3>
+      <p>A sunny meadow with real photo scenery and lighting. Hens in straw nests on a perch drop eggs; the farmer holds a wicker basket above the head. Spotted eggs hatch into chicks that follow you around. Magic eggs grow or shrink the basket, slow time or start a disco.</p>
       <ul class="moves"><li>↔ <b>Walk</b> to move under the eggs</li><li>⤴ <b>Jump</b> to lift the basket</li><li>💩 Don’t catch the stinky ones</li></ul></div>
-  </div>
-
-  <div class="game" style="--c:#ffb74d">
-    <div class="shot zoom"><img src="assets/screens/coop.png" alt="Barn with four egg shelves and a farmer holding a basket" loading="lazy"></div>
-    <div><span class="tag">Farm</span><h3>Coop Chaos</h3>
-      <p>Eggs roll down four sloping shelves, two on each side, one high and one low. Move the farmer to a side and hold the basket up or down to catch them. Every special egg from Egg Catch is here, and the blue “!” egg grows the chicks into big cross hens that chase you around the barn.</p>
-      <ul class="moves"><li>↔ <b>Step left / right</b> to pick a side</li><li>🙌 <b>Hands up</b> → top shelf · 👇 <b>hands down</b> → bottom shelf</li><li>⤴ <b>Jump</b> to shoo the chasing hens</li></ul></div>
-  </div>
-
-  <div class="game" style="--c:#c6ff00">
-    <div class="shot zoom"><img src="assets/screens/toss.png" alt="A furry purple monster throwing fruit and a fireball at a child in a playroom" loading="lazy"></div>
-    <div><span class="tag">Catch</span><h3>Monster Toss</h3>
-      <p>A big furry monster throws things high into the air. Walk under the food and catch it with your head — apples, bananas, watermelon, even golden apples. Dodge the fireballs, rocks and smelly old boots: they cost points, make you sad and leave soot on you. Raise both hands and the monster gets so happy it throws a huge burst all at once.</p>
-      <ul class="moves"><li>↔ <b>Walk</b> under the falling food</li><li>🍎 <b>Catch with your head</b> · 🔥 <b>dodge</b> the bad stuff</li><li>🙌 <b>Both hands up</b> → a big, risky burst</li></ul></div>
-  </div>
-
-  <div class="game" style="--c:#ff5a78">
-    <div class="shot zoom"><img src="assets/screens/tower.png" alt="Wooden block tower toppling into a chocolate pudding in a kitchen" loading="lazy"></div>
-    <div><span class="tag">Balance</span><h3>Wobbly Tower</h3>
-      <p>Stand on one leg and a numbered wooden block drops onto the tower every second. The tower sways with your body — wobble too much and it tips into a giant strawberry jelly or a chocolate pudding. Reach twelve blocks and balloons carry it into the sky.</p>
-      <ul class="moves"><li>🦵 <b>Stand on one leg</b> to build</li><li>🧘 <b>Stay still</b> — the wobble meter shows how close it is to falling</li><li>🦶 <b>Foot down</b> pauses the building</li></ul></div>
   </div>
 
   <div class="game" style="--c:#ff80ab">
     <div class="shot zoom"><img src="assets/screens/music.png" alt="Music stage with note ribbon and spotlights" loading="lazy"></div>
-    <div><span class="tag">Music</span><h3>Music Stage</h3>
+    <div><span class="tag">Music</span><span class="by">✏️ by Ieva</span><h3>Music Stage</h3>
       <p>The body is the instrument. Where you stand picks the chord, your hands play melody and bells, and jumping fires the drums and confetti. With AI on, the left hand plays tunes the AI composes for your style and energy.</p>
       <ul class="moves"><li>🙋 <b>Left hand</b> plays the melody · <b>right hand</b> the bells</li><li>🦵 <b>Lift a leg</b> to raise the key · <b>stand on one leg</b> for a new style</li><li>🥁 <b>Jump</b> for a drum roll · 🌊 <b>squat</b> to go underwater</li></ul></div>
   </div>
 
   <div class="game" style="--c:#80d8ff">
     <div class="shot zoom"><img src="assets/screens/birds.png" alt="Bird scaring game in a park" loading="lazy"></div>
-    <div><span class="tag">1 or 2 players</span><h3>Shoo, Birds!</h3>
+    <div><span class="tag">1 or 2 players</span><span class="by">✏️ by Ieva</span><h3>Shoo, Birds!</h3>
       <p>Birds land on the wire, the fence and the hedge — and if they sit too long, they start pooping. Touch them with your hands to scare them away. Two players get their own puppets and their own scores.</p>
       <ul class="moves"><li>✋ <b>Reach</b> a bird with either hand</li><li>👫 <b>Two players</b> side by side compete</li><li>💩 Too slow and the ground gets messy</li></ul></div>
   </div>
 
   <div class="game" style="--c:#ffd23f">
-    <div class="shot zoom"><img src="assets/screens/pac.png" alt="Maze game with Pac hero" loading="lazy"></div>
-    <div><span class="tag">Maze</span><h3>Pac-Maze</h3>
+    <div class="shot zoom"><img src="assets/screens/pac.png" alt="Flat maze with Pac, fruit and the exit door" loading="lazy"></div>
+    <div><span class="tag">Maze</span><span class="by">✏️ by Gediminas</span><h3>Pac-Maze</h3>
       <p>Guide Pac through three mazes to the exit, collecting dots and fruit. Directions are absolute — up is always up — so it works for kids who don’t yet think in “turn left”.</p>
       <ul class="moves"><li>🙌 <b>Both hands up</b> → up</li><li>🦵 <b>Raise a leg</b> → down</li><li>🫲 <b>Left hand</b> → left · <b>right hand</b> → right 🫱</li></ul></div>
   </div>
@@ -218,7 +226,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <li><i>Optional:</i> connect a projector or TV with a <b>USB‑C to HDMI</b> or Lightning Digital AV adapter (most projectors don’t take AirPlay).</li>
       <li>Hold the phone <b>sideways</b> on a tripod facing the player (selfie camera).</li>
       <li>Turn the <b>silent switch off</b> and set Auto‑Lock to <b>Never</b>.</li>
-      <li>If it runs hot, switch off 3D graphics in settings ⚙.</li>
+      <li>Phones and tablets get a lighter version automatically: all games are flat 2D and the menu is a still grid — tap a tile, tap again to play.</li>
     </ol></div>
     <div class="box" style="grid-column: 1 / -1"><h3>⌨️ Keyboard shortcuts (for the grown-up)</h3>
       <table>
