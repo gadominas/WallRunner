@@ -80,6 +80,7 @@ const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module
 /* phones and tablets: everything in 2D (three.js is not even downloaded) and a still, tap-to-pick game menu.
    ?mobile=1 / ?mobile=0 forces it on or off. */
 const MOBILE = (() => { const q = new URLSearchParams(location.search).get('mobile'); return q != null ? q !== '0' : matchMedia('(pointer: coarse)').matches; })();
+const HAND_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -121,7 +122,7 @@ const TXT = {
     turbo: 'Turbo!', plus: 'plius', minus: 'minus', coins: 'Monetos', stars: 'Žvaigždutės', world: 'Pasaulis',
     intro0: 'Žengk į kairę ir į dešinę!', intro1: 'Naujas judesys: šuolis!', intro2: 'Naujas judesys: pritūpimas!',
     intro3: 'Riedantys kamuoliai!', intro4: 'Viskas kartu – greičiau!', great: 'Šaunu!', record: 'Naujas rekordas!',
-    keyboard: 'Klaviatūros režimas', pickGame: 'Pasirink žaidimą', tapPlay: 'paliesk dar kartą – žaidžiam!', gameRunner: 'Kartingų lenktynės', gameEggs: 'Gaudyk kiaušinius',
+    keyboard: 'Klaviatūros režimas', pickGame: 'Pasirink žaidimą', fingerHint: 'Pirštai irgi groja!', fingerHow: 'kairė – aukštis · dešinė – garsas · plačiai – greičiau', tapPlay: 'paliesk dar kartą – žaidžiam!', gameRunner: 'Kartingų lenktynės', gameEggs: 'Gaudyk kiaušinius',
     pickGameHint: '✋ Kelk kairę arba dešinę ranką – rinkis žaidimą  ·  🦘🦘🦘 nunulinti', playHint: 'Pakelk abi rankas – žaidžiam!', introEggs: 'Gaudyk kiaušinius! Šok – krepšys pakils!',
     golden: 'Auksinis kiaušinis!', rotten: 'Fui! Supuvęs!', rottenWarn: 'Žalių kiaušinių negaudyk!', big: 'Didelis krepšys!', combo: 'Serija!',
     games: 'Žaidimai', best: 'Rekordas', setTitle: 'Kamera ir judesiai', setHint: '↑↓ pasirink · ←→ keisk · Enter vykdyk · Esc uždaryk',
@@ -129,7 +130,7 @@ const TXT = {
     gameMusic: 'Muzikos scena', introMusic: 'Judėk – kurk muziką!', mLeft: 'Kairė ranka', mRight: 'Dešinė ranka', melMode: 'AI melodija: ', melHint: 'Kelk kairę ranką – grok melodiją!', melAI: 'AI sukūrė', melGen: 'Melodija', melMine: 'Sugrota natų',
     gameOver: 'Žaidimas baigtas!', spotEgg: 'Taškuotas kiaušinis – iš jo išsiris viščiukas!', growEgg: 'Violetinis kiaušinis – krepšys padidės!', shrinkEgg: 'Pilkas kiaušinis – krepšys susitrauks, saugokis!',
     paraEgg: 'Parašiutinis kiaušinis – viskas sulėtės!', rainbowEgg: 'Vaivorykštinis kiaušinis – disko ir dvigubi taškai!', surpriseEgg: 'Staigmenos kiaušinis – kiaušinių lietus!',
-    gameTower: 'Svyruojantis bokštas', introTower: 'Stovėk ant vienos kojos – kas sekundę nauja kaladėlė! Nesvyruok!', wtSteady: 'Ramiai! Bokštas svyruoja!', wtSplosh: 'PLIUKŠT!', wtSky: 'Iki dangaus! +5', wtLift: 'Pakelk koją – statyk!', wtFall: 'Bokštas įkrito į pudingą!',
+    gameTower: 'Svyruojantis bokštas', introTower: 'Stovėk ant vienos kojos – kas sekundę nauja kaladėlė! Nuleisi koją – bokštas sugrius!', wtSteady: 'Ramiai! Bokštas svyruoja!', wtSplosh: 'PLIUKŠT!', wtSky: 'Iki dangaus! +5', wtLift: 'Pakelk koją – statyk!', wtFall: 'Bokštas įkrito į pudingą!', wtFoot: 'Koja nuleista – bokštas sugriuvo!',
     gameToss: 'Monstro mėtymas', introToss: 'Gaudyk maistą galva – vengk ugnies kamuolių!', mtParty: 'Monstras labai laimingas – daug visko iš karto!', mtPartyHint: 'Pakelk abi rankas – monstras labai apsidžiaugs!', mtLv2: '2 lygis – braškės, arbūzai… ir akmenys!', mtLv3: '3 lygis – auksiniai obuoliai ir seni batai!', mtLv4: '4 lygis – po du iš karto!', mtLvN: '{n} lygis – vis greičiau!', mtClean: 'Visiškai švarus! +5',
     gameCoop: 'Vištidės chaosas', introCoop: 'Eik į šoną, rankos aukštyn – viršutinė lentyna, žemyn – apatinė!', growupEgg: 'Mėlynas „!“ kiaušinis – viščiukai užaugs ir vysis tave!', chaseOn: 'Vištos pyksta ir vejasi! Šok – nubaidysi!', chaseOff: 'Vėl maži viščiukai!', chaseHint: 'Šok – nubaidyk vištas!', coopBig: 'Didžiulis krepšys – gaudo abi lentynas!', boing: 'Bum!',
     chamEgg: 'Chameleonas keičia spalvą – gaudyk, kai baltas!', chamGood: 'Pagavai chameleoną! +3', chamBad: 'Fui! Žalias chameleonas!', shrunk: 'Oi! Krepšys susitraukė!',
@@ -141,7 +142,7 @@ const TXT = {
     mJump: 'Šok – būgnai!', mSquat: 'Pritūpk – po vandeniu!', mSide: 'Eik į šonus – keičiasi daina', hooray: 'Valio!', concertOver: 'Koncertas baigtas!',
     sJump: 'ŠUOLIS', sSquat: 'PRITŪPIMAS', sHands: 'RANKOS', jumpLine: 'šuolio riba', squatLine: 'pritūpimo riba', resetDone: 'Nustatymai atstatyti', exitHold: 'Laikyk – grįžtam į meniu', startHold: 'Laikyk rankas viršuje…',
     gameFaces: 'Ašaros ir žarijos', introFaces: 'Pagauk verkiantį veidą ir juo užgesink ugnies veidus!', tePh2: 'Krenta stebuklingi daiktai – 🍄 🧊 🐌!', tePh3: 'MEGA ugnies veidai skyla į du! Saugokis 🌶️ ir 🧪!', tePh4: 'Chaosas! Vėjas pučia ugnį į šonus!', teHot: 'Per karšta! Pirma pagauk verkiantį veidą!', teGrow: 'Grybas – tu didelis!', teShrink: 'Oi! Tu mažytis!', teIce: 'Ledas – lava atvėso!', teSlow: 'Sraigė – viskas lėčiau!', teChili: 'Aitrioji paprika – lava kyla!', teSurvived: 'IŠGYVENAI!',
-    exitHow: 'Kaip išeiti: abi rankos aukštyn + pakelk koją', exitHow2: 'Laikyk 5 sekundes – grįši į meniu (klaviatūra: Esc)', exitHint: 'išeiti į meniu', splashSkip: 'Pakelk abi rankas – praleisti',
+    exitHow: 'Kaip išeiti: abi rankos aukštyn + pakelk koją', exitHowTower: 'Kaip išeiti: abi rankos aukštyn, abi kojos ant žemės', exitHow2: 'Laikyk 5 sekundes – grįši į meniu (klaviatūra: Esc)', exitHint: 'išeiti į meniu', splashSkip: 'Pakelk abi rankas – praleisti',
     resetHow: 'Šok 3 kartus – nunulinti', scoreReset: 'pradėta iš naujo', resetAgain: 'Spausk R dar kartą – nunulinti', newAge: 'Naujas amžius!', nextAge: 'iki'
   },
   en: {
@@ -156,7 +157,7 @@ const TXT = {
     turbo: 'Turbo!', plus: 'plus', minus: 'minus', coins: 'Coins', stars: 'Stars', world: 'World',
     intro0: 'Step left and right!', intro1: 'New move: jump!', intro2: 'New move: squat!',
     intro3: 'Rolling balls!', intro4: 'Everything together – faster!', great: 'Great!', record: 'New record!',
-    keyboard: 'Keyboard mode', pickGame: 'Pick a game', tapPlay: 'tap again to play!', gameRunner: 'Kart Runner', gameEggs: 'Egg Catch',
+    keyboard: 'Keyboard mode', pickGame: 'Pick a game', fingerHint: 'Fingers play too!', fingerHow: 'left = pitch · right = sound · wide = faster', tapPlay: 'tap again to play!', gameRunner: 'Kart Runner', gameEggs: 'Egg Catch',
     pickGameHint: '✋ Raise your left or right hand to pick a game  ·  🦘🦘🦘 reset', playHint: "Raise both hands – let's play!", introEggs: 'Catch the eggs! Jump to lift the basket!',
     golden: 'Golden egg!', rotten: 'Yuck! Rotten egg!', rottenWarn: "Don't catch the green eggs!", big: 'Big basket!', combo: 'Combo!',
     games: 'Games', best: 'Best', setTitle: 'Camera & movement', setHint: '↑↓ select · ←→ change · Enter run · Esc close',
@@ -164,7 +165,7 @@ const TXT = {
     gameMusic: 'Music Stage', introMusic: 'Move to make music!', mLeft: 'Left hand', mRight: 'Right hand', melMode: 'AI melody: ', melHint: 'Raise your left hand to play the tune!', melAI: 'AI composed', melGen: 'Tune', melMine: 'Melody notes played',
     gameOver: 'Game over!', spotEgg: 'A spotted egg – it will hatch a chick!', growEgg: 'Purple egg – a bigger basket!', shrinkEgg: 'Grey egg – it shrinks the basket, watch out!',
     paraEgg: 'Parachute egg – slow motion!', rainbowEgg: 'Rainbow egg – disco and double points!', surpriseEgg: 'Surprise egg – egg rain!',
-    gameTower: 'Wobbly Tower', introTower: "Stand on one leg – a new block every second! Don't wobble!", wtSteady: 'Steady! The tower is wobbling!', wtSplosh: 'SPLOSH!', wtSky: 'Sky high! +5', wtLift: 'Lift a leg to build!', wtFall: 'The tower fell into the pudding!',
+    gameTower: 'Wobbly Tower', introTower: "Stand on one leg – a new block every second! Foot down and it falls apart!", wtSteady: 'Steady! The tower is wobbling!', wtSplosh: 'SPLOSH!', wtSky: 'Sky high! +5', wtLift: 'Lift a leg to build!', wtFall: 'The tower fell into the pudding!', wtFoot: 'Foot down – the tower fell apart!',
     gameToss: 'Monster Toss', introToss: 'Catch the food with your head – dodge the fireballs!', mtParty: 'The monster is SO happy – lots of things at once!', mtPartyHint: 'Raise both hands – make the monster super happy!', mtLv2: 'Level 2 – strawberries, watermelon… and rocks!', mtLv3: 'Level 3 – golden apples and old boots!', mtLv4: 'Level 4 – two at a time!', mtLvN: 'Level {n} – faster and faster!', mtClean: 'Squeaky clean! +5',
     gameCoop: 'Coop Chaos', introCoop: 'Step to a side – hands up for the top shelf, hands down for the bottom!', growupEgg: 'Blue "!" egg – the chicks grow up and chase you!', chaseOn: 'The hens are cross and chasing you! Jump to shoo them!', chaseOff: 'Little chicks again!', chaseHint: 'Jump to shoo the hens!', coopBig: 'Giant basket – it catches both shelves!', boing: 'Boing!',
     chamEgg: 'The chameleon egg changes colour – catch it when it is white!', chamGood: 'You caught the chameleon! +3', chamBad: 'Yuck! A green chameleon!', shrunk: 'Oops! The basket shrank!',
@@ -176,7 +177,7 @@ const TXT = {
     mJump: 'Jump – drums!', mSquat: 'Squat – underwater!', mSide: 'Walk sideways – change the tune', hooray: 'Hooray!', concertOver: 'Concert over!',
     sJump: 'JUMP', sSquat: 'SQUAT', sHands: 'HANDS', jumpLine: 'jump line', squatLine: 'squat line', resetDone: 'Settings reset', exitHold: 'Hold – back to the menu', startHold: 'Keep both hands up…',
     gameFaces: 'Tears & Embers', introFaces: 'Catch a crying face and use it to put out the fire faces!', tePh2: 'Magic items are falling – 🍄 🧊 🐌!', tePh3: 'MEGA fire faces split in two! Watch out for 🌶️ and 🧪!', tePh4: 'Chaos! The wind blows the fire sideways!', teHot: 'Too hot! Catch a crying face first!', teGrow: 'Mushroom – you are BIG!', teShrink: 'Oops! You are tiny!', teIce: 'Ice cube – the lava cooled down!', teSlow: 'Snail – everything is slow!', teChili: 'Hot chili – the lava rises!', teSurvived: 'YOU SURVIVED!',
-    exitHow: 'To leave the game: both hands up + lift one leg', exitHow2: 'Hold for 5 seconds – back to the menu (keyboard: Esc)', exitHint: 'exit to menu', splashSkip: 'Raise both hands to skip',
+    exitHow: 'To leave the game: both hands up + lift one leg', exitHowTower: 'To leave: both hands up, both feet on the floor', exitHow2: 'Hold for 5 seconds – back to the menu (keyboard: Esc)', exitHint: 'exit to menu', splashSkip: 'Raise both hands to skip',
     resetHow: 'Jump 3 times to reset', scoreReset: 'starts fresh', resetAgain: 'Press R again to reset', newAge: 'New age!', nextAge: 'to'
   }
 };
@@ -278,7 +279,7 @@ const T = { ready: false, err: null, status: '', present: false, lastSeen: 0, pr
 function rebuildFilters() { const k = S.smooth; T.fx = new OneEuro(lerp(3, 0.6, k), 0.8); T.fy = new OneEuro(lerp(5, 1.5, k), 2); T.fs = new OneEuro(lerp(5, 1.5, k), 2); }
 function lerp(a, b, k) { return a + (b - a) * k; }
 rebuildFilters();
-let landmarker = null, lastVideoTime = -1, kbOnly = false;
+let landmarker = null, lastVideoTime = -1, kbOnly = false, visionMod = null, visionFiles = null;
 const trackOn = () => T.ready && !kbOnly;
 
 async function initTracking() {
@@ -290,7 +291,7 @@ async function initTracking() {
   T.status = 'modelWait';
   try {
     const vision = await import(`${MP_URL}/vision_bundle.mjs`);
-    const files = await vision.FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+    const files = await vision.FilesetResolver.forVisionTasks(`${MP_URL}/wasm`); visionMod = vision; visionFiles = files;
     const opts = d => ({ baseOptions: { modelAssetPath: MODEL_URL, delegate: d }, runningMode: 'VIDEO', numPoses: 2,
       minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
     try { landmarker = await vision.PoseLandmarker.createFromOptions(files, opts('GPU')); }
@@ -330,7 +331,43 @@ function trackStep(now) {
   let res; try { res = landmarker.detectForVideo(src, now); } catch (e) { return; }
   T._n++; if (now - T._t > 1000) { T.fps = T._n; T._n = 0; T._t = now; }
   handlePoses(res && res.landmarks, now);
+  if (game && game.kind === 'music' && (scene === 'play' || scene === 'count')) handStep(src, now);
 }
+/* ---------------- fingers (Music Stage only): the hand model runs on a small crop around each wrist, because at 2–3 m
+   the hands are tiny in the camera picture. One hand per camera frame (every 2nd frame on phones) keeps it cheap. ---------------- */
+const HT = { lm: null, loading: false, err: false, k: 0, f: 0, cv: document.createElement('canvas'), L: { n: -1, buf: [], seen: -1e9 }, R: { n: -1, buf: [], seen: -1e9 } };
+HT.cv.width = HT.cv.height = 224; const hcg = HT.cv.getContext('2d', { willReadFrequently: false });
+async function initHands() {
+  if (HT.lm || HT.loading || HT.err || !visionMod) return; HT.loading = true;
+  const o = d => ({ baseOptions: { modelAssetPath: HAND_URL, delegate: d }, runningMode: 'IMAGE', numHands: 1, minHandDetectionConfidence: 0.35, minHandPresenceConfidence: 0.35 });
+  try { try { HT.lm = await visionMod.HandLandmarker.createFromOptions(visionFiles, o('GPU')); } catch (e) { HT.lm = await visionMod.HandLandmarker.createFromOptions(visionFiles, o('CPU')); } }
+  catch (e) { console.warn('hand model not available – fingers off', e); HT.err = true; }
+  HT.loading = false;
+}
+/* 21 hand points -> how many fingers are stretched out (0 = fist, 5 = open palm) */
+function countFingers(l) {
+  const d = (a, b) => Math.hypot(l[a].x - l[b].x, l[a].y - l[b].y); let n = 0;
+  for (const [tip, pip] of [[8, 6], [12, 10], [16, 14], [20, 18]]) if (d(tip, 0) > d(pip, 0) * 1.12) n++;
+  if (d(4, 9) > d(2, 9) * 1.05 && d(4, 0) > d(3, 0)) n++;
+  return n;
+}
+function handStep(src, now) {
+  if (!HT.lm) { initHands(); return; }
+  if (MOBILE && (HT.f++ & 1)) return;
+  const lm = T.lm; if (!lm || !T.present) return;
+  const side = (HT.k ^= 1) ? 'L' : 'R', [w, a, b, c] = side === 'L' ? [15, 17, 19, 21] : [16, 18, 20, 22], H0 = HT[side];
+  const vis = i => (lm[i].visibility === undefined ? 1 : lm[i].visibility); if (vis(w) < 0.3) return;
+  const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, px = i => [lm[i].x * sw, lm[i].y * sh];
+  const P0 = px(w), pts = [a, b, c].map(px), cx = (P0[0] + pts[0][0] + pts[1][0]) / 3, cy = (P0[1] + pts[0][1] + pts[1][1]) / 3;
+  const sz = Math.max(48, Math.hypot(...px(11).map((v, i) => v - px(12)[i])) * 0.75, ...pts.map(q => Math.hypot(q[0] - P0[0], q[1] - P0[1]) * 4.2));
+  hcg.fillStyle = '#000'; hcg.fillRect(0, 0, 224, 224);
+  try { hcg.drawImage(src, cx - sz / 2, cy - sz / 2, sz, sz, 0, 0, 224, 224); } catch (e) { return; }
+  let r; try { r = HT.lm.detect(HT.cv); } catch (e) { return; }
+  const hl = r && r.landmarks && r.landmarks[0]; if (!hl) return;
+  H0.buf.push(countFingers(hl)); if (H0.buf.length > 5) H0.buf.shift(); H0.seen = now;
+  const cnt = [0, 0, 0, 0, 0, 0]; H0.buf.forEach(v => cnt[v]++); H0.n = cnt.indexOf(Math.max(...cnt));   // most common of the last few
+}
+const fingers = side => { const H0 = HT[side]; return performance.now() - H0.seen < 700 ? H0.n : -1; };
 /* up to two people: T.all keeps everyone; the single-player games follow the one nearest the last position */
 function handlePoses(list, now) {
   const ok = (list || []).filter(lm => lm && lm.length > 28);
@@ -460,6 +497,8 @@ addEventListener('keydown', e => {
   if (scene === 'start') { begin(); return; }
   if (setOpen) { settingsKey(e); return; }
   const k = e.key;
+  if (game && game.kind === 'music' && scene === 'play' && /^[0-5]$/.test(k)) { game.kbVoice = game.kbVoice === +k ? -1 : +k; return; }
+  if (game && game.kind === 'music' && scene === 'play' && k === '9') { game.kbVoice = -1; return; }
   if (game && game.kind === 'coop' && scene === 'play') { if (k === 'ArrowLeft') game.side = 0; else if (k === 'ArrowRight') game.side = 1; else if (k === 'ArrowUp') game.up = true; else if (k === 'ArrowDown') game.up = false; }
   if (k === 'ArrowLeft') { IN.kbLeft = true; IN.lane = Math.max(0, IN.lane - 1); IN.steer = IN.lane; emit('left'); e.preventDefault(); }
   else if (k === 'ArrowRight') { IN.kbRight = true; IN.lane = Math.min(2, IN.lane + 1); IN.steer = IN.lane; emit('right'); e.preventDefault(); }
@@ -1345,10 +1384,11 @@ function wtAdd(G) {
   if (n + 1 === 5 || n + 1 === 9) aiEvent(`the tower is ${n + 1} blocks tall – standing on one leg very well`, 1);
   if (n + 1 >= WT_MAX) { G.sky = { t: 0 }; G.score += 5; G.skies++; G.towers++; setTimeout(wtSfx.sky, 350); showMsg('🎈 ' + t('wtSky'), 2.4); say('wtSky'); aiEvent('the tower reached the sky (12 blocks)! Balloons carry it away (+5)', 3); }
 }
-function wtTopple(G) {
+function wtTopple(G, foot) {
   const P0 = wtTower(G), dir = G.dir || 1, bs = wtBS();
-  G.fall = { t: 0, dir, base: [wtX('tower'), wtGround()], pieces: P0.map(p => ({ x0: p.x, y0: p.y, a0: p.a, x: p.x, y: p.y, a: p.a, num: p.b.num, col: p.b.col, yaw: p.b.yaw, free: false, landed: false })) };
-  G.blocks = []; G.falls++; G.towers++; wtSfx.creak(); aiEvent(`wobbled too much – the ${P0.length}-block tower tipped over into the ${dir < 0 ? 'strawberry jelly' : 'chocolate pudding'}!`, 3);
+  if (foot) { const lose = Math.min(G.score, 2); G.score -= lose; G.feet = (G.feet || 0) + 1; if (lose) G.pops.push({ s: '−' + lose, t: 1.2, c: '#ff5252' }); showMsg('🦶 ' + t('wtFoot'), 2); }
+  G.fall = { t: 0, dir, foot, base: [wtX('tower'), wtGround()], pieces: P0.map(p => ({ x0: p.x, y0: p.y, a0: p.a, x: p.x, y: p.y, a: p.a, num: p.b.num, col: p.b.col, yaw: p.b.yaw, free: false, landed: false })) };
+  G.blocks = []; G.falls++; G.towers++; wtSfx.creak(); aiEvent(`${foot ? 'put the foot down' : 'wobbled too much'} – the ${P0.length}-block tower tipped over into the ${dir < 0 ? 'strawberry jelly' : 'chocolate pudding'}!`, 3);
 }
 function towerStep(dt, now, evs) {
   const G = game;
@@ -1367,18 +1407,21 @@ function towerStep(dt, now, evs) {
     for (const e of evs) if (e === 'left' || e === 'right') { G.wobKb = Math.min(3, G.wobKb + 1.3); G.lean = e === 'left' ? -0.3 : 0.3; }
     wIn = G.wobKb;
   }
-  G.wob = lerp(G.wob, wIn, Math.min(1, dt * 4));
+  G.wob = lerp(G.wob, wIn, Math.min(1, dt * 6));
   // ---- building: every second on one leg adds a block
   const legUp = tracking ? IN.legUp : IN.kbLeg, busy = !!(G.fall || G.sky); G.legUp = legUp;
   if (!busy && legUp && G.t < G.dur) { G.legT += dt; if (G.legT >= 1) { G.legT -= 1; wtAdd(G); } } else G.legT = 0;
+  // ---- putting the foot down is a penalty: the tower falls apart (a short grace forgives tracking jitter)
+  G.downT = !busy && !legUp && G.blocks.length ? (G.downT || 0) + dt : 0;
+  if (G.downT > (tracking ? 0.4 : 0.15)) { G.downT = 0; wtTopple(G, true); }
   G.blocks.forEach(b => { if (b.drop < 1) { b.drop = Math.min(1, b.drop + dt / 0.38); if (b.drop >= 1 && !b.landed) { b.landed = true; wtSfx.tok(); } } });
   // ---- sway: wobbling fills it, standing still drains it, a taller tower is touchier
-  const n = G.blocks.length, calm = tracking ? 0.55 : 0.4;
-  if (!busy && n) { G.sway += Math.max(0, G.wob - calm) * dt * (0.3 + n * 0.055) * (legUp ? 1 : 0.6); G.sway = Math.max(0, G.sway - dt * (legUp ? 0.07 : 0.18)); }
+  const n = G.blocks.length, calm = tracking ? 0.45 : 0.3;
+  if (!busy && n) { G.sway += Math.max(0, G.wob - calm) * dt * (0.45 + n * 0.08); G.sway = Math.max(0, G.sway - dt * 0.05); }
   else if (!n) G.sway = Math.max(0, G.sway - dt);
   if (Math.abs(G.lean) > 0.05) G.dir = Math.sign(G.lean);
-  G.tilt = G.dir * G.sway * 0.17 + G.bias + Math.sin(G.t * 2.7) * (0.005 + G.sway * 0.045) * Math.min(1, n / 6);
-  if (G.sway > 0.62 && n >= 2 && !G.warned && !busy) { G.warned = true; showMsg('⚠️ ' + t('wtSteady'), 1.5); wtSfx.creak(); }
+  G.tilt = G.dir * G.sway * 0.22 + G.bias + Math.sin(G.t * 2.7) * (0.008 + G.sway * 0.06 + Math.min(0.03, G.wob * 0.02)) * Math.min(1, n / 6);
+  if (G.sway > 0.5 && n >= 2 && !G.warned && !busy) { G.warned = true; showMsg('⚠️ ' + t('wtSteady'), 1.5); wtSfx.creak(); }
   if (G.sway >= 1 && n && !busy) wtTopple(G);
   // ---- balloons carry a finished tower away
   if (G.sky) { G.sky.t += dt; if (G.sky.t > 3.2) { G.sky = null; G.blocks = []; G.sway = 0; G.warned = false; G.bias = 0; } }
@@ -1400,7 +1443,7 @@ function towerStep(dt, now, evs) {
           G.pile.push({ x: p.x, y: p.y, a: p.a, num: p.num, col: p.col, yaw: p.yaw, inP: p.inP, side: pud.s, z: p.z }); if (G.pile.length > 40) G.pile.shift();
           if (p.inP) { G.jigV[pud.s] += 2.2; for (let k = 0; k < 6; k++) G.drops.push({ x: p.x, y: p.y - bs * 0.3, vx: (Math.random() - 0.5) * W * 0.25, vy: -H * (0.5 + Math.random() * 0.6), t: 1.2, s: pud.s, r: (6 + Math.random() * 10) * F }); }
           else wtSfx.tok();
-          if (!F0.sploshed) { F0.sploshed = true; wtSfx.splosh(); G.word = t('wtSplosh'); G.wordT = 1.4; showMsg('🍮 ' + t('wtFall'), 2); say('wtSplosh');
+          if (!F0.sploshed) { F0.sploshed = true; wtSfx.splosh(); G.word = t('wtSplosh'); G.wordT = 1.4; if (!F0.foot) showMsg('🍮 ' + t('wtFall'), 2); say('wtSplosh');
             for (let k = 0; k < 6; k++) G.splat.push({ x: W * (0.1 + Math.random() * 0.8), y: H * (0.1 + Math.random() * 0.6), r: (26 + Math.random() * 46) * F, t: 0, life: 2.4 + Math.random(), s: pud.s, k: Math.random() * 9, vy: (4 + Math.random() * 10) * F }); } }
       });
     }
@@ -1822,7 +1865,7 @@ const STYLES = [
   { id: 'lullaby', lt: 'Lopšinė', en: 'Lullaby', icon: '🌙', bpm: 76, hue: 235 },
   { id: 'chip', lt: '8 bitų', en: '8-bit', icon: '👾', bpm: 128, hue: 130 }
 ];
-const stepLen = () => 60 / STYLES[game && game.style ? game.style : 0].bpm / 4;   // 16th note
+const stepLen = () => 60 / (STYLES[game && game.style ? game.style : 0].bpm * (game && game.speed || 1)) / 4;   // 16th note
 const KEYS = [0, 2, 4, 5, 7];                   // leg height -> semitones up
 let rockIn = null, whOsc = null, whGain = null;
 function rockBus() {
@@ -1846,7 +1889,7 @@ function newMusicGame() {
     lhUp: false, rhUp: false, lh: 0, rh: 0, sq: false, party: 0, fill: 0, kick: 0, pulse: 0, beat: 0, cheer: 0, jumpT: 0, sing: 0, padZone: -1,
     parts: [], confetti: [], fireworks: [], hL: [W / 2, H / 2], hR: [W / 2, H / 2], msg: '', msgT: 0, started: false,
     mel: null, melTitle: '', melSrc: '', melNext: null, melPending: false, melPos: 0, melLoops: 0, melForce: false, melHit: new Set(), melFlash: 0,
-    melStats: { h: [], notes: 0, jumps: 0, hands: 0, slots: 0, hits: 0 }, melPrev: null, melCount: 0, melAI: 0, melPlayed: 0 };
+    melStats: { h: [], notes: 0, jumps: 0, hands: 0, slots: 0, hits: 0 }, pitch: 0, voice: -1, speed: 1, kbVoice: -1, fL: -1, fR: -1, fingerSeen: false, melPrev: null, melCount: 0, melAI: 0, melPlayed: 0 };
 }
 function setFilter(on) { if (!mFilter || !ac) return; mFilter.frequency.cancelScheduledValues(ac.currentTime); mFilter.frequency.setTargetAtTime(on ? 450 : 18000, ac.currentTime, 0.08); }
 function env(node, t, vol, att, dur) { node.gain.setValueAtTime(0.0001, t); node.gain.linearRampToValueAtTime(vol, t + att); node.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
@@ -1941,13 +1984,13 @@ function playStep(st, t) {
     const ev = M.mel[p]; M.melPos = (p + 1) % 32;
     if (M.lhUp) { M.melStats.h.push(M.lh); if (M.melStats.h.length > 64) M.melStats.h.shift(); }
     if (ev && M.lhUp) {
-      const f = MEL_F[ev.i] * k, dur = ev.len * stp * 2;
+      const f = MEL_F[Math.max(0, Math.min(MEL_F.length - 1, ev.i + M.pitch))] * k, dur = ev.len * stp * 2;
       leadNote(sty, f, t, stp, dur); if (M.lh > 0.7) osc('sine', f * 2, t, Math.min(0.5, dur), 0.05);
       M.notes++; M.melPlayed++; M.melPlayedLoop = (M.melPlayedLoop || 0) + 1;
       at(t, () => { M.sing = 0.3; M.melHit.add(p); M.parts.push({ x: M.hL[0], y: M.hL[1], vx: (Math.random() - 0.5) * 60, t: 1.6, s: Math.random() < 0.5 ? '♪' : '♫', c: COL_L }); });
     }
   } else if (M.lhUp && st % 2 === 0) {
-    const f = PENTA[Math.min(7, Math.floor(M.lh * 8))] * k;
+    const f = PENTA[Math.max(0, Math.min(7, Math.floor(M.lh * 8) + M.pitch))] * k;
     leadNote(sty, f, t, stp, 0);
     M.notes++;
     at(t, () => { M.sing = 0.3; M.parts.push({ x: M.hL[0], y: M.hL[1], vx: (Math.random() - 0.5) * 60, t: 1.6, s: Math.random() < 0.5 ? '♪' : '♫', c: COL_L }); });
@@ -1955,7 +1998,8 @@ function playStep(st, t) {
   // right hand: arpeggio; the hand's height slides it across three octaves of chord notes
   if (M.rhUp) {
     const tones = [1, 2, 4].flatMap(m => ch.map(f => f * m)), base = Math.min(6, Math.floor(M.rh * 7)), f = tones[base + [0, 1, 2, 1][st % 4]];
-    if (sty === 'rock') osc('square', f, t, stp * 0.9, 0.06, 0.005, rockBus());
+    if (M.voice >= 0) voiceNote(M.voice, f, t, stp * 1.4);
+    else if (sty === 'rock') osc('square', f, t, stp * 0.9, 0.06, 0.005, rockBus());
     else if (sty === 'disco') osc('triangle', f, t, stp * 1.2, 0.14);
     else if (sty === 'lullaby') { if (st % 2 === 0) { osc('sine', f * 2, t, 0.8, 0.1); } }
     else if (sty === 'chip') osc('square', f * 2, t, stp * 0.8, 0.05);
@@ -2057,7 +2101,17 @@ function melAdvance(M) {          // called at the start of every 4-bar loop
     requestMelody(M);
   } else if (M.melLoops >= 1) M.melHit = new Set();
 }
+const VOICES = [{ i: '🥁', en: 'Drum', lt: 'Būgnas' }, { i: '🪈', en: 'Flute', lt: 'Fleita' }, { i: '🎹', en: 'Piano', lt: 'Pianinas' }, { i: '👾', en: '8-bit', lt: '8 bitų' }, { i: '🐝', en: 'Buzzy', lt: 'Zyzianti' }, { i: '🔔', en: 'Bells', lt: 'Varpeliai' }];
+function voiceNote(v, f, t, dur) {
+  if (v === 0) { noise(t, 0.07, 0.35, 'bandpass', Math.min(6000, f * 2)); const o = osc('sine', f / 2, t, 0.16, 0.3); o.frequency.exponentialRampToValueAtTime(f / 4, t + 0.12); }
+  else if (v === 1) { const o = osc('sine', f, t, dur, 0.22, 0.04); const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5.5; lg.gain.value = f * 0.012; lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + dur + 0.05); }
+  else if (v === 2) INS.piano(f, t);
+  else if (v === 3) osc('square', f, t, dur * 0.9, 0.07);
+  else if (v === 4) { osc('sawtooth', f, t, dur, 0.08); osc('sawtooth', f * 1.012, t, dur, 0.06); }
+  else { INS.bell(f, t); osc('sine', f * 2, t, 0.3, 0.05); }
+}
 function leadNote(sty, f, t, stp, dur) {
+  if (game && game.voice >= 0) { voiceNote(game.voice, f, t, Math.max(stp * 1.6, dur)); return; }
   if (sty === 'rock') osc('square', f / 2, t, Math.max(stp * 2, dur), 0.12, 0.005, rockBus());
   else if (sty === 'disco') { osc('sawtooth', f, t, Math.max(stp * 1.8, dur), 0.08); osc('sawtooth', f * 1.01, t, Math.max(stp * 1.8, dur), 0.05); }
   else if (sty === 'lullaby') { osc('sine', f, t, Math.max(1.2, dur), 0.2); osc('sine', f * 4, t, 0.4, 0.04); }
@@ -2077,14 +2131,26 @@ function hooray() {
   [1, 2, 4].forEach((m, k) => ch.forEach((f, i) => INS.bell(f * m * Math.pow(2, game.trans / 12), t + (k * 3 + i) * 0.06)));
   INS.crash(t);
 }
-function applause() {
+function applause(dur = 2.5, n = 70) {
   if (!ac || !S.sound) return; const t = ac.currentTime;
-  for (let i = 0; i < 70; i++) noise(t + Math.random() * 2.5, 0.03, 0.15 + Math.random() * 0.2, 'bandpass', 1500 + Math.random() * 2000, ac.destination);
+  for (let i = 0; i < n; i++) noise(t + Math.random() * dur, 0.03, 0.15 + Math.random() * 0.2, 'bandpass', 1500 + Math.random() * 2000, ac.destination);
 }
 function musicStep(dt, now, evs) {
   const M = game;
   if (trackOn() && !T.present && now - T.lastSeen > 1000) { setFilter(false); M.sq = false; pause('lost'); return; }
+  if (!M.curtain) { M.curtain = 1e-6; applause(4, 160); M.cheer = Math.max(M.cheer, 3.5); }   // the show starts: curtains open, the crowd claps
+  M.curtain = Math.min(3, M.curtain + dt);
   M.t += dt;
+  // fingers: left hand = pitch (fist low … open palm high), right hand = the instrument; hands far apart = faster, close = slower
+  M.fL = fingers('L'); M.fR = fingers('R');
+  if ((M.fL >= 0 || M.fR >= 0) && !M.fingerSeen) { M.fingerSeen = true; M.fingerT = M.t; showMsg('🖐️ ' + t('fingerHint'), 3); aiEvent('the camera now sees the fingers: left hand fingers change the pitch, right hand fingers the instrument', 1); }
+  const pv = M.fL >= 0 ? M.fL - 2 : 0, vv = M.fR >= 0 ? M.fR : M.kbVoice;
+  if (pv !== M.pitch) M.pitch = pv;
+  if (vv !== M.voice) { M.voice = vv; if (vv >= 0) { const V = VOICES[vv]; M.voiceT = 1.2; aiEvent(`showed ${vv} fingers: the instrument is now ${V.en}`, 0); } }
+  { let sp = 1; const lm = T.lm;
+    if (trackOn() && T.present && lm && M.lhUp && M.rhUp) { const d = Math.abs(lm[15].x - lm[16].x) / Math.max(0.05, C.torso); sp = Math.max(0.7, Math.min(1.45, 0.7 + (d - 0.5) * 0.42)); }
+    M.speed = lerp(M.speed, sp, Math.min(1, dt * 2)); }
+  M.voiceT = Math.max(0, (M.voiceT || 0) - dt);
   const tracking = trackOn() && T.present;
   let pos;
   if (tracking) pos = IN.pos;
@@ -2706,12 +2772,15 @@ function renderPac(now) {
   if (M.msgT > 0) { g.globalAlpha = Math.min(1, M.msgT * 2); txt(M.msg, W / 2, H * 0.5, 72 * F, '#fff59d'); g.globalAlpha = 1; }
 }
 
-/* exit gesture: both hands up + one leg lifted for 5 s leaves the game (short pose jitter is forgiven) */
+/* exit gesture: both hands up + one leg lifted for 5 s leaves the game (short pose jitter is forgiven).
+   Wobbly Tower is played on one leg with the arms up for balance, so there it is both hands up + both feet down. */
+const exitFeet = () => game && game.kind === 'tower';
+const exitLegIcon = () => exitFeet() ? '🧍' : '🦵';
 const HANDS_MENU_MS = 1500;
 const EX = { t: 0, gap: 0, HOLD: 5, GRACE: 0.35 };
 function exitGesture(dt) {
   const inGame = scene === 'play' || scene === 'count' || scene === 'paused' || scene === 'results' || scene === 'splash';
-  const on = inGame && !setOpen && !aiOpen && trackOn() && T.present && IN.lhUp && IN.rhUp && IN.legUp;
+  const on = inGame && !setOpen && !aiOpen && trackOn() && T.present && IN.lhUp && IN.rhUp && (exitFeet() ? !IN.legUp : IN.legUp);
   if (on) { EX.t += dt; EX.gap = 0; } else if (EX.t > 0 && (EX.gap += dt) > EX.GRACE) EX.t = 0;
   if (!inGame) EX.t = 0;
   if (EX.t >= EX.HOLD) { EX.t = 0; SFX.move(); toMenu(); }
@@ -2722,7 +2791,7 @@ function drawExitHold() {
   g.fillStyle = 'rgba(0,0,0,.78)'; circ(x, y, r + 26 * F);
   g.lineWidth = 14 * F; g.strokeStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = '#ff7043'; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
-  emoji('🙌', x, y - 26 * F, 64 * F); emoji('🦵', x - 28 * F, y + 36 * F, 44 * F);
+  emoji('🙌', x, y - 26 * F, 64 * F); emoji(exitLegIcon(), x - 28 * F, y + 36 * F, 44 * F);
   txt(String(left), x + 28 * F, y + 36 * F, 48 * F, '#fff');
   const lab = t('exitHold'); g.font = `800 ${40 * F}px system-ui, "Segoe UI", Roboto, sans-serif`; const lw = g.measureText(lab).width + 50 * F;
   g.fillStyle = 'rgba(0,0,0,.7)'; rr(x - lw / 2, y + r + 32 * F, lw, 60 * F, 30 * F);
@@ -2861,8 +2930,8 @@ function renderSplash(now) {
   // how to leave the game: big and clear before it starts
   const ey = H * 0.77, ew = Math.min(W - 40 * F, 1100 * F), eh = 120 * F; g.fillStyle = 'rgba(0,0,0,.55)'; rr(W / 2 - ew / 2, ey, ew, eh, 26 * F);
   g.strokeStyle = '#ff7043'; g.lineWidth = 4 * F; g.beginPath(); g.roundRect(W / 2 - ew / 2, ey, ew, eh, 26 * F); g.stroke();
-  emoji('🙌', W / 2 - ew / 2 + 70 * F, ey + eh / 2 - 6 * F + Math.sin(now / 200) * 4 * F, 64 * F); txt('+', W / 2 - ew / 2 + 125 * F, ey + eh / 2, 44 * F, '#fff'); emoji('🦵', W / 2 - ew / 2 + 175 * F, ey + eh / 2, 60 * F);
-  txt(t('exitHow'), W / 2 - ew / 2 + 230 * F, ey + eh * 0.34, 34 * F, '#ffccbc', 'left', 900);
+  emoji('🙌', W / 2 - ew / 2 + 70 * F, ey + eh / 2 - 6 * F + Math.sin(now / 200) * 4 * F, 64 * F); txt('+', W / 2 - ew / 2 + 125 * F, ey + eh / 2, 44 * F, '#fff'); emoji(exitLegIcon(), W / 2 - ew / 2 + 175 * F, ey + eh / 2, 60 * F);
+  txt(t(exitFeet() ? 'exitHowTower' : 'exitHow'), W / 2 - ew / 2 + 230 * F, ey + eh * 0.34, 34 * F, '#ffccbc', 'left', 900);
   txt(t('exitHow2'), W / 2 - ew / 2 + 230 * F, ey + eh * 0.7, 28 * F, '#fff', 'left', 700);
   if (splashT > 1) txt(trackOn() ? t('splashSkip') : (lt ? 'Enter ⏎ – praleisti' : 'Enter ⏎ – skip'), W / 2, H * 0.95, 28 * F, 'rgba(255,255,255,.75)', 'center', 700);
 }
@@ -2872,7 +2941,7 @@ function drawExitHint() {
   const x0 = (S.mini && trackOn() && !S.debug ? 222 : 16) * F, h = 60 * F, y0 = H - h - 16 * F, fs = 29 * F, lab = trackOn() ? t('exitHint') : (S.lang === 'lt' ? 'Esc – į meniu' : 'Esc – menu');
   g.font = `800 ${fs}px system-ui,sans-serif`; const w = g.measureText(lab).width + (trackOn() ? 180 : 44) * F;
   g.globalAlpha = (scene === 'play' ? 0.88 : 1) * ia; g.fillStyle = 'rgba(0,0,0,.62)'; rr(x0, y0, w, h, h / 2);
-  let x = x0 + 34 * F; if (trackOn()) { emoji('🙌', x, y0 + h / 2, 38 * F); txt('+', x + 34 * F, y0 + h / 2, 30 * F, '#fff'); emoji('🦵', x + 66 * F, y0 + h / 2, 36 * F); txt('5 s', x + 114 * F, y0 + h / 2, 26 * F, '#ffccbc', 'center', 900); x += 150 * F; } else x -= 12 * F;
+  let x = x0 + 34 * F; if (trackOn()) { emoji('🙌', x, y0 + h / 2, 38 * F); txt('+', x + 34 * F, y0 + h / 2, 30 * F, '#fff'); emoji(exitLegIcon(), x + 66 * F, y0 + h / 2, 36 * F); txt('5 s', x + 114 * F, y0 + h / 2, 26 * F, '#ffccbc', 'center', 900); x += 150 * F; } else x -= 12 * F;
   txt(lab, x, y0 + h / 2, fs, '#fff', 'left', 800); g.globalAlpha = 1;
 }
 
@@ -3235,7 +3304,7 @@ function renderGame(now) {
   else if (G0.kind === 'toss') renderToss(now);
   else if (G0.kind === 'tower') renderTower(now);
   else if (G0.kind === 'faces') renderFaces(now);
-  else if (G0.kind === 'music') renderMusic(now);
+  else if (G0.kind === 'music') { renderMusic(now); drawFrontCurtain(G0); }
   else if (G0.kind === 'birds') renderBirds(now);
   else if (G0.kind === 'pac') renderPac(now);
   else {
@@ -3629,6 +3698,32 @@ function drawPuppet(J, cx, cy, tp, M, now, fy) {
   g.fillStyle = '#ffcc80'; circ(hl[0], hl[1], 0.12 * tp); circ(hr[0], hr[1], 0.12 * tp);
   if (M) { M.hL = hl; M.hR = hr; }
 }
+/* what the fingers do right now: top-right panel (only once the camera has seen fingers, or a voice was picked on the keyboard) */
+function drawFingerHud(M) {
+  if (!M.fingerSeen && M.voice < 0 && Math.abs(M.speed - 1) < 0.05) return;
+  const V = M.voice >= 0 ? VOICES[M.voice] : null, h = 64 * F, y = H - h - 14 * F, fs = 30 * F;
+  const parts = [
+    ['🫲 ' + (M.fL >= 0 ? M.fL : '–') + '  ' + (M.pitch > 0 ? '⬆'.repeat(Math.min(3, M.pitch)) : M.pitch < 0 ? '⬇'.repeat(-M.pitch) : '•'), M.pitch ? '#ffeb3b' : '#fff'],
+    ['🫱 ' + (M.fR >= 0 ? M.fR : '–') + '  ' + (V ? V.i + ' ' + (V[S.lang] || V.en) : '♪'), V ? '#80d8ff' : '#fff'],
+    [(M.speed > 1.08 ? '🐇' : M.speed < 0.92 ? '🐢' : '🚶') + ' ×' + M.speed.toFixed(1), Math.abs(M.speed - 1) > 0.08 ? '#69f0ae' : '#fff']];
+  g.font = `900 ${fs}px system-ui,sans-serif`; const ws = parts.map(p => g.measureText(p[0]).width + 40 * F), w = ws.reduce((a, b) => a + b, 0) + 20 * F;
+  let x = W / 2 - w / 2; g.fillStyle = 'rgba(10,5,40,.7)'; rr(x, y, w, h, h / 2); x += 10 * F;
+  parts.forEach((p, i) => { txt(p[0], x + ws[i] / 2, y + h / 2, fs * (i === 1 && M.voiceT > 0 ? 1 + M.voiceT * 0.15 : 1), p[1], 'center', 900); x += ws[i]; });
+  if (M.fingerSeen && M.t - (M.fingerT || 0) < 10) txt(t('fingerHow'), W / 2, y - 26 * F, 28 * F, '#fff', 'center', 800);
+}
+/* the big front curtain: closed during the countdown, swept open in the first 2 seconds of the show */
+function drawFrontCurtain(M) {
+  const k = M.curtain ? Math.min(1, M.curtain / 2.2) : 0; if (k >= 1) return;
+  const e = k * k * (3 - 2 * k), half = W / 2 * (1 - e) + W * 0.02 * (1 - e);
+  [[0, 1], [W, -1]].forEach(([x0, d]) => {
+    const x1 = x0 + d * half, gr = g.createLinearGradient(Math.min(x0, x1), 0, Math.max(x0, x1), 0), n = 9;
+    for (let i = 0; i <= n; i++) gr.addColorStop(i / n, i % 2 ? '#7f0000' : '#c62828');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x1, 0);
+    g.quadraticCurveTo(x1 - d * half * 0.12 * e, H * 0.6, x1 + d * half * 0.04 * e, H); g.lineTo(x0, H); g.closePath(); g.fill();
+    g.fillStyle = '#ffca28'; circ(x1 - d * half * 0.06 * e, H * 0.55, 12 * F * (1 - e * 0.5));   // gold tie-back
+  });
+  g.fillStyle = '#b71c1c'; g.fillRect(0, 0, W, H * 0.07); g.fillStyle = '#ffca28'; g.fillRect(0, H * 0.07, W, 6 * F);
+}
 function renderMusic(now) {
   const M = game, d3 = is3D(), tp = H * 0.14;
   if (!d3) { drawStage(now);
@@ -3649,7 +3744,7 @@ function renderMusic(now) {
   const bw = W * 0.36, bx = W / 2 - bw / 2, rem = Math.max(0, 1 - M.t / M.dur);
   g.fillStyle = 'rgba(255,255,255,.15)'; rr(bx, 80 * F, bw, 24 * F, 12 * F); g.fillStyle = '#ba68c8'; rr(bx, 80 * F, Math.max(24 * F, bw * rem), 24 * F, 12 * F);
   for (let i = 0; i < 4; i++) { g.fillStyle = i === M.beat ? CH_COL[M.zone] : 'rgba(255,255,255,.2)'; circ(W / 2 + (i - 1.5) * 34 * F, 130 * F, (i === M.beat ? 11 + 4 * M.pulse : 9) * F); }
-  [[W * 0.06 + 70 * F, '🎹', t('mLeft'), M.lhUp, COL_L], [W * 0.94 - 70 * F, '🔔', t('mRight'), M.rhUp, COL_R]].forEach(([x, ic, lab, on, c]) => {
+  [[W * 0.06 + 70 * F, M.voice >= 0 ? VOICES[M.voice].i : '🎹', t('mLeft'), M.lhUp, COL_L], [W * 0.94 - 70 * F, M.voice >= 0 ? VOICES[M.voice].i : '🔔', t('mRight'), M.rhUp, COL_R]].forEach(([x, ic, lab, on, c]) => {
     const y = H * 0.3; if (on) { g.fillStyle = c; g.globalAlpha = 0.35 + 0.2 * Math.sin(now / 90); circ(x, y, 70 * F); g.globalAlpha = 1; }
     emoji(ic, x, y, (on ? 84 : 64) * F); const la = introA(10); if (la > 0) { g.globalAlpha = la; txt(lab, x, y + 72 * F, 26 * F, on ? c : 'rgba(255,255,255,.7)', 'center', 800); txt('🙋', x, y - 78 * F, 36 * F); g.globalAlpha = 1; }
   });
@@ -3657,6 +3752,7 @@ function renderMusic(now) {
     txt(`🥁 ${t('mJump')}    🌊 ${t('mSquat')}    ↔ ${t('mSide')}`, W / 2, (M.mel ? H * 0.41 : H * 0.215), 34 * F, '#fff', 'center', 700);
     txt(`🦵 ${t('mLeg')}    🦩 ${t('mOneLeg')}`, W / 2, (M.mel ? H * 0.41 : H * 0.215) + 46 * F, 34 * F, '#fff', 'center', 700); g.globalAlpha = 1; }
   const sty = STYLES[M.style]; txt(`${sty.icon} ${sty[S.lang] || sty.en}`, W / 2, 175 * F, 40 * F, '#fff', 'center', 900);
+  drawFingerHud(M);
   if (M.trans > 0) txt(`🦵 ⬆ +${M.trans}`, M.x + (M.legSide === 'R' ? 1 : -1) * 1.5 * tp, floorY() - 0.9 * tp, 40 * F, '#ffeb3b', 'center', 900);
   if (M.legUp && M.legT > 0.6 && !M.styleDone) {
     const k = Math.min(1, (M.legT - 0.6) / 1.0), cy0 = floorY() - 1.4 * tp;
@@ -5413,6 +5509,7 @@ function render(now) {
 // test hook (harmless in normal play)
 window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL, EX,
   feed: lm => { T.ready = true; kbOnly = false; if (scene === 'loading') toMenu(); handlePoses(lm ? [lm] : [], performance.now()); },
+  HT, fingers, countFingers,
   feedAll: list => { T.ready = true; kbOnly = false; handlePoses(list, performance.now()); } };
 requestAnimationFrame(frame);
 </script>
