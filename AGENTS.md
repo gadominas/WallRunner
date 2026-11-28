@@ -1,0 +1,176 @@
+# Wall Runner contributor guidance
+
+## Project and implementation
+
+Wall Runner is a collection of body-controlled browser games for children. A phone,
+tablet, or laptop with a front camera is sufficient; a projector, TV, and external
+webcam are optional. Preserve the ability to play without an account, controller,
+installation, or application server.
+
+- `index.html`: public landing page, with inline styles and JavaScript. Includes
+  game cards, filters, screenshots, setup instructions, and graphics comparisons.
+- `play/index.html`: the entire game application, with inline CSS and a JavaScript
+  module. Contains tracking, input, localization, persistence, audio, game logic,
+  Canvas 2D drawing, and optional three.js scenes.
+- `play/manifest.webmanifest`: home-screen/fullscreen and landscape preferences.
+- `assets/eggs/`, `assets/ultra/`: models, textures, and HDR lighting; preserve the
+  relative glTF dependencies and the corresponding `CREDITS.md` files.
+- `assets/screens/`: gameplay and graphics comparison images.
+- `assets/story/tears-embers-notebook.jpg`: Ieva's original game design.
+- `README.md`: current player/setup documentation.
+- `docs/WallRunner-session-and-design.md`: historical design and session notes.
+  Some details predate the implementation; check the code before relying on them.
+
+There is no package manager, build step, backend, or checked-in automated test
+suite. Keep changes compatible with static GitHub Pages hosting under a repository
+subpath. Use relative links (`play/`, `../assets/...` as appropriate). Do not add a
+framework, bundler, or server requirement for a routine feature or fix.
+
+## Shared implementation rules
+
+- Follow the existing sections and helpers in `play/index.html`. Reuse common
+  input, lifecycle, localization, audio, and rendering code across games.
+- Preserve the scene flow: startup/loading → menu → game splash → first-use
+  calibration when needed → countdown → play → results/menu. Pauses resume through
+  the countdown. Use `startCount()`, `pause()`, and `toMenu()` rather than bypassing
+  their calibration and activity-saving behavior.
+- Keep game simulation and controls consistent across graphics modes. The Canvas
+  HUD sits over the optional WebGL canvas. Preserve coordinate alignment with the
+  shared sizing values (`W`, `H`, `F`) and off-axis camera helpers.
+- Settings and progress live in the `wallrunner` localStorage entry. Preserve
+  existing saves and defaults when adding fields; tolerate missing/malformed data
+  and storage failures. Save through `persist()`.
+- Use frame delta time for simulation and gesture holds. Preserve the frame-time
+  cap and existing smoothing/debouncing so slower devices and pose jitter do not
+  cause repeated actions or large simulation jumps.
+- Load expensive features only when needed: three.js for non-2D graphics, Ultra
+  assets for Ultra, and hand tracking for Music Stage. Asset/model failures must
+  leave a usable fallback wherever the current implementation provides one.
+- Sound effects and music are synthesized with Web Audio. Preserve separate sound,
+  background music, and voice settings and browser user-gesture audio startup.
+
+## Common UX expectations
+
+### Body-first controls and recovery
+
+- Children should be able to choose, start, play, and leave games with body
+  gestures. Keep keyboard controls available for an adult and for camera-free
+  play (`K`). Camera/model errors must explain the problem and retain that path.
+- In game menus, hold one hand up to select: left = previous, right = next.
+  Selection wraps around the game list. The current hold is 0.45 seconds, with
+  repeats every 1.1 seconds. Raising both hands must not also change selection.
+- Hold both hands up for 1.5 seconds to start from the menu, with visible progress.
+  Continue/resume/results actions also use the shared hands event; keep their
+  scene-specific delays. Kart Runner has a world-selection step.
+- To exit a game, hold both hands up plus one leg lifted for 5 seconds. **Wobbly
+  Tower is the exception: both hands up with both feet down**, because balancing
+  on one leg is its main action. Preserve the countdown ring and short jitter
+  grace period (0.35 seconds). `Esc` remains the keyboard route back.
+- Calibrate for the first camera-controlled game, then reuse the saved calibration
+  across games. `C` recalibrates for a new player or camera placement. Gestures are
+  scaled to torso size and smoothed, rather than tied to adult-sized pixel values.
+- Preserve tracking-loss pauses and the return-to-frame prompt. Once the player
+  returns and is stable, resume through the countdown. Opening settings or the AI
+  panel pauses active play.
+- Settings use Game, Movement, and Camera tabs, support touch and keyboard input,
+  and show a live camera/zone preview where appropriate. Keep controls readable
+  and reachable in portrait and landscape layouts.
+
+### Clear, playful presentation
+
+- Use large, high-contrast text, obvious icons, immediate movement feedback, and
+  short child-friendly instructions suitable for viewing across a room.
+- Each game gets a playful splash with its name, author, cartoon gag, loading
+  progress, and an explicit explanation of its exit pose. The current splash is
+  4.5 seconds and can be skipped with raised hands after the first second.
+- Teach controls at the beginning, then give the game the screen. Use `introA()`
+  and existing timed hints rather than permanent instructional overlays. In the
+  current code the corner exit reminder also fades; the exit countdown appears
+  when the gesture is actually held. Do not infer a permanent reminder from older
+  README wording.
+- Keep consequences playful: splashes, soot, wobbles, silly characters, and brief
+  reactions. Preserve each game's recognizable movement mechanic when changing
+  its presentation.
+- The landing page uses colorful cards, playful animation, filters, and clear
+  Play links. Preserve its reduced-motion support and responsive layout.
+
+### Progress and localization
+
+- Long-term progress emphasizes time spent playing and movement, with an age and
+  minutes shown per game. In-round points, stars, and unlocks still exist.
+- Ages are Stone (0 min), Bronze (5), Iron (15), Castle (30), Golden (60), and
+  Space (120). Results show the session time, jumps, steps, hands, and next-age
+  progress, including a celebration when advancing.
+- Preserve `recordActivity()` on results and early exit, and its guard against
+  counting a round twice. Currently `activeT` counts play-state time while a
+  tracked person is present, or while keyboard mode is active; it does not measure
+  continuous physical motion. Do not describe it as a stricter movement detector.
+- Reset only the selected game's progress: three menu jumps (within the existing
+  timing window) or `R` twice. Preserve feedback and the repeated-key safeguard.
+- The game supports Lithuanian and English, selected from browser language or an
+  explicit setting (`T`: Auto/LT/EN). Add both translations through `TXT`/`t()` or
+  the existing localized data pattern. The landing page is currently English.
+
+## Game identity and exceptions
+
+Keep the current newest-first order and credits consistent across menu, website,
+and documentation. A saved selection can reopen a different game; a new save
+defaults to Tears & Embers.
+
+| ID | Game | Core interaction / exception | Author |
+| --- | --- | --- | --- |
+| `faces` | Tears & Embers | Carry crying faces to extinguish fire over lava; 1–2 players share lava and score | Ieva |
+| `tower` | Wobbly Tower | Balance on one leg to stack blocks; foot down collapses the tower; special exit pose above | Ieva |
+| `toss` | Monster Toss | Catch food with the head, dodge hazards; both hands trigger a throwing burst | Ieva |
+| `coop` | Coop Chaos | Step to a side, hands high/low select the shelf; jump to shoo chasing hens | Gediminas |
+| `runner` | Kart Runner | Step to steer, jump logs, squat under bars; ten worlds teach steps, jumps, squats, lane holds, directional hand tools (worlds 5–10) and combinations; optional maths gates | Ieva |
+| `eggs` | Egg Catch | Move the overhead basket under eggs; jump raises it; special eggs change play | Ieva |
+| `music` | Music Stage | Position, hands, fingers, legs, jumps, and squats make music; opening curtains/applause | Ieva |
+| `birds` | Shoo, Birds! | Touch birds with hands; 1–2 players with separate puppets and scores | Ieva |
+| `pac` | Pac-Maze | Absolute directions: both hands up = up, leg raised = down, left/right hand = left/right | Gediminas |
+
+Preserve automatic second-player joining/leaving and player identity in Tears &
+Embers and Shoo, Birds! Do not assume all games support two players. Preserve
+Ieva's notebook story and image when editing Tears & Embers presentation.
+
+## Graphics, mobile, and privacy
+
+- Support Auto, 2D, Good 3D, and Ultra. Respect an explicit graphics choice;
+  automatic adjustments are for Auto. Keep the FPS warm-up and safeguards against
+  oscillating quality levels.
+- Phones/tablets use a still tile menu: first tap selects, second tap plays. They
+  default to 2D without downloading three.js; stronger devices can opt into 3D.
+  `?mobile=1` and `?mobile=0` force the layout for checking it.
+- Tears & Embers, Coop Chaos, and Pac-Maze remain flat 2D games; Ultra adds photo
+  textures to their drawings. Other games have optional 3D scenes. Preserve a
+  complete 2D experience when adding visuals.
+- Keep local assets and their CC0 attribution records intact. Ultra realism is
+  for environments/materials; preserve the cartoon character style.
+- Pose and hand tracking run in the browser. Optional AI uses the user's own key,
+  stored in this browser and sent only to `api.openai.com`. Never embed a key.
+- AI commentary and remote melody composition are optional. Core games work
+  without a key, and Music Stage has a built-in composer fallback.
+- Camera snapshots are a separate, default-off AI setting. If enabled, the
+  commentator can send small images to OpenAI. Preserve explicit opt-in and do
+  not claim camera images never leave the device without noting this exception.
+- Commentary subtitles appear while the corresponding speech plays. Preserve
+  language/persona settings, limited name repetition, and nonblocking AI failures.
+
+## Verification and documentation
+
+Serve the repository locally with `python3 -m http.server 8000`, then open
+`http://localhost:8000/` and `/play/`. Camera access needs HTTPS or localhost;
+external libraries/models still require internet. A manifest does not imply
+offline support; there is no service worker here.
+
+For behavior changes, check the affected game and shared flow using keyboard
+mode; check real or simulated poses when changing tracking/gestures. The existing
+`window.__wr` hook exposes state, `emit`, `feed`, `feedAll`, graphics controls, and
+`skipCount()` for browser checks. Check relevant mobile/desktop layouts, 2D/3D
+paths, and both languages. Check progress survives reload and early exit when
+changing lifecycle or persistence. Do not claim camera/device checks you did not
+perform, and do not introduce a test framework solely for a small static edit.
+
+Update README and landing-page instructions/cards when changing visible controls,
+games, credits, or setup. Update screenshots when their appearance materially
+changes. Keep this file focused on shared expectations and meaningful exceptions.
