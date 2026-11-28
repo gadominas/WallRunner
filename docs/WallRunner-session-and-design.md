@@ -44,6 +44,11 @@ The game was built step by step in one Cowork session. Each request and what was
 | 25 | Update the site, newest games first, light mobile mode | Site cards, README and the in-game menu list the newest games first (Tears & Embers, Wobbly Tower, Monster Toss, Coop Chaos, then the originals) and the menu opens on the newest game; new screenshots of the flat Coop Chaos and Pac-Maze and of the 3D menu; on phones/tablets (coarse pointer, or `?mobile=1`) three.js is not loaded, every game is 2D and the menu is a still tap grid |
 | 26 | Wobbly Tower fixes, Music Stage opening | Wobbly Tower: the balancing pose (hands up + one leg) no longer triggers the exit — there the exit is hands up with both feet down; foot down makes the tower fall apart (−2); wobble is more sensitive. Music Stage: front curtains sweep open with applause when the show starts |
 | 27 | Music Stage: track fingers | MediaPipe Hand Landmarker (loaded only for Music Stage) runs on a crop around each wrist, one hand per frame; finger count: left = pitch in pentatonic steps, right = instrument (drum, flute, piano, 8-bit, buzzy, bells); hands up wide/close = tempo ×1.45 … ×0.7; keyboard 0–5 = instrument |
+| 28 | Ieva's notebook as the game story | Photo of Ieva's Tears & Embers notebook design added to the website card, README and the game's loading screen (pinned polaroid) |
+| 29 | Modern, dynamic website | Site rebuilt: animated hero (bouncing title letters, floating game characters, mouse-tilted screenshot), game marquee, compact card grid with filters (balance, catch, music, 2 players, by author), featured newest game with Ieva's story and quick facts, scroll reveals, emoji bursts on clicks; reduced-motion respected |
+| 30 | Ultra graphics + better settings | Graphics level 2D / Good 3D / Ultra (GTAO ambient occlusion, bloom, MSAA, 4K PCF-soft shadows, RoomEnvironment reflections, smooth shading) with Auto that follows the FPS until the user picks a level; settings rebuilt with tabs (Game · Movement · Camera), touch-sized buttons and a layout that fits phones and desktops |
+| 31 | Settings layout pass | One control column per settings tab (same width and right edge for toggles, arrows and action buttons); long values are fitted between the arrows; Recalibrate / Reset get real buttons |
+| 32 | All games rebuilt for Ultra with real assets | Shared Ultra "skins": each 3D world lists Poly Haven CC0 textures, an HDRI and models that load only on Ultra, swap in over the drawn materials (keeping their tiling and scrolling) and swap back on Good; models replace stubs fitted to their boxes; the auto tuner waits while they load. The 2D games get photo textures painted over their shapes. Fixed a shadow on the kids' heads that looked like a beard. Website: drag-to-compare Good vs Ultra demo for all nine games |
 
 ---
 
@@ -210,7 +215,9 @@ The body is the instrument; everything is synthesized with Web Audio.
 
 ### 4.6 Tears & Embers
 
-*by Ieva.* The player runs along a fallen log over a **lava** canyon. **Fire faces** and **crying faces** fall from the sky.
+*by Ieva.* **Origin:** Ieva designed it in her notebook — faces on a fallen log over a pit marked LAVA, and the Lithuanian game words DEGA (it burns), GESINA (puts it out), VERKETS (crying), LAVA (photo: `assets/story/tears-embers-notebook.jpg`, also shown on the game's loading screen and on the website).
+
+The player runs along a fallen log over a **lava** canyon. **Fire faces** and **crying faces** fall from the sky.
 
 - **Running:** the calibrated walking range maps onto the log, which has 5 zones.
 - **Lava:** a thermometer from 0 % to 100 % (it starts at 15 %). A fire face that falls in raises it (a tiny one +10 %, a normal one +18 %, a mega one +30 %). At 100 % the lava overflows the log: "TOASTED!", game over. Below 40 % the points are doubled.
@@ -253,6 +260,7 @@ The body is the instrument; everything is synthesized with Web Audio.
 
 ### 4.7 Common features
 
+- **Graphics levels:** 2D, Good 3D and Ultra (post-processing chain on the same single `rd.render` call per frame: GTAO, soft bloom, MSAA, output pass; each scene is upgraded on first Ultra draw and restored when the level drops). Auto starts at Good 3D (2D on phones), goes up to Ultra after 8 s above 56 FPS, down to Good below 42 FPS and to 2D below 26 FPS; a manual pick stops it.
 - **Order and mobile:** games are listed newest first and the menu opens on the newest one. On phones and tablets everything is 2D (three.js is never downloaded) and the menu is a still grid of tiles: tap to pick, tap again to play; raised-hand picking still works.
 
 - **Authors:** each game shows who made it, on the menu cards, the 3D menu panel and the loading screen. Coop Chaos and Pac‑Maze are by Gediminas; all the others are by Ieva.

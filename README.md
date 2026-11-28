@@ -22,6 +22,12 @@
 | ![Shoo, Birds!](assets/screens/birds.png) | **🐦 Shoo, Birds!** — touch landing birds with your hands before they start pooping. 1 or 2 players, each with their own puppet and score. *by Ieva* |
 | ![Pac-Maze](assets/screens/pac.png) | **🍒 Pac-Maze** — find the exit of three mazes. Absolute directions: both hands up = up, raise a leg = down, left hand = left, right hand = right. *by Gediminas* |
 
+### 📓 The story of Tears & Embers
+
+Ieva designed Tears & Embers herself, in her notebook with a green marker. On one page she drew faces sitting on a fallen log over a pit marked *LAVA*; on the other she wrote the words of the game in Lithuanian — *DEGA* (it burns), *GESINA* (puts it out), *VERKETS* (crying), *LAVA* — and signed it *IEVA*. The burning faces, the crying faces and the log over the lava all come from that page, and her sketch is pinned on the game's loading screen.
+
+<img src="assets/story/tears-embers-notebook.jpg" alt="Ieva designing Tears & Embers in her notebook" width="420">
+
 ## Ages instead of scores
 
 Each game counts the **minutes you spend moving** in it (also when you leave early). The minutes climb through the ages: 🪨 Stone Age → 🥉 Bronze Age (5 min) → ⚔️ Iron Age (15 min) → 🏰 Castle Age (30 min) → 👑 Golden Age (60 min) → 🚀 Space Age (120 min). The menu shows each game's age and minutes. After a round the results screen shows how long you moved, your jumps 🦘, steps 👣 and raised hands 🙌, and a bar toward the next age, with a celebration when you reach a new one.
@@ -55,7 +61,9 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 4. Go full screen: tap the ⛶ button (bottom right), or on a phone/tablet just tap the screen; <kbd>F</kbd> on a laptop.
 5. Pick a game. A funny loading screen shows who made it and how to leave the game, then the game starts. The very first game runs a short calibration (stand still with hands up, step left, step right, jump); later games reuse it. Press <kbd>C</kbd> to recalibrate for a different child or after moving the phone. How-to hints only show in the first seconds of a round, then the game gets the whole screen.
 
-**Phones and tablets** get a lighter version automatically: every game is flat 2D (the 3D library isn't even downloaded) and the menu is a still grid of tiles — tap a tile to pick it, tap it again to play.
+**Graphics (⚙ settings → Game):** *2D*, *Good 3D* or *Ultra ✨* — Ultra rebuilds every game with real CC0 assets from [Poly Haven](https://polyhaven.com): photo textures (oak floor, kitchen tiles, velvet curtains, asphalt, grass, brick, clay roofs, rock, bark), real HDRI skies and room light, and real models (a kettle, a wooden bowl, a pot plant, a rubber duck), on top of ambient occlusion, 4K soft shadows, a soft glow and anti-aliasing. Tears & Embers, Coop Chaos and Pac-Maze are drawn in 2D, so Ultra paints photo textures over them. The assets (about 14 MB, [credits](assets/ultra/CREDITS.md)) load only when Ultra is on. The children, monster and birds stay cartoon characters. On *Auto* (the default) the game watches the frame rate and steps between 2D, Good 3D and Ultra by itself until you pick a level. The settings have three tabs (Game · Movement · Camera) and fit phones as well as big screens.
+
+**Phones and tablets** start in 2D on Auto (the 3D library isn't even downloaded) and the menu is a still grid of tiles — tap a tile to pick it, tap it again to play. Pick Good 3D or Ultra in the settings if the device is strong enough.
 
 **iPhone/iPad:** open the game in Safari → *Add to Home Screen*, hold the phone sideways with the selfie camera facing the player (optionally connect a projector or TV with a USB‑C/Lightning to HDMI adapter), turn the silent switch off and set Auto-Lock to *Never*.
 

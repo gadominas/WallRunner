@@ -14,224 +14,406 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #160c33; --bg2: #21124a; --card: #2a1a5e; --ink: #fff; --mute: #c9bff0; --sun: #ffd23f; --pink: #ff80ab; --sky: #80d8ff; --mint: #69f0ae; --r: 22px; }
+:root { --bg: #160c33; --bg2: #1e1046; --card: #2a1a5e; --card2: #33206f; --ink: #fff; --mute: #cfc5f5; --sun: #ffd23f; --pink: #ff80ab; --sky: #80d8ff; --mint: #69f0ae; --r: 24px; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; overflow-x: hidden; }
-h1, h2, h3, .btn, .logo { font-family: Fredoka, Nunito, sans-serif; letter-spacing: .01em; }
+h1, h2, h3, .btn, .logo, .pill { font-family: Fredoka, Nunito, sans-serif; letter-spacing: .01em; }
 a { color: var(--sky); }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-nav { position: sticky; top: 0; z-index: 10; background: rgba(22,12,51,.82); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.06); }
-nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
-.logo { font-size: 24px; font-weight: 700; color: var(--sun); text-decoration: none; display: flex; gap: 8px; align-items: center; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
+
+/* ---------- twinkling sky behind everything ---------- */
+#sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#sky i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .5; animation: twinkle var(--t, 3s) ease-in-out infinite var(--d, 0s); }
+@keyframes twinkle { 50% { opacity: .05; transform: scale(.5); } }
+
+/* ---------- nav ---------- */
+nav { position: sticky; top: 0; z-index: 20; background: rgba(22,12,51,.72); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.06); transition: box-shadow .3s; }
+nav.scrolled { box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+nav .wrap { display: flex; align-items: center; gap: 28px; height: 66px; }
+.logo { font-size: 25px; font-weight: 700; color: var(--sun); text-decoration: none; display: flex; gap: 8px; align-items: center; }
+.logo .run { display: inline-block; animation: run .5s steps(2) infinite; }
+@keyframes run { 50% { transform: translateY(-3px) rotate(-6deg); } }
 nav .links { display: flex; gap: 22px; margin-left: auto; }
-nav .links a { color: var(--mute); text-decoration: none; font-weight: 700; font-size: 15px; }
-nav .links a:hover { color: #fff; }
-.btn { display: inline-flex; align-items: center; gap: 10px; background: var(--sun); color: #2b1a00; font-weight: 700; font-size: 20px; padding: 14px 28px; border-radius: 999px; text-decoration: none; box-shadow: 0 6px 0 #c99a00, 0 12px 30px rgba(255,210,63,.35); transition: transform .12s, box-shadow .12s; }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #c99a00, 0 16px 36px rgba(255,210,63,.45); }
+nav .links a { color: var(--mute); text-decoration: none; font-weight: 800; font-size: 15px; position: relative; }
+nav .links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 3px; border-radius: 3px; background: var(--sun); transform: scaleX(0); transition: transform .25s; }
+nav .links a:hover { color: #fff; } nav .links a:hover::after { transform: scaleX(1); }
+
+/* ---------- buttons ---------- */
+.btn { position: relative; display: inline-flex; align-items: center; gap: 10px; background: var(--sun); color: #2b1a00; font-weight: 700; font-size: 21px; padding: 15px 30px; border-radius: 999px; text-decoration: none; border: 0; cursor: pointer; box-shadow: 0 6px 0 #c99a00, 0 12px 30px rgba(255,210,63,.35); transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 9px 0 #c99a00, 0 18px 40px rgba(255,210,63,.5); }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c99a00; }
+.btn.pulse { animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 6px 0 #c99a00, 0 0 0 0 rgba(255,210,63,.55); } 50% { box-shadow: 0 6px 0 #c99a00, 0 0 0 16px rgba(255,210,63,0); } }
 .btn.sm { font-size: 16px; padding: 9px 20px; box-shadow: 0 4px 0 #c99a00; }
-.btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.btn.ghost { background: rgba(255,255,255,.06); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
 .btn.ghost:hover { box-shadow: inset 0 0 0 2px #fff; }
-header.hero { position: relative; padding: 70px 0 90px; background: radial-gradient(1200px 600px at 70% 0%, #5b2a9e 0%, transparent 60%), radial-gradient(900px 500px at 0% 100%, #b83280 0%, transparent 55%), var(--bg); overflow: hidden; }
-.hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
-.hero h1 { font-size: clamp(44px, 6vw, 76px); line-height: 1.02; color: var(--sun); text-shadow: 0 6px 0 #a3480f, 0 0 40px rgba(255,210,63,.4); }
-.hero h1 span { display: block; color: #fff; font-size: .5em; text-shadow: none; margin-top: 14px; font-weight: 600; }
-.hero p.lead { font-size: 20px; color: var(--mute); margin: 22px 0 30px; max-width: 520px; }
-.hero .cta { display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* ---------- hero ---------- */
+header.hero { position: relative; padding: 64px 0 120px; background: radial-gradient(1200px 600px at 75% 0%, #5b2a9e 0%, transparent 60%), radial-gradient(900px 500px at 0% 100%, #b83280 0%, transparent 55%); overflow: hidden; }
+header.hero::before { content: ''; position: absolute; inset: -30%; background: conic-gradient(from 0deg at 60% 40%, rgba(255,210,63,.07), rgba(255,128,171,.08), rgba(128,216,255,.07), rgba(105,240,174,.06), rgba(255,210,63,.07)); animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero .wrap { position: relative; display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; align-items: center; }
+.hero h1 { font-size: clamp(48px, 6.6vw, 88px); line-height: 1; color: var(--sun); text-shadow: 0 6px 0 #a3480f, 0 0 40px rgba(255,210,63,.4); white-space: nowrap; }
+.hero h1 .l { display: inline-block; animation: drop .7s cubic-bezier(.3,1.6,.5,1) both, wave 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 60ms), calc(1s + var(--i) * 120ms); }
+@keyframes drop { from { opacity: 0; transform: translateY(-80px) rotate(-20deg); } }
+@keyframes wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px) rotate(-3deg); } }
+.hero h1 span.sub1 { display: block; color: #fff; font-size: .46em; text-shadow: none; margin-top: 16px; font-weight: 600; white-space: normal; animation: fadeUp .8s .9s both; }
+.hero p.lead { font-size: 20px; color: var(--mute); margin: 22px 0 30px; max-width: 560px; animation: fadeUp .8s 1.05s both; }
+.hero .cta { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeUp .8s 1.2s both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-.chip { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #eee; }
-.shot { border-radius: var(--r); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.1); background: #000; }
-.shot img { display: block; width: 100%; height: auto; }
-.hero .shot { transform: rotate(1.5deg); }
-.wall { position: relative; }
-.wall::after { content: '📽️'; position: absolute; left: -36px; bottom: -40px; font-size: 64px; transform: rotate(-12deg); filter: drop-shadow(0 8px 12px rgba(0,0,0,.5)); }
-section { padding: 90px 0; }
+.chip { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; color: #eee; animation: pop .5s cubic-bezier(.3,1.8,.5,1) both; animation-delay: calc(1.3s + var(--i) * 80ms); transition: transform .2s, background .2s; }
+.chip:hover { transform: translateY(-3px) rotate(-3deg); background: rgba(255,255,255,.16); }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } }
+.tv { position: relative; perspective: 1200px; animation: fadeUp 1s .5s both; }
+.tv .shot { transform: rotateY(-8deg) rotateX(4deg); transition: transform .4s; animation: bob 6s ease-in-out infinite; }
+@keyframes bob { 50% { translate: 0 -12px; } }
+.floaty { position: absolute; font-size: 54px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.45)); animation: float var(--t, 5s) ease-in-out infinite var(--d, 0s); pointer-events: none; z-index: 2; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(var(--a, -8deg)); } 50% { transform: translateY(-22px) rotate(calc(var(--a, -8deg) * -1)); } }
+.wave-div { display: block; width: 100%; height: 70px; margin-top: -69px; position: relative; }
+
+/* ---------- marquee of games ---------- */
+.marquee { overflow: hidden; background: var(--bg2); padding: 14px 0 6px; mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee .track { display: flex; gap: 14px; width: max-content; animation: slide 38s linear infinite; }
+.marquee:hover .track { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font-size: 18px; font-weight: 600; white-space: nowrap; color: #fff; text-decoration: none; transition: background .2s, transform .2s; }
+.pill:hover { background: color-mix(in srgb, var(--c) 35%, transparent); transform: scale(1.06); }
+
+/* ---------- sections ---------- */
+section { padding: 90px 0; position: relative; }
 section.alt { background: var(--bg2); }
-h2 { font-size: clamp(32px, 4vw, 46px); line-height: 1.1; margin-bottom: 14px; }
-.sub { color: var(--mute); font-size: 19px; max-width: 720px; margin-bottom: 44px; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.step { background: var(--card); border-radius: var(--r); padding: 28px; position: relative; }
-.step .n { position: absolute; top: -16px; left: 24px; width: 40px; height: 40px; border-radius: 50%; background: var(--sun); color: #2b1a00; font: 700 20px Fredoka, system-ui, sans-serif; display: grid; place-items: center; }
-.step .ic { font-size: 46px; margin: 10px 0 8px; }
-.step h3 { font-size: 22px; margin-bottom: 6px; }
+h2 { font-size: clamp(34px, 4.2vw, 52px); line-height: 1.08; margin-bottom: 12px; }
+h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-14deg) scale(1.1); } 86% { transform: rotate(12deg) scale(1.1); } 94% { transform: rotate(-6deg); } }
+.sub { color: var(--mute); font-size: 19px; max-width: 760px; margin-bottom: 40px; }
+
+/* reveal on scroll */
+.reveal { opacity: 0; transform: translateY(40px) scale(.96); transition: opacity .7s, transform .7s cubic-bezier(.2,1.2,.4,1) !important; transition-delay: var(--dl, 0s) !important; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ---------- how it works ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.step { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: var(--r); padding: 30px; position: relative; transition: transform .25s; }
+.step:hover { transform: translateY(-6px) rotate(-.6deg); }
+.step .n { position: absolute; top: -18px; left: 24px; width: 44px; height: 44px; border-radius: 50%; background: var(--sun); color: #2b1a00; font: 700 22px Fredoka, system-ui, sans-serif; display: grid; place-items: center; box-shadow: 0 4px 0 #c99a00; }
+.step .ic { font-size: 52px; margin: 10px 0 8px; display: inline-block; animation: hop 2.4s ease-in-out infinite var(--d, 0s); }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 70% { transform: translateY(-14px) scaleY(1.05); } 80% { transform: translateY(0) scaleY(.92); } }
+.step h3 { font-size: 23px; margin-bottom: 6px; }
 .step p { color: var(--mute); font-size: 16px; }
-.game { display: grid; grid-template-columns: 1.25fr 1fr; gap: 44px; align-items: center; margin-bottom: 80px; }
-.game:nth-child(even) { grid-template-columns: 1fr 1.25fr; }
-.game:nth-child(even) .shot { order: 2; }
-.game:last-child { margin-bottom: 0; }
-.game .by { display: inline-block; margin-left: 10px; font: 700 13px Nunito, system-ui, sans-serif; color: var(--mute); }
-.game .tag { display: inline-block; font: 700 13px Nunito, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--c, var(--sun)); margin-bottom: 8px; }
-.game h3 { font-size: 36px; margin-bottom: 10px; }
-.game p { color: var(--mute); margin-bottom: 16px; }
-.moves { list-style: none; display: grid; gap: 8px; }
-.moves li { background: rgba(255,255,255,.06); border-radius: 12px; padding: 9px 14px; font-size: 15.5px; }
+
+/* ---------- games ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: -14px 0 34px; }
+.filters button { font: 700 15px Nunito, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .2s; }
+.filters button:hover { transform: translateY(-2px); background: rgba(255,255,255,.14); }
+.filters button.on { background: var(--sun); color: #2b1a00; border-color: var(--sun); box-shadow: 0 4px 0 #c99a00; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.card { --c: var(--sun); container-type: inline-size; position: relative; display: flex; flex-direction: column; background: linear-gradient(170deg, var(--card2), var(--card) 60%); border-radius: var(--r); overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.07); transition: transform .3s cubic-bezier(.2,1.4,.4,1), box-shadow .3s; }
+.card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, var(--c), transparent 45%, transparent 60%, var(--c)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .55; pointer-events: none; transition: opacity .3s; }
+.card:hover { transform: translateY(-10px) rotate(-.4deg); box-shadow: 0 30px 70px rgba(0,0,0,.5), 0 0 40px color-mix(in srgb, var(--c) 35%, transparent); }
+.card:hover::before { opacity: 1; }
+.card.gone { display: none; }
+.card.popin { animation: pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+.card .shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; cursor: zoom-in; }
+.card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+.card:hover .shot img { transform: scale(1.07); }
+.badge { position: absolute; right: 14px; top: calc(100cqw * .5625 - 32px); width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; background: var(--card2); box-shadow: 0 0 0 4px var(--c), 0 8px 18px rgba(0,0,0,.4); z-index: 2; transition: transform .3s; }
+.card:hover .badge { animation: wiggle .9s ease-in-out; }
+.card .body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+.meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.tag { font: 800 12.5px Nunito, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--c); }
+.by { font: 800 13px Nunito, system-ui, sans-serif; color: var(--mute); }
+.new { font: 700 12px Fredoka, sans-serif; background: #ff5252; color: #fff; padding: 2px 10px; border-radius: 999px; animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { transform: scale(1.12) rotate(-4deg); } }
+.card h3 { font-size: 27px; line-height: 1.15; margin-bottom: 8px; }
+.card p { color: var(--mute); font-size: 15.5px; margin-bottom: 14px; }
+.moves { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
+.moves li { background: rgba(255,255,255,.07); border-radius: 999px; padding: 5px 12px; font-size: 14px; color: var(--mute); }
 .moves b { color: #fff; }
-.shot.zoom { cursor: zoom-in; transition: transform .2s; }
-.shot.zoom:hover { transform: scale(1.015); }
-.feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.f { background: var(--card); border-radius: var(--r); padding: 26px; }
-.f .ic { font-size: 38px; }
-.f h3 { font-size: 21px; margin: 8px 0 6px; }
+
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 18px; }
+.facts div { background: rgba(255,255,255,.07); border-radius: 16px; padding: 12px 10px; text-align: center; transition: transform .25s; }
+.facts div:hover { transform: translateY(-4px) rotate(-2deg); }
+.facts b { display: block; font: 700 30px Fredoka, sans-serif; color: var(--c); line-height: 1.1; }
+.facts span { font-size: 13px; color: var(--mute); font-weight: 700; }
+@media (max-width: 640px) { .facts { grid-template-columns: 1fr 1fr; } }
+/* featured (newest) game: screenshot + story on the left, text on the right */
+.card.featured { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; grid-template-areas: "shot body" "story body"; gap: 0 34px; padding: 26px; }
+.card.featured .shot { grid-area: shot; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+.card.featured .body { grid-area: body; padding: 4px 0 0; }
+.card.featured h3 { font-size: clamp(34px, 3.6vw, 48px); }
+.card.featured p { font-size: 17px; }
+.card.featured .badge { right: auto; left: 40px; top: 40px; width: 72px; height: 72px; font-size: 40px; }
+.story { grid-area: story; display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; margin-top: 24px; padding: 18px; border-radius: 18px; background: rgba(255,255,255,.06); border: 2px dashed rgba(255,210,63,.35); }
+.story .photo { position: relative; transform: rotate(-4deg); background: #fffdf5; padding: 8px 8px 30px; border-radius: 4px; box-shadow: 0 12px 26px rgba(0,0,0,.45); cursor: zoom-in; transition: transform .3s; }
+.story .photo:hover { transform: rotate(0) scale(1.05); }
+.story .photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.story .photo::after { content: '✏️ Ieva’s sketch'; position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 600 13px Fredoka, sans-serif; color: #5d4037; }
+.story .photo::before { content: ''; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #e53935; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.story p { margin: 0; font-size: 15.5px !important; }
+.story b { color: var(--sun); }
+
+/* ---------- Ultra graphics demo: drag to compare ---------- */
+.ux-pick { display: flex; flex-wrap: wrap; gap: 10px; margin: -14px 0 22px; }
+.ux-pick button { font: 700 15px Nunito, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .2s; }
+.ux-pick button:hover { transform: translateY(-2px); background: rgba(255,255,255,.14); }
+.ux-pick button.on { background: var(--sun); color: #2b1a00; border-color: var(--sun); box-shadow: 0 4px 0 #c99a00; }
+.cmp { --pos: 50%; position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 9; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.12); user-select: none; touch-action: pan-y; cursor: ew-resize; background: #120a2b; }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.cmp .top { clip-path: inset(0 0 0 var(--pos)); }
+.cmp .bar, .cmp .knob, .cmp .lab { pointer-events: none; }
+.cmp .bar { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 18px rgba(255,255,255,.8); }
+.cmp .knob { position: absolute; top: 50%; left: var(--pos); width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--sun); color: #2b1a00; display: grid; place-items: center; font: 900 22px Fredoka, sans-serif; box-shadow: 0 0 0 5px rgba(255,255,255,.9), 0 10px 24px rgba(0,0,0,.45); transition: transform .2s; }
+.cmp:hover .knob { transform: scale(1.08); }
+.cmp .lab { position: absolute; top: 14px; padding: 6px 14px; border-radius: 999px; font: 800 15px Nunito, sans-serif; background: rgba(10,5,30,.7); backdrop-filter: blur(6px); }
+.cmp .lab.l { left: 14px; } .cmp .lab.r { right: 14px; color: var(--sun); }
+.cmp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.cmp input:focus-visible ~ .knob { outline: 4px solid var(--sky); outline-offset: 4px; }
+.cmp.hint .knob { animation: nudge 2.2s ease-in-out 2; }
+@keyframes nudge { 0%, 100% { margin-left: -29px; } 30% { margin-left: -59px; } 65% { margin-left: 1px; } }
+.ux-what { margin: 14px 2px 0; color: var(--mute); font-size: 15.5px; min-height: 2.6em; }
+.ux-what b { color: #fff; }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+.lv { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: var(--r); padding: 22px; transition: transform .25s; }
+.lv:hover { transform: translateY(-6px); }
+.lv .ic { font-size: 36px; } .lv h3 { font-size: 21px; margin: 6px 0; } .lv p { color: var(--mute); font-size: 15px; }
+.lv.ultra { box-shadow: inset 0 0 0 2px var(--sun), 0 0 40px rgba(255,210,63,.18); }
+@media (max-width: 900px) { .levels { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .ux-pick { flex-wrap: nowrap; overflow-x: auto; margin: -14px -18px 18px; padding: 4px 18px 10px; scrollbar-width: none; } .ux-pick button { flex: none; } }
+@media (max-width: 520px) { .levels { grid-template-columns: 1fr; } .cmp .knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; font-size: 18px; } .cmp .lab { font-size: 13px; top: 10px; } }
+
+/* ---------- AI ---------- */
+.feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.f { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: var(--r); padding: 28px; transition: transform .25s; }
+.f:hover { transform: translateY(-6px) rotate(.5deg); }
+.f .ic { font-size: 44px; display: inline-block; animation: hop 2.8s ease-in-out infinite var(--d, 0s); }
+.f h3 { font-size: 22px; margin: 8px 0 6px; }
 .f p { color: var(--mute); font-size: 15.5px; }
+
+/* ---------- setup ---------- */
 .setup { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
-.box { background: var(--card); border-radius: var(--r); padding: 30px; }
+.box { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: var(--r); padding: 30px; }
 .box h3 { font-size: 24px; margin-bottom: 14px; }
-.box ol, .box ul { padding-left: 22px; color: var(--mute); }
+.box ol { padding-left: 22px; color: var(--mute); }
 .box li { margin-bottom: 8px; }
 .box li b { color: #fff; }
 table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
 td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; color: var(--mute); }
 td:first-child { white-space: nowrap; color: #fff; font-weight: 800; width: 1%; }
 kbd { font: 700 13px ui-monospace, monospace; background: #120a2b; border: 1px solid rgba(255,255,255,.2); border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; color: #fff; }
-.faq details { background: var(--card); border-radius: 16px; padding: 18px 22px; margin-bottom: 12px; }
-.faq summary { font-weight: 800; cursor: pointer; font-size: 18px; }
-.faq details p { color: var(--mute); margin-top: 10px; }
-.final { text-align: center; background: radial-gradient(800px 400px at 50% 100%, #5b2a9e, transparent 70%), var(--bg); }
-.final h2 { font-size: clamp(36px, 5vw, 58px); color: var(--sun); }
-.final p { color: var(--mute); margin: 10px 0 32px; font-size: 19px; }
+
+/* ---------- FAQ ---------- */
+.faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; align-items: start; }
+.faq details { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: 18px; padding: 18px 22px; transition: transform .2s; }
+.faq details:hover { transform: translateX(4px); }
+.faq summary { font-weight: 800; cursor: pointer; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '＋'; color: var(--sun); transition: transform .3s; }
+.faq details[open] summary::after { transform: rotate(135deg); }
+.faq details p { color: var(--mute); margin-top: 10px; animation: fadeUp .4s both; }
+
+/* ---------- final ---------- */
+.final { text-align: center; background: radial-gradient(800px 400px at 50% 100%, #5b2a9e, transparent 70%); overflow: hidden; }
+.final h2 { font-size: clamp(38px, 5.4vw, 64px); color: var(--sun); }
+.final p { color: var(--mute); margin: 10px 0 34px; font-size: 19px; }
+.final .kid { font-size: 64px; display: inline-block; animation: jump 1.1s cubic-bezier(.3,0,.5,1) infinite; margin-bottom: 8px; }
+@keyframes jump { 0%, 100% { transform: translateY(0) scaleY(.92); } 40% { transform: translateY(-46px) scaleY(1.05); } 60% { transform: translateY(-46px); } }
 footer { padding: 34px 0; color: #8f83bd; font-size: 14px; border-top: 1px solid rgba(255,255,255,.06); }
 footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- lightbox + click bursts ---------- */
 #lb { position: fixed; inset: 0; background: rgba(5,2,15,.92); display: none; place-items: center; z-index: 50; cursor: zoom-out; padding: 24px; }
 #lb.on { display: grid; }
-#lb img { max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 20px 80px #000; }
+#lb img { max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 20px 80px #000; animation: zoomin .35s cubic-bezier(.3,1.5,.5,1); }
+@keyframes zoomin { from { transform: scale(.6); opacity: 0; } }
+.burst { position: fixed; z-index: 60; pointer-events: none; font-size: 26px; animation: fly .9s ease-out forwards; }
+@keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.4); opacity: 0; } }
+
+@media (max-width: 1080px) { .grid { grid-template-columns: 1fr 1fr; } .card.featured { grid-template-columns: 1fr; grid-template-areas: "shot" "body" "story"; gap: 22px; } .card.featured .body { padding: 0; } .story { margin-top: 0; } }
 @media (max-width: 900px) {
-  .hero .wrap, .game, .game:nth-child(even), .setup { grid-template-columns: 1fr; }
-  .game:nth-child(even) .shot { order: 0; }
+  .hero .wrap, .setup, .faq-grid { grid-template-columns: 1fr; }
+  .hero h1 { white-space: normal; }
   .steps, .feat { grid-template-columns: 1fr; }
   nav .links { display: none; }
   nav .btn { margin-left: auto; }
-  .wall::after { display: none; }
   section { padding: 64px 0; }
+  .floaty { font-size: 38px; }
 }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .story { grid-template-columns: 1fr; } .story .photo { max-width: 230px; margin: 0 auto; } .card.featured { padding: 16px; } .wrap { padding: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="logo" href="#">🏃 Wall Runner</a>
-  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
+<div id="sky"></div>
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#"><span class="run">🏃</span> Wall Runner</a>
+  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
   <a class="btn sm" href="play/">▶ Play</a>
 </div></nav>
 
 <header class="hero"><div class="wrap">
   <div>
-    <h1>WALL RUNNER<span>Your kid is the controller.</span></h1>
-    <p class="lead">Nine games controlled by the body: step, jump, raise your hands, stand on one leg. Play on a phone or a laptop with a front camera, or project them onto a wall. The camera watches, the browser tracks the moves, and nothing needs to be installed.</p>
-    <div class="cta"><a class="btn" href="play/">▶ Play now</a><a class="btn ghost" href="#setup">How to set up</a></div>
-    <div class="chips"><span class="chip">🎮 9 games</span><span class="chip">👫 2 players</span><span class="chip">🧊 3D graphics</span><span class="chip">🤖 AI commentator</span><span class="chip">🎼 AI melodies</span><span class="chip">🇱🇹 / 🇬🇧</span></div>
+    <h1 class="title">WALL RUNNER<span class="sub1">Your kid is the controller.</span></h1>
+    <p class="lead">Nine games played with the whole body: step, jump, raise your hands, stand on one leg, even wiggle your fingers. Play on a phone or a laptop with a front camera, or project it onto a wall. Nothing to install.</p>
+    <div class="cta"><a class="btn pulse" href="play/">▶ Play now</a><a class="btn ghost" href="#games">See the games</a></div>
+    <div class="chips"><span class="chip" style="--i:0">🎮 9 games</span><span class="chip" style="--i:1">👫 2 players</span><span class="chip" style="--i:2">✨ 2D · 3D · Ultra</span><span class="chip" style="--i:3">📱 works on phones</span><span class="chip" style="--i:4">🤖 AI commentator</span><span class="chip" style="--i:5">🎼 AI melodies</span><span class="chip" style="--i:6">🇱🇹 / 🇬🇧</span></div>
   </div>
-  <div class="wall"><div class="shot zoom"><img src="assets/screens/title.png" alt="Wall Runner title screen with floating 3D islands"></div></div>
+  <div class="tv">
+    <span class="floaty" style="left:-26px;top:-34px;--t:5s;--a:-10deg">🔥</span>
+    <span class="floaty" style="right:-18px;top:-40px;--t:6s;--d:-2s;--a:8deg">😢</span>
+    <span class="floaty" style="left:-40px;bottom:-30px;--t:5.5s;--d:-1s;--a:12deg">🥚</span>
+    <span class="floaty" style="right:6%;bottom:-44px;--t:4.6s;--d:-3s;--a:-6deg">🎵</span>
+    <span class="floaty" style="left:42%;top:-58px;--t:7s;--d:-4s;--a:6deg;font-size:44px">👻</span>
+    <div class="shot zoom" style="border-radius:var(--r);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12)"><img src="assets/screens/title.png" alt="Wall Runner title screen with floating 3D islands" style="display:block;width:100%"></div>
+  </div>
 </div></header>
+<svg class="wave-div" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,80 480,0 720,30 C960,60 1200,10 1440,40 L1440,70 L0,70 Z" fill="#1e1046"/></svg>
 
-<section id="how"><div class="wrap">
-  <h2>A camera + one browser tab</h2>
-  <p class="sub">A phone or a laptop with a front camera is all you need. A projector or TV and an external webcam are optional extras for the big-wall version.</p>
+<div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section id="how" class="alt"><div class="wrap">
+  <h2 class="reveal">A camera + one browser tab <span class="em">📷</span></h2>
+  <p class="sub reveal">A phone or a laptop with a front camera is all you need. A projector or TV and an external webcam are optional extras for the big-wall version.</p>
   <div class="steps">
-    <div class="step"><div class="n">1</div><div class="ic">📽️</div><h3>Open the game</h3><p>Open it on a phone or a laptop with a front camera. Optionally connect a projector or TV over HDMI to make the picture big on a wall.</p></div>
-    <div class="step"><div class="n">2</div><div class="ic">📷</div><h3>Face the camera</h3><p>Place the phone, laptop or optional webcam at chest height, 2–3 m from the player, so the whole body is in view. A 10-second calibration learns the player’s size.</p></div>
-    <div class="step"><div class="n">3</div><div class="ic">🤸</div><h3>Move to play</h3><p>Step left and right, jump, squat, raise hands or a leg. The pose tracker runs on your own computer, so the camera picture is never uploaded.</p></div>
+    <div class="step reveal" style="--dl:0s"><div class="n">1</div><div class="ic">📽️</div><h3>Open the game</h3><p>Open it on a phone or a laptop with a front camera. Optionally connect a projector or TV over HDMI to make the picture big on a wall.</p></div>
+    <div class="step reveal" style="--dl:.12s;--d:.4s"><div class="n">2</div><div class="ic" style="--d:.4s">📷</div><h3>Face the camera</h3><p>Place the phone, laptop or webcam at chest height, 2–3 m from the player, so the whole body is in view. A short calibration learns the player’s size — only once.</p></div>
+    <div class="step reveal" style="--dl:.24s"><div class="n">3</div><div class="ic" style="--d:.8s">🤸</div><h3>Move to play</h3><p>Step, jump, squat, raise hands or a leg. The pose tracker runs on your own device, so the camera picture is never uploaded.</p></div>
   </div>
 </div></section>
 
-<section id="games" class="alt"><div class="wrap">
-  <h2>Nine games</h2>
-  <p class="sub">Each game uses different moves, so a session becomes a proper workout without anybody noticing. Newest games first.</p>
-
-  <div class="game" style="--c:#ff7043">
-    <div class="shot zoom"><img src="assets/screens/faces.png" alt="A child on a fallen log over a lava canyon holding up a crying face, with burning faces falling around" loading="lazy"></div>
-    <div><span class="tag">Balance</span><span class="by">✏️ by Ieva</span><h3>Tears &amp; Embers</h3>
-      <p>Run along a fallen log over a lava canyon while fire faces and crying faces rain from the sky. Every fire face that falls in makes the lava rise. Fire is too hot to touch — catch a crying face first, then carry it into the fire faces to put them out with a huge TSSSS. Catch more crying faces to make yours bigger; mushrooms make you big, potions make you tiny, ice cools the lava — but don't catch the hot chili! Play alone or <b>two together</b>: a second child just steps into the picture.</p>
-      <ul class="moves"><li>↔ <b>Run</b> along the log</li><li>🙌 <b>Hands up</b> catches a crying face</li><li>💨 <b>Carry it into the fire</b> to put it out</li></ul></div>
+<section id="games"><div class="wrap">
+  <h2 class="reveal">Nine games <span class="em">🎮</span></h2>
+  <p class="sub reveal">Each game uses different moves, so a session becomes a proper workout without anybody noticing. Newest first — and every game shows who made it.</p>
+  <div class="filters reveal" id="filters">
+    <button class="on" data-f="all">✨ All</button><button data-f="balance">🧘 Balance</button><button data-f="catch">🧺 Catch</button><button data-f="move">🏃 Run &amp; jump</button><button data-f="music">🎵 Music</button><button data-f="two">👫 2 players</button><button data-f="ieva">✏️ by Ieva</button><button data-f="gediminas">✏️ by Gediminas</button>
   </div>
 
-  <div class="game" style="--c:#ff5a78">
-    <div class="shot zoom"><img src="assets/screens/tower.png" alt="Wooden block tower toppling into a chocolate pudding in a kitchen" loading="lazy"></div>
-    <div><span class="tag">Balance</span><span class="by">✏️ by Ieva</span><h3>Wobbly Tower</h3>
-      <p>Stand on one leg and a numbered wooden block drops onto the tower every second. The tower sways with your body — wobble too much and it tips into a giant strawberry jelly or a chocolate pudding. Reach twelve blocks and balloons carry it into the sky.</p>
-      <ul class="moves"><li>🦵 <b>Stand on one leg</b> to build</li><li>🧘 <b>Stay still</b> — the wobble meter shows how close it is to falling</li><li>🦶 <b>Foot down</b> and the tower falls apart (−2)</li></ul></div>
-  </div>
+  <div class="grid" id="grid">
+    <article class="card featured reveal" style="--c:#ff7043" data-tags="balance catch two ieva">
+      <div class="shot zoom"><img src="assets/screens/faces.png" alt="A child on a fallen log over a lava canyon holding up a crying face, with burning faces falling around"></div><span class="badge">🔥</span>
+      <div class="body">
+        <div class="meta"><span class="new">NEW</span><span class="tag">Balance · 1–2 players</span><span class="by">✏️ by Ieva</span></div>
+        <h3>Tears &amp; Embers</h3>
+        <p>Run along a fallen log over a lava canyon while fire faces and crying faces rain from the sky. Every fire face that falls in makes the lava rise. Fire is too hot to touch — catch a crying face first, then carry it into the fire faces to put them out with a huge <b>TSSSS</b>. Catch more crying faces to make yours bigger; mushrooms make you big, potions make you tiny, ice cools the lava — but don’t catch the hot chili! Play alone or <b>two together</b>: a second child just steps into the picture.</p>
+        <div class="facts"><div><b>3</b><span>minutes of lava</span></div><div><b>1–2</b><span>kids together</span></div><div><b>5</b><span>magic items 🍄🧪🧊🐌🌶️</span></div><div><b>💦</b><span>TSSSS!</span></div></div>
+        <ul class="moves" style="margin-top:0"><li>↔ <b>Run</b> along the log</li><li>🙌 <b>Hands up</b> catches a crying face</li><li>💨 <b>Carry it into the fire</b> to put it out</li><li>👫 <b>Step in</b> to play together</li></ul>
+        <a class="btn" href="play/" style="align-self:flex-start;margin-top:22px">▶ Play Tears &amp; Embers</a>
+      </div>
+      <div class="story">
+        <div class="photo zoom"><img src="assets/story/tears-embers-notebook.jpg" alt="Ieva drawing Tears &amp; Embers in her notebook: faces on a fallen log over the lava, with a list of words"></div>
+        <p><b>📓 The story.</b> Ieva designed this game herself, in her notebook with a green marker. On one page she drew faces sitting on a fallen log over a pit marked <i>LAVA</i>; on the other she wrote the words of the game in Lithuanian — <i>DEGA</i> (it burns), <i>GESINA</i> (puts it out), <i>VERKETS</i> (crying) and <i>LAVA</i> — and signed it <i>IEVA</i>. The burning faces, the crying faces and the log over the lava all come straight from that page.</p>
+      </div>
+    </article>
 
-  <div class="game" style="--c:#c6ff00">
-    <div class="shot zoom"><img src="assets/screens/toss.png" alt="A furry purple monster throwing fruit and a fireball at a child in a playroom" loading="lazy"></div>
-    <div><span class="tag">Catch</span><span class="by">✏️ by Ieva</span><h3>Monster Toss</h3>
-      <p>A big furry monster throws things high into the air. Walk under the food and catch it with your head — apples, bananas, watermelon, even golden apples. Dodge the fireballs, rocks and smelly old boots: they cost points, make you sad and leave soot on you. Raise both hands and the monster gets so happy it throws a huge burst all at once.</p>
-      <ul class="moves"><li>↔ <b>Walk</b> under the falling food</li><li>🍎 <b>Catch with your head</b> · 🔥 <b>dodge</b> the bad stuff</li><li>🙌 <b>Both hands up</b> → a big, risky burst</li></ul></div>
-  </div>
+    <article class="card reveal" style="--c:#ff5a78" data-tags="balance ieva">
+      <div class="shot zoom"><img src="assets/screens/tower.png" alt="Wooden block tower toppling into a chocolate pudding in a kitchen" loading="lazy"></div><span class="badge">🧱</span>
+      <div class="body"><div class="meta"><span class="tag">Balance</span><span class="by">✏️ by Ieva</span></div><h3>Wobbly Tower</h3>
+        <p>Stand on one leg and a numbered block drops onto the tower every second. Wobble too much and it tips into a giant strawberry jelly or a chocolate pudding — SPLOSH! Twelve blocks and balloons carry it into the sky.</p>
+        <ul class="moves"><li>🦵 <b>One leg</b> builds</li><li>🧘 <b>Stay still</b></li><li>🦶 <b>Foot down</b> = it falls apart</li></ul></div>
+    </article>
 
-  <div class="game" style="--c:#ffb74d">
-    <div class="shot zoom"><img src="assets/screens/coop.png" alt="Flat barn with four egg shelves and a farmer holding a basket up" loading="lazy"></div>
-    <div><span class="tag">Farm</span><span class="by">✏️ by Gediminas</span><h3>Coop Chaos</h3>
-      <p>Eggs roll down four sloping shelves, two on each side, one high and one low. Move the farmer to a side and hold the basket up or down to catch them. Every special egg from Egg Catch is here, and the blue “!” egg grows the chicks into big cross hens that chase you around the barn.</p>
-      <ul class="moves"><li>↔ <b>Step left / right</b> to pick a side</li><li>🙌 <b>Hands up</b> → top shelf · 👇 <b>hands down</b> → bottom shelf</li><li>⤴ <b>Jump</b> to shoo the chasing hens</li></ul></div>
-  </div>
+    <article class="card reveal" style="--c:#c6ff00" data-tags="catch move ieva">
+      <div class="shot zoom"><img src="assets/screens/toss.png" alt="A furry purple monster throwing fruit and a fireball at a child in a playroom" loading="lazy"></div><span class="badge">👹</span>
+      <div class="body"><div class="meta"><span class="tag">Catch</span><span class="by">✏️ by Ieva</span></div><h3>Monster Toss</h3>
+        <p>A big furry monster throws things high into the air. Catch the fruit with your head and dodge the fireballs, rocks and smelly old boots. Both hands up and the happy monster throws a huge burst.</p>
+        <ul class="moves"><li>↔ <b>Walk</b> under the food</li><li>🍎 <b>Head</b> catches</li><li>🙌 <b>Hands up</b> → burst</li></ul></div>
+    </article>
 
-  <div class="game" style="--c:#69f0ae">
-    <div class="shot zoom"><img src="assets/screens/runner.png" alt="Kart runner game in 3D" loading="lazy"></div>
-    <div><span class="tag">Kart runner</span><span class="by">✏️ by Ieva</span><h3>Kart Runner</h3>
-      <p>Race a kart through five worlds — meadow, forest, snow, candy city and space. Dodge hay bales and logs, collect coins, earn stars to unlock the next world. Optional maths gates for school-age players.</p>
-      <ul class="moves"><li>↔ <b>Step left / right</b> to change lanes</li><li>⤴ <b>Jump</b> over logs</li><li>⤵ <b>Squat</b> under bars</li></ul></div>
-  </div>
+    <article class="card reveal" style="--c:#ffb74d" data-tags="catch gediminas">
+      <div class="shot zoom"><img src="assets/screens/coop.png" alt="Flat barn with four egg shelves and a farmer holding a basket up" loading="lazy"></div><span class="badge">🥚</span>
+      <div class="body"><div class="meta"><span class="tag">Farm</span><span class="by">✏️ by Gediminas</span></div><h3>Coop Chaos</h3>
+        <p>Eggs roll down four shelves — two on each side, high and low. Pick a side and hold the basket up or down. The blue “!” egg grows the chicks into big hens that chase you around the barn.</p>
+        <ul class="moves"><li>↔ <b>Step</b> to a side</li><li>🙌 <b>Up</b> / 👇 <b>down</b> shelf</li><li>⤴ <b>Jump</b> shoos hens</li></ul></div>
+    </article>
 
-  <div class="game" style="--c:#ffd23f">
-    <div class="shot zoom"><img src="assets/screens/eggs.png" alt="Egg catching game on a farm" loading="lazy"></div>
-    <div><span class="tag">Farm</span><span class="by">✏️ by Ieva</span><h3>Egg Catch</h3>
-      <p>A sunny meadow with real photo scenery and lighting. Hens in straw nests on a perch drop eggs; the farmer holds a wicker basket above the head. Spotted eggs hatch into chicks that follow you around. Magic eggs grow or shrink the basket, slow time or start a disco.</p>
-      <ul class="moves"><li>↔ <b>Walk</b> to move under the eggs</li><li>⤴ <b>Jump</b> to lift the basket</li><li>💩 Don’t catch the stinky ones</li></ul></div>
-  </div>
+    <article class="card reveal" style="--c:#69f0ae" data-tags="move ieva">
+      <div class="shot zoom"><img src="assets/screens/runner.png" alt="Kart runner game in 3D" loading="lazy"></div><span class="badge">🏎️</span>
+      <div class="body"><div class="meta"><span class="tag">Kart runner</span><span class="by">✏️ by Ieva</span></div><h3>Kart Runner</h3>
+        <p>Race a kart through five worlds — meadow, forest, snow, candy city and space. Dodge hay bales and logs, collect coins and stars to unlock the next world. Optional maths gates for school kids.</p>
+        <ul class="moves"><li>↔ <b>Step</b> to change lanes</li><li>⤴ <b>Jump</b> over logs</li><li>⤵ <b>Squat</b> under bars</li></ul></div>
+    </article>
 
-  <div class="game" style="--c:#ff80ab">
-    <div class="shot zoom"><img src="assets/screens/music.png" alt="Music stage with note ribbon and spotlights" loading="lazy"></div>
-    <div><span class="tag">Music</span><span class="by">✏️ by Ieva</span><h3>Music Stage</h3>
-      <p>The body is the instrument. Where you stand picks the chord, your hands play melody and bells, and jumping fires the drums and confetti. With AI on, the left hand plays tunes the AI composes for your style and energy.</p>
-      <ul class="moves"><li>🙋 <b>Left hand</b> plays the melody · <b>right hand</b> the bells</li><li>🦵 <b>Lift a leg</b> to raise the key · <b>stand on one leg</b> for a new style</li><li>🥁 <b>Jump</b> for a drum roll · 🌊 <b>squat</b> to go underwater</li><li>🖐️ <b>Fingers</b>: left hand = pitch, right hand = instrument, hands wide = faster</li></ul></div>
-  </div>
+    <article class="card reveal" style="--c:#ffd23f" data-tags="catch move ieva">
+      <div class="shot zoom"><img src="assets/screens/eggs.png" alt="Egg catching game on a farm" loading="lazy"></div><span class="badge">🐔</span>
+      <div class="body"><div class="meta"><span class="tag">Farm</span><span class="by">✏️ by Ieva</span></div><h3>Egg Catch</h3>
+        <p>A sunny meadow with real photo scenery. Hens drop eggs; the farmer holds a wicker basket over the head. Spotted eggs hatch into chicks that follow you; magic eggs grow the basket, slow time or start a disco.</p>
+        <ul class="moves"><li>↔ <b>Walk</b> under eggs</li><li>⤴ <b>Jump</b> lifts the basket</li><li>💩 Skip the stinky ones</li></ul></div>
+    </article>
 
-  <div class="game" style="--c:#80d8ff">
-    <div class="shot zoom"><img src="assets/screens/birds.png" alt="Bird scaring game in a park" loading="lazy"></div>
-    <div><span class="tag">1 or 2 players</span><span class="by">✏️ by Ieva</span><h3>Shoo, Birds!</h3>
-      <p>Birds land on the wire, the fence and the hedge — and if they sit too long, they start pooping. Touch them with your hands to scare them away. Two players get their own puppets and their own scores.</p>
-      <ul class="moves"><li>✋ <b>Reach</b> a bird with either hand</li><li>👫 <b>Two players</b> side by side compete</li><li>💩 Too slow and the ground gets messy</li></ul></div>
-  </div>
+    <article class="card reveal" style="--c:#ff80ab" data-tags="music ieva">
+      <div class="shot zoom"><img src="assets/screens/music.png" alt="Music stage with note ribbon and spotlights" loading="lazy"></div><span class="badge">🎵</span>
+      <div class="body"><div class="meta"><span class="tag">Music</span><span class="by">✏️ by Ieva</span></div><h3>Music Stage</h3>
+        <p>The curtains open, the crowd claps — and the body is the instrument. Where you stand picks the chord, hands play melody and bells, jumps fire the drums. Fingers change the pitch and the instrument.</p>
+        <ul class="moves"><li>🙋 <b>Hands</b> play</li><li>🖐️ <b>Fingers</b> = pitch &amp; sound</li><li>🦩 <b>One leg</b> = new style</li><li>🥁 <b>Jump</b> = drums</li></ul></div>
+    </article>
 
-  <div class="game" style="--c:#ffd23f">
-    <div class="shot zoom"><img src="assets/screens/pac.png" alt="Flat maze with Pac, fruit and the exit door" loading="lazy"></div>
-    <div><span class="tag">Maze</span><span class="by">✏️ by Gediminas</span><h3>Pac-Maze</h3>
-      <p>Guide Pac through three mazes to the exit, collecting dots and fruit. Directions are absolute — up is always up — so it works for kids who don’t yet think in “turn left”.</p>
-      <ul class="moves"><li>🙌 <b>Both hands up</b> → up</li><li>🦵 <b>Raise a leg</b> → down</li><li>🫲 <b>Left hand</b> → left · <b>right hand</b> → right 🫱</li></ul></div>
+    <article class="card reveal" style="--c:#80d8ff" data-tags="two move ieva">
+      <div class="shot zoom"><img src="assets/screens/birds.png" alt="Bird scaring game in a park" loading="lazy"></div><span class="badge">🐦</span>
+      <div class="body"><div class="meta"><span class="tag">1 or 2 players</span><span class="by">✏️ by Ieva</span></div><h3>Shoo, Birds!</h3>
+        <p>Birds land on the wire, the fence and the hedge — and if they sit too long, they start pooping. Touch them with your hands to scare them away. Two players get their own puppets and scores.</p>
+        <ul class="moves"><li>✋ <b>Reach</b> a bird</li><li>👫 <b>Two players</b> compete</li><li>💩 Too slow = messy</li></ul></div>
+    </article>
+
+    <article class="card reveal" style="--c:#448aff" data-tags="move gediminas">
+      <div class="shot zoom"><img src="assets/screens/pac.png" alt="Flat maze with Pac, fruit and the exit door" loading="lazy"></div><span class="badge">👻</span>
+      <div class="body"><div class="meta"><span class="tag">Maze</span><span class="by">✏️ by Gediminas</span></div><h3>Pac-Maze</h3>
+        <p>Guide Pac through three mazes to the exit, collecting dots and fruit. Directions are absolute — up is always up — so it works for kids who don’t think in “turn left” yet.</p>
+        <ul class="moves"><li>🙌 <b>Both hands</b> → up</li><li>🦵 <b>Leg</b> → down</li><li>🫲 <b>Left</b> · <b>right</b> 🫱</li></ul></div>
+    </article>
+  </div>
+</div></section>
+
+<section id="ultra" class="alt"><div class="wrap">
+  <h2 class="reveal">Ultra graphics <span class="em">✨</span></h2>
+  <p class="sub reveal">Switch to Ultra and every game gets real materials: wood, tiles, velvet, asphalt, grass and brick, real skies and room light, and real objects like a kettle and a pot plant — free CC0 assets from Poly Haven. The kids and monsters stay friendly cartoons. Drag the slider to compare.</p>
+  <div class="ux-pick reveal" id="uxPick"></div>
+  <div class="cmp reveal hint" id="cmp">
+    <img class="bot" id="uxA" alt="" draggable="false"><img class="top" id="uxB" alt="" draggable="false">
+    <span class="lab l" id="uxLa">Good 3D</span><span class="lab r">Ultra ✨</span>
+    <div class="bar"></div><input type="range" min="0" max="100" value="50" aria-label="Compare the normal and the Ultra picture"><div class="knob">⇆</div>
+  </div>
+  <p class="ux-what reveal" id="uxWhat"></p>
+  <div class="levels">
+    <div class="lv reveal"><div class="ic">🧩</div><h3>2D</h3><p>Flat, light and fast. Phones start here, so the battery lasts and nothing heavy is downloaded.</p></div>
+    <div class="lv reveal" style="--dl:.1s"><div class="ic">🎲</div><h3>Good 3D</h3><p>Real 3D worlds with shadows and reflections. The default on laptops.</p></div>
+    <div class="lv ultra reveal" style="--dl:.2s"><div class="ic">✨</div><h3>Ultra</h3><p>Photo textures, real skies and room light, soft 4K shadows, ambient occlusion and a gentle glow. Its assets load only when Ultra is switched on.</p></div>
+    <div class="lv reveal" style="--dl:.3s"><div class="ic">🤖</div><h3>Auto</h3><p>Measures the frame rate and picks the best level your computer keeps smooth. Pick one yourself in ⚙ settings to stop it.</p></div>
   </div>
 </div></section>
 
 <section id="ai"><div class="wrap">
-  <h2>Optional AI, powered by your own OpenAI key</h2>
-  <p class="sub">Every game works without AI. Add an OpenAI API key in the AI panel (<kbd>O</kbd> or the 🎙 icon) to switch these on. The key stays in your browser and goes only to api.openai.com.</p>
+  <h2 class="reveal">Optional AI <span class="em">🤖</span></h2>
+  <p class="sub reveal">Every game works without AI. Add your own OpenAI API key in the AI panel (<kbd>O</kbd> or the 🎙 icon) to switch these on. The key stays in your browser and goes only to api.openai.com.</p>
   <div class="feat">
-    <div class="f"><div class="ic">🎙️</div><h3>Live commentator</h3><p>A voice comments on the game as it happens — cheering, motivating and saying silly things. Choose the voice, style (cartoon, sports, pirate…), player names and your own instructions.</p></div>
-    <div class="f"><div class="ic">🎼</div><h3>AI melodies</h3><p>In the Music Stage, the AI composes short, catchy tunes and adapts them to how the child moves: high hands → higher notes, lots of jumping → bouncier rhythm. A built-in composer takes over without a key.</p></div>
-    <div class="f"><div class="ic">🌍</div><h3>Lithuanian & English</h3><p>The game follows the browser language (Lithuanian or English), and the commentator speaks the same language. Press <kbd>T</kbd> to switch.</p></div>
+    <div class="f reveal"><div class="ic">🎙️</div><h3>Live commentator</h3><p>A voice comments on the game as it happens — cheering, motivating and saying silly things. Choose the voice, style (cartoon, sports, pirate…), player names and your own instructions.</p></div>
+    <div class="f reveal" style="--dl:.12s"><div class="ic" style="--d:.5s">🎼</div><h3>AI melodies</h3><p>In the Music Stage, the AI composes short, catchy tunes and adapts them to how the child moves. A built-in composer takes over without a key.</p></div>
+    <div class="f reveal" style="--dl:.24s"><div class="ic" style="--d:1s">🌍</div><h3>Lithuanian &amp; English</h3><p>The game follows the browser language (Lithuanian or English), and the commentator speaks the same language. Press <kbd>T</kbd> to switch.</p></div>
   </div>
 </div></section>
 
 <section id="setup" class="alt"><div class="wrap">
-  <h2>Setup</h2>
-  <p class="sub">Use Chrome or Edge on a laptop, or Safari on an iPhone / iPad. The page must be opened over https (like this site) for the camera to work.</p>
+  <h2 class="reveal">Setup <span class="em">🛠️</span></h2>
+  <p class="sub reveal">Use Chrome or Edge on a laptop, or Safari on an iPhone / iPad. The page must be opened over https (like this site) for the camera to work.</p>
   <div class="setup">
-    <div class="box"><h3>💻 Laptop</h3><ol>
+    <div class="box reveal"><h3>💻 Laptop</h3><ol>
       <li><i>Optional:</i> <b>connect</b> the laptop to a projector or TV with HDMI and mirror or extend the screen.</li>
       <li>Open <a href="play/">the game</a> and <b>allow the camera</b>.</li>
       <li>Press <kbd>F</kbd> for full screen.</li>
-      <li>Stand 2–3 m from the camera and follow the <b>calibration</b>: stand still, step left, step right, jump.</li>
+      <li>Stand 2–3 m from the camera and follow the <b>calibration</b> (only the first time).</li>
       <li>Use <kbd>A</kbd> for camera zoom, framing and mirror if the player isn’t centred.</li>
     </ol></div>
-    <div class="box"><h3>📱 iPhone / iPad</h3><ol>
+    <div class="box reveal" style="--dl:.12s"><h3>📱 iPhone / iPad</h3><ol>
       <li>Open the game in <b>Safari</b> → Share → <b>Add to Home Screen</b>.</li>
-      <li><i>Optional:</i> connect a projector or TV with a <b>USB‑C to HDMI</b> or Lightning Digital AV adapter (most projectors don’t take AirPlay).</li>
+      <li><i>Optional:</i> connect a projector or TV with a <b>USB‑C to HDMI</b> or Lightning Digital AV adapter.</li>
       <li>Hold the phone <b>sideways</b> on a tripod facing the player (selfie camera).</li>
       <li>Turn the <b>silent switch off</b> and set Auto‑Lock to <b>Never</b>.</li>
-      <li>Phones and tablets get a lighter version automatically: all games are flat 2D and the menu is a still grid — tap a tile, tap again to play.</li>
+      <li>Phones and tablets start in light 2D mode with a still tap-grid menu. Strong tablet? Switch to <b>Good 3D</b> or <b>Ultra</b> in ⚙ settings.</li>
     </ol></div>
-    <div class="box" style="grid-column: 1 / -1"><h3>⌨️ Keyboard shortcuts (for the grown-up)</h3>
+    <div class="box reveal" style="grid-column: 1 / -1"><h3>⌨️ Keyboard shortcuts (for the grown-up)</h3>
       <table>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></td><td>Menu navigation · in keyboard mode <kbd>K</kbd>, arrows/space also play the games</td></tr>
-        <tr><td><kbd>C</kbd> <kbd>A</kbd> <kbd>M</kbd> <kbd>B</kbd> <kbd>D</kbd></td><td>Recalibrate · camera & movement settings · mirror · mini skeleton · debug view</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></td><td>Menu navigation · in keyboard mode <kbd>K</kbd>, arrows/space also play the games · <kbd>R</kbd> <kbd>R</kbd> resets the selected game</td></tr>
+        <tr><td><kbd>C</kbd> <kbd>A</kbd> <kbd>M</kbd> <kbd>B</kbd> <kbd>D</kbd></td><td>Recalibrate · camera &amp; movement settings · mirror · mini skeleton · debug view</td></tr>
         <tr><td><kbd>O</kbd> <kbd>Y</kbd> <kbd>T</kbd></td><td>AI panel · AI melodies on/off · language (auto / LT / EN)</td></tr>
         <tr><td><kbd>N</kbd> <kbd>G</kbd> <kbd>V</kbd></td><td>Sound · background music · voice prompts</td></tr>
         <tr><td><kbd>P</kbd> <kbd>F</kbd> <kbd>H</kbd></td><td>Pause · full screen · help</td></tr>
@@ -241,25 +423,77 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 </div></section>
 
 <section id="faq"><div class="wrap faq">
-  <h2>FAQ</h2>
-  <details><summary>Is the camera picture sent anywhere?</summary><p>No. Pose tracking (Google MediaPipe) runs inside the browser on your device. Only if you turn on the AI commentator <em>and</em> tick “Let the AI see the camera” does a small snapshot go to OpenAI now and then.</p></details>
-  <details><summary>What hardware do I need?</summary><p>A recent phone or tablet, or any laptop from the last few years with a front-facing camera — that’s enough. A projector or TV and an external webcam are optional. About 3–4 m of free floor is ideal.</p></details>
-  <details><summary>The player isn’t detected or moves feel off</summary><p>Make sure the whole body (head to feet) is in the camera view and the room is lit. Press <kbd>C</kbd> to recalibrate, or <kbd>A</kbd> to zoom and move the camera frame. The mini skeleton (<kbd>B</kbd>) shows what the camera sees.</p></details>
-  <details><summary>Can two kids play?</summary><p>Yes — Shoo, Birds! has a two-player mode with separate scores. The other games follow one player at a time.</p></details>
-  <details><summary>Does it cost anything?</summary><p>The game is free. The optional AI features use your own OpenAI API key and cost a few cents per session.</p></details>
+  <h2 class="reveal">FAQ <span class="em">💬</span></h2>
+  <div class="faq-grid">
+    <details class="reveal"><summary>Is the camera picture sent anywhere?</summary><p>No. Pose tracking (Google MediaPipe) runs inside the browser on your device. Only if you turn on the AI commentator <em>and</em> tick “Let the AI see the camera” does a small snapshot go to OpenAI now and then.</p></details>
+    <details class="reveal"><summary>What hardware do I need?</summary><p>A recent phone or tablet, or any laptop from the last few years with a front-facing camera — that’s enough. A projector or TV and an external webcam are optional. About 3–4 m of free floor is ideal.</p></details>
+    <details class="reveal"><summary>The player isn’t detected or moves feel off</summary><p>Make sure the whole body (head to feet) is in the camera view and the room is lit. Press <kbd>C</kbd> to recalibrate, or <kbd>A</kbd> to zoom and move the camera frame. The mini skeleton (<kbd>B</kbd>) shows what the camera sees.</p></details>
+    <details class="reveal"><summary>Can two kids play?</summary><p>Yes — in Tears &amp; Embers two kids play together on the same log, and in Shoo, Birds! two players compete with their own scores. The other games follow one player at a time.</p></details>
+    <details class="reveal"><summary>How do kids leave a game?</summary><p>Both hands up and one leg lifted for 5 seconds (in Wobbly Tower: both hands up with both feet down). On a keyboard, press <kbd>Esc</kbd>.</p></details>
+    <details class="reveal"><summary>Can it look even better?</summary><p>Yes — ⚙ settings → Graphics: <b>2D</b>, <b>Good 3D</b> or <b>Ultra ✨</b> (photo textures, real skies and room light, soft shadows, ambient occlusion and glow — see the slider above). On <b>Auto</b> the game measures the frame rate and picks the best level your computer can keep smooth.</p></details>
+    <details class="reveal"><summary>Does it cost anything?</summary><p>The game is free. The optional AI features use your own OpenAI API key and cost a few cents per session.</p></details>
+  </div>
 </div></section>
 
 <section class="final"><div class="wrap">
+  <div class="kid">🤸</div>
   <h2>Ready? Clear some floor space.</h2>
   <p>Open the game, allow the camera, and let the kids move.</p>
-  <a class="btn" href="play/">▶ Play Wall Runner</a>
+  <a class="btn pulse" href="play/">▶ Play Wall Runner</a>
 </div></section>
 
-<footer><div class="wrap"><span>🏃 Wall Runner · made for a kid who wouldn’t sit still</span><span><a href="https://github.com/gadominas/WallRunner">Source on GitHub</a> · three.js · MediaPipe</span></div></footer>
+<footer><div class="wrap"><span>🏃 Wall Runner · games by Ieva &amp; Gediminas · made for kids who won’t sit still</span><span><a href="https://github.com/gadominas/WallRunner">Source on GitHub</a> · three.js · MediaPipe</span></div></footer>
 <div id="lb"><img alt=""></div>
 <script>
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---- Ultra demo: pick a game, drag to compare
+{ const UX = [
+    ['tower', '🍮', 'Wobbly Tower', 'Real kitchen tiles, painted wooden cabinets and a butcher-block top; a real kettle, wooden bowl and pot plant.'],
+    ['toss', '👾', 'Monster Toss', 'An oak floor, velvet curtains and textured wallpaper, lit by a real playroom; one letter block became a rubber duck.'],
+    ['runner', '🏎️', 'Kart Runner', 'A photographed sky and real grass on the meadow and forest roads, real asphalt under the lane lines.'],
+    ['music', '🎵', 'Music Stage', 'A wooden stage, velvet curtains and theatre light.'],
+    ['birds', '🐦', 'Bird Wire', 'Brick and clay-tile houses, a gravel path, real grass, a wooden fence and bark, lit by a real park.'],
+    ['eggs', '🥚', 'Egg Catch', 'A real farm panorama, wicker basket, crate, bucket, ferns and grass — with Ultra light on top.'],
+    ['faces', '🔥', 'Tears & Embers', 'This one is drawn in 2D: Ultra paints real rock over the canyon, bark on the log and a lava crust.', '2D'],
+    ['coop', '🐔', 'Coop Chaos', 'Drawn in 2D: Ultra adds a weathered plank barn, a real farm in the window and wooden shelves.', '2D'],
+    ['pac', '👻', 'Pac-Maze', 'Drawn in 2D: Ultra turns the maze walls into real brick.', '2D']];
+  const pick = document.getElementById('uxPick'), cmp = document.getElementById('cmp'), A = document.getElementById('uxA'), B = document.getElementById('uxB'), La = document.getElementById('uxLa'), what = document.getElementById('uxWhat'), rng = cmp.querySelector('input');
+  const show = i => { const [id, , name, txt, base] = UX[i]; A.src = `assets/screens/gfx/${id}-good.jpg`; B.src = `assets/screens/gfx/${id}-ultra.jpg`; A.alt = `${name} in ${base || 'Good 3D'}`; B.alt = `${name} in Ultra`;
+    La.textContent = base || 'Good 3D'; what.innerHTML = `<b>${name}:</b> ${txt}`; pick.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i)); };
+  UX.forEach(([id, ic, name], i) => { const b = document.createElement('button'); b.textContent = ic + ' ' + name; b.onclick = () => show(i); pick.appendChild(b); });
+  UX.forEach(([id]) => { new Image().src = `assets/screens/gfx/${id}-ultra.jpg`; });   // warm the cache so switching is instant
+  const set = v => { cmp.style.setProperty('--pos', v + '%'); };
+  rng.addEventListener('input', () => { set(rng.value); cmp.classList.remove('hint'); });
+  show(0); set(50); }
+// twinkling stars
+{ const sky = document.getElementById('sky'); for (let i = 0; i < 70; i++) { const s = document.createElement('i'); s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--t:${2 + Math.random() * 4}s;--d:-${Math.random() * 4}s;transform:scale(${.4 + Math.random()})`; sky.appendChild(s); } }
+// bouncing title letters
+{ const h = document.querySelector('.hero h1'), sub = h.querySelector('.sub1'), txt = h.firstChild.textContent; h.firstChild.remove();
+  const frag = document.createDocumentFragment(); [...txt].forEach((c, i) => { const s = document.createElement('span'); s.className = 'l'; s.style.setProperty('--i', i); s.textContent = c === ' ' ? ' ' : c; frag.appendChild(s); }); h.insertBefore(frag, sub); }
+// marquee of games (links jump to the cards)
+{ const G = [['🔥', 'Tears & Embers', '#ff7043'], ['🧱', 'Wobbly Tower', '#ff5a78'], ['👹', 'Monster Toss', '#c6ff00'], ['🥚', 'Coop Chaos', '#ffb74d'], ['🏎️', 'Kart Runner', '#69f0ae'], ['🐔', 'Egg Catch', '#ffd23f'], ['🎵', 'Music Stage', '#ff80ab'], ['🐦', 'Shoo, Birds!', '#80d8ff'], ['👻', 'Pac-Maze', '#448aff']];
+  const tr = document.getElementById('track'); tr.innerHTML = [...G, ...G].map(([e, n, c]) => `<a class="pill" href="#games" style="--c:${c}">${e} ${n}</a>`).join(''); }
+// reveal on scroll, staggered inside the game grid
+{ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const el = e.target; el.classList.add('in'); io.unobserve(el); setTimeout(() => el.classList.remove('reveal', 'in'), 900 + (parseFloat(el.style.getPropertyValue('--dl')) || 0) * 1000); } }), { threshold: .12 });
+  document.querySelectorAll('#grid .card').forEach((c, i) => c.style.setProperty('--dl', (i % 3) * .1 + 's'));
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el)); }
+// sticky nav shadow
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 10), { passive: true });
+// 3D tilt of the hero screenshot following the mouse
+{ const tv = document.querySelector('.tv .shot'); if (motion && matchMedia('(pointer: fine)').matches) addEventListener('mousemove', e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; tv.style.transform = `rotateY(${-8 + x * 14}deg) rotateX(${4 - y * 10}deg)`; }); }
+// game filters
+{ const btns = document.querySelectorAll('#filters button'), cards = document.querySelectorAll('#grid .card');
+  btns.forEach(b => b.addEventListener('click', () => { btns.forEach(x => x.classList.toggle('on', x === b)); const f = b.dataset.f;
+    cards.forEach(c => { const show = f === 'all' || c.dataset.tags.split(' ').includes(f); c.classList.toggle('gone', !show); c.classList.remove('popin'); if (show) { void c.offsetWidth; c.classList.add('popin', 'in'); } }); })); }
+// emoji bursts on every click (and the Play buttons wait a moment so you see it)
+const EM = ['⭐', '🎉', '🔥', '😢', '🥚', '🎵', '✨', '💥', '🍎', '🐔'];
+function burst(x, y, n = 12) { if (!motion) return; for (let i = 0; i < n; i++) { const s = document.createElement('span'), a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110; s.className = 'burst'; s.textContent = EM[Math.random() * EM.length | 0];
+  s.style.cssText = `left:${x - 13}px;top:${y - 13}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 40}px;--r:${(Math.random() - .5) * 540}deg`; document.body.appendChild(s); setTimeout(() => s.remove(), 950); } }
+addEventListener('click', e => { if (e.target.closest('#lb')) return; burst(e.clientX, e.clientY, e.target.closest('.btn') ? 18 : 7); });
+document.querySelectorAll('a.btn[href="play/"]').forEach(a => a.addEventListener('click', e => { if (!motion || e.metaKey || e.ctrlKey) return; e.preventDefault(); setTimeout(() => { location.href = a.href; }, 420); }));
+// lightbox
 const lb = document.getElementById('lb'), li = lb.querySelector('img');
-document.querySelectorAll('.shot.zoom img').forEach(i => i.addEventListener('click', () => { li.src = i.src; li.alt = i.alt; lb.classList.add('on'); }));
+document.querySelectorAll('.zoom img').forEach(i => i.addEventListener('click', () => { li.src = i.src; li.alt = i.alt; lb.classList.add('on'); }));
 lb.addEventListener('click', () => lb.classList.remove('on'));
 addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
 </script>
