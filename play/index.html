@@ -106,7 +106,7 @@ try { saved = JSON.parse(localStorage.getItem('wallrunner') || '{}'); } catch (e
 const S = Object.assign({}, DEF, saved.settings || {});
 if (saved.settings && saved.settings.gfx === undefined && saved.settings.gfx3d === false) S.gfx = '2d';   // older saves: 3D switched off
 S.ai = Object.assign({ on: false, key: '', lang: 'auto', voice: 'coral', freq: 'normal', p1: '', p2: '', style: 'cartoon', prompt: '', cam: false, model: 'gpt-5.4-mini', tts: 'gpt-4o-mini-tts', vol: 1, speed: 1.25, mel: true }, S.ai || {});
-const P = Object.assign({ coins: 0, stars: [], world: 0, calib: null, unlockAll: false, game: 'faces', eggBest: 0, eggStars: 0, musicBest: 0, musicStars: 0, birdBest: 0, birdStars: 0, pacBest: 0, pacStars: 0, pacRound: 0, coopBest: 0, coopStars: 0, tossBest: 0, tossStars: 0, towerBest: 0, towerStars: 0, facesBest: 0, facesStars: 0 }, saved.progress || {});
+const P = Object.assign({ coins: 0, stars: [], world: 0, calib: null, unlockAll: false, game: 'zoo', zooBest: 0, zooStars: 0, eggBest: 0, eggStars: 0, musicBest: 0, musicStars: 0, birdBest: 0, birdStars: 0, pacBest: 0, pacStars: 0, pacRound: 0, coopBest: 0, coopStars: 0, tossBest: 0, tossStars: 0, towerBest: 0, towerStars: 0, facesBest: 0, facesStars: 0 }, saved.progress || {});
 function persist() { try { localStorage.setItem('wallrunner', JSON.stringify({ settings: S, progress: P })); } catch (e) {} }
 
 /* ---------------- text: Lithuanian + English ---------------- */
@@ -120,12 +120,12 @@ const TXT = {
     menuPick: 'Kelk kairę arba dešinę ranką – pasirink pasaulį', menuStart: 'Pakelk abi rankas – važiuojam!', pickWorldHint: '✋ kairė ranka ◀   ·   ▶ dešinė ranka ✋', helpTitle: 'Pagalba', helpChild: 'Vaikas', helpKeys: 'Klavišai', locked: 'Užrakinta',
     needStars: 'Surink 6 žvaigždutes ankstesniame pasaulyje', ready: 'Pasiruošk', go: 'Važiuojam!', jump: 'Šok!', duck: 'Pritūpk!',
     left: 'Į kairę!', right: 'Į dešinę!', watch: 'Saugokis!', paused: 'Pauzė', comeBack: 'Grįžk ant kryžiuko', roundOver: 'Važiavimas baigtas!',
-    handsContinue: 'Pakelk rankas – toliau', correct: 'Teisingai!', oops: 'Oi! Teisingai buvo', shield: 'Skydas!', magnet: 'Magnetas!',
+    handsContinue: 'Pakelk rankas – toliau', again: 'Žaisti dar kartą', toMenuShort: 'Meniu', correct: 'Teisingai!', oops: 'Oi! Teisingai buvo', shield: 'Skydas!', magnet: 'Magnetas!',
     balloon: 'Balionų pagalba!', rainbow: 'Vaivorykštės kelias!', mega: 'Superšuolis!', ghost: 'Kartingas vaiduoklis!',
     balloonHint: 'Balionai išgelbės nuo vieno smūgio!', rainbowHint: 'Važiuok virš kliūčių ir rink monetas!', megaHint: 'Pašok – skrisi aukštai!', ghostHint: 'Važiuok tiesiai per kliūtis!', rescued: 'Balionai tave išgelbėjo!',
     turbo: 'Turbo!', plus: 'plius', minus: 'minus', coins: 'Monetos', stars: 'Žvaigždutės', world: 'Pasaulis',
     intro0: 'Žengk į kairę ir į dešinę!', intro1: 'Naujas judesys: šuolis!', intro2: 'Naujas judesys: pritūpimas!',
-    intro3: 'Riedantys kamuoliai!', intro4: 'Viskas kartu – greičiau!', great: 'Šaunu!', record: 'Naujas rekordas!',
+    intro3: 'Riedantys kamuoliai!', intro4: 'Viskas kartu – greičiau!', intro5: 'Dykuma! Pakelk ranką – skydas!', intro6: 'Piratų įlanka! Pakelk ranką – lobis!', intro7: 'Koralų rifas! Pakelk ranką – burbulai!', intro8: 'Grybų slėnis – visi judesiai kartu!', intro9: 'Kristalų urvas – didysis finalas!', great: 'Šaunu!', record: 'Naujas rekordas!',
     keyboard: 'Klaviatūros režimas', pickGame: 'Pasirink žaidimą', fingerHint: 'Pirštai irgi groja!', fingerHow: 'kairė – aukštis · dešinė – garsas · plačiai – greičiau', tapPlay: 'paliesk dar kartą – žaidžiam!', gameRunner: 'Kartingų lenktynės', gameEggs: 'Gaudyk kiaušinius',
     pickGameHint: '✋ Kelk kairę arba dešinę ranką – rinkis žaidimą  ·  🦘🦘🦘 nunulinti', playHint: 'Pakelk abi rankas – žaidžiam!', introEggs: 'Gaudyk kiaušinius! Šok – krepšys pakils!',
     golden: 'Auksinis kiaušinis!', rotten: 'Fui! Supuvęs!', rottenWarn: 'Žalių kiaušinių negaudyk!', big: 'Didelis krepšys!', combo: 'Serija!',
@@ -138,13 +138,14 @@ const TXT = {
     gameToss: 'Monstro mėtymas', introToss: 'Gaudyk maistą galva – vengk ugnies kamuolių!', mtParty: 'Monstras labai laimingas – daug visko iš karto!', mtPartyHint: 'Pakelk abi rankas – monstras labai apsidžiaugs!', mtLv2: '2 lygis – braškės, arbūzai… ir akmenys!', mtLv3: '3 lygis – auksiniai obuoliai ir seni batai!', mtLv4: '4 lygis – po du iš karto!', mtLvN: '{n} lygis – vis greičiau!', mtClean: 'Visiškai švarus! +5',
     gameCoop: 'Vištidės chaosas', introCoop: 'Eik į šoną, rankos aukštyn – viršutinė lentyna, žemyn – apatinė!', growupEgg: 'Mėlynas „!“ kiaušinis – viščiukai užaugs ir vysis tave!', chaseOn: 'Vištos pyksta ir vejasi! Šok – nubaidysi!', chaseOff: 'Vėl maži viščiukai!', chaseHint: 'Šok – nubaidyk vištas!', coopBig: 'Didžiulis krepšys – gaudo abi lentynas!', boing: 'Bum!',
     chamEgg: 'Chameleonas keičia spalvą – gaudyk, kai baltas!', chamGood: 'Pagavai chameleoną! +3', chamBad: 'Fui! Žalias chameleonas!', shrunk: 'Oi! Krepšys susitraukė!',
-    slowMo: 'Sulėtintai…', disco: 'DISKO! Dvigubi taškai!', eggRain: 'Kiaušinių lietus!', hatched: 'Išsirito viščiukas!', airCatch: 'Šuolis +1', auto: 'Automatiškai (naršyklės)', lt: 'Lietuvių', en: 'English', langNow: 'Kalba: lietuvių', tagline: 'Judėk prieš sieną – žaisk visu kūnu!', chips: '9 žaidimai  ·  2 žaidėjai  ·  AI komentatorius  ·  be pultelio', stepHint: '◀ žingsnis kairėn   ·   žingsnis dešinėn ▶',
+    slowMo: 'Sulėtintai…', disco: 'DISKO! Dvigubi taškai!', eggRain: 'Kiaušinių lietus!', hatched: 'Išsirito viščiukas!', airCatch: 'Šuolis +1', auto: 'Automatiškai (naršyklės)', lt: 'Lietuvių', en: 'English', langNow: 'Kalba: lietuvių', tagline: 'Judėk prieš sieną – žaisk visu kūnu!', chips: '10 žaidimų  ·  2 žaidėjai  ·  AI komentatorius  ·  be pultelio', stepHint: '◀ žingsnis kairėn   ·   žingsnis dešinėn ▶',
     gamePac: 'Pakmenas labirinte', introPac: 'Surask išėjimą iš labirinto!', pacExit: 'Radai išėjimą!', pacHint: 'Patarimas – sek rodykles!', pacCaught: 'Oi! Vaiduoklis pagavo!', pacPower: 'Vaiduokliai išsigando – gaudyk juos!', pacMaze: 'Labirintas', pacAll: 'Visi labirintai įveikti!',
     cUp: 'Abi rankos', cDown: 'Pakelk koją', cLeft: 'Kairė ranka', cRight: 'Dešinė ranka', gameBirds: 'Kšš, paukščiai!', introBirds: 'Baidyk paukščius rankomis!', p2join: 'Antras žaidėjas!', p2hint: 'Antras žaidėjas – ateik į kadrą!',
     onHead: 'Fui! Ant galvos!', rush: 'Paukščių antplūdis!', justInTime: 'Vos spėjai!', player: 'Žaidėjas', winner: 'Laimėjo', draw: 'Lygiosios!', stomp: 'BUMS!',
     mLeg: 'Pakelk koją – aukštesnė muzika', mOneLeg: 'Stovėk ant vienos kojos – kitas stilius',
     mJump: 'Šok – būgnai!', mSquat: 'Pritūpk – po vandeniu!', mSide: 'Eik į šonus – keičiasi daina', hooray: 'Valio!', concertOver: 'Koncertas baigtas!',
     sJump: 'ŠUOLIS', sSquat: 'PRITŪPIMAS', sHands: 'RANKOS', jumpLine: 'šuolio riba', squatLine: 'pritūpimo riba', resetDone: 'Nustatymai atstatyti', exitHold: 'Laikyk – grįžtam į meniu', startHold: 'Laikyk rankas viršuje…',
+    gameZoo: 'Kiek gyvūnų?', introZoo: 'Suskaičiuok gyvūnus ir parodyk skaičių pirštais!', zooShow: 'Parodyk pirštais', zooKeys: 'Spausk skaičių 1–9 (0 = 10)', zooRound: 'Raundas', zooOwlWins: 'Pelėda greitesnė!', zooYouWin: 'Tu laimėjai', zooNobody: 'Niekas neatspėjo', zooNoHands: 'Rankų atpažinimas neveikia – spausk skaičius klaviatūroje', zooPick: 'Kiek žaidėjų?', zoo1p: '1 žaidėjas', zoo1pHow: 'lenktyniauk su profesore Pelėda', zoo2p: '2 žaidėjai', zoo2pHow: 'kas greičiau suskaičiuos?', zooPickHow: 'Kairė ranka – 1 žaidėjas · dešinė ranka – 2 žaidėjai', zooWait2: 'Laukiam antro žaidėjo – įeik į vaizdą!', zooSolo: 'Žaidžiam vieni su Pelėda',
     gameFaces: 'Ašaros ir žarijos', introFaces: 'Pagauk verkiantį veidą ir juo užgesink ugnies veidus!', tePh2: 'Krenta stebuklingi daiktai – 🍄 🧊 🐌!', tePh3: 'MEGA ugnies veidai skyla į du! Saugokis 🌶️ ir 🧪!', tePh4: 'Chaosas! Vėjas pučia ugnį į šonus!', teHot: 'Per karšta! Pirma pagauk verkiantį veidą!', teGrow: 'Grybas – tu didelis!', teShrink: 'Oi! Tu mažytis!', teIce: 'Ledas – lava atvėso!', teSlow: 'Sraigė – viskas lėčiau!', teChili: 'Aitrioji paprika – lava kyla!', teSurvived: 'IŠGYVENAI!',
     exitHow: 'Kaip išeiti: abi rankos aukštyn + pakelk koją', exitHowTower: 'Kaip išeiti: abi rankos aukštyn, abi kojos ant žemės', exitHow2: 'Laikyk 5 sekundes – grįši į meniu (klaviatūra: Esc)', exitHint: 'išeiti į meniu', splashSkip: 'Pakelk abi rankas – praleisti',
     resetHow: 'Šok 3 kartus – nunulinti', scoreReset: 'pradėta iš naujo', resetAgain: 'Spausk R dar kartą – nunulinti', newAge: 'Naujas amžius!', nextAge: 'iki'
@@ -158,12 +159,12 @@ const TXT = {
     menuPick: 'Raise your left or right hand to pick a world', menuStart: "Raise both hands – let's go!", pickWorldHint: '✋ left hand ◀   ·   ▶ right hand ✋', helpTitle: 'Help', helpChild: 'Player', helpKeys: 'Keys', locked: 'Locked',
     needStars: 'Collect 6 stars in the previous world', ready: 'Get ready', go: 'Go!', jump: 'Jump!', duck: 'Duck!',
     left: 'Go left!', right: 'Go right!', watch: 'Watch out!', paused: 'Paused', comeBack: 'Come back to the X', roundOver: 'Round over!',
-    handsContinue: 'Raise your hands to continue', correct: 'Correct!', oops: 'Oops! The answer was', shield: 'Shield!', magnet: 'Magnet!',
+    handsContinue: 'Raise your hands to continue', again: 'Play again', toMenuShort: 'Menu', correct: 'Correct!', oops: 'Oops! The answer was', shield: 'Shield!', magnet: 'Magnet!',
     balloon: 'Balloon Rescue!', rainbow: 'Rainbow Road!', mega: 'Mega Jump!', ghost: 'Ghost Kart!',
     balloonHint: 'Balloons will save you from one crash!', rainbowHint: 'Ride above obstacles and collect coins!', megaHint: 'Jump now to soar high!', ghostHint: 'Drive straight through obstacles!', rescued: 'Balloons saved you!',
     turbo: 'Turbo!', plus: 'plus', minus: 'minus', coins: 'Coins', stars: 'Stars', world: 'World',
     intro0: 'Step left and right!', intro1: 'New move: jump!', intro2: 'New move: squat!',
-    intro3: 'Rolling balls!', intro4: 'Everything together – faster!', great: 'Great!', record: 'New record!',
+    intro3: 'Rolling balls!', intro4: 'Everything together – faster!', intro5: 'Desert! Raise a hand for a shield!', intro6: 'Pirate Bay! Raise a hand for treasure!', intro7: 'Coral Reef! Raise a hand to pop bubbles!', intro8: 'Mushroom Valley – all the moves together!', intro9: 'Crystal Cavern – the grand finale!', great: 'Great!', record: 'New record!',
     keyboard: 'Keyboard mode', pickGame: 'Pick a game', fingerHint: 'Fingers play too!', fingerHow: 'left = pitch · right = sound · wide = faster', tapPlay: 'tap again to play!', gameRunner: 'Kart Runner', gameEggs: 'Egg Catch',
     pickGameHint: '✋ Raise your left or right hand to pick a game  ·  🦘🦘🦘 reset', playHint: "Raise both hands – let's play!", introEggs: 'Catch the eggs! Jump to lift the basket!',
     golden: 'Golden egg!', rotten: 'Yuck! Rotten egg!', rottenWarn: "Don't catch the green eggs!", big: 'Big basket!', combo: 'Combo!',
@@ -176,13 +177,14 @@ const TXT = {
     gameToss: 'Monster Toss', introToss: 'Catch the food with your head – dodge the fireballs!', mtParty: 'The monster is SO happy – lots of things at once!', mtPartyHint: 'Raise both hands – make the monster super happy!', mtLv2: 'Level 2 – strawberries, watermelon… and rocks!', mtLv3: 'Level 3 – golden apples and old boots!', mtLv4: 'Level 4 – two at a time!', mtLvN: 'Level {n} – faster and faster!', mtClean: 'Squeaky clean! +5',
     gameCoop: 'Coop Chaos', introCoop: 'Step to a side – hands up for the top shelf, hands down for the bottom!', growupEgg: 'Blue "!" egg – the chicks grow up and chase you!', chaseOn: 'The hens are cross and chasing you! Jump to shoo them!', chaseOff: 'Little chicks again!', chaseHint: 'Jump to shoo the hens!', coopBig: 'Giant basket – it catches both shelves!', boing: 'Boing!',
     chamEgg: 'The chameleon egg changes colour – catch it when it is white!', chamGood: 'You caught the chameleon! +3', chamBad: 'Yuck! A green chameleon!', shrunk: 'Oops! The basket shrank!',
-    slowMo: 'Slow motion…', disco: 'DISCO! Double points!', eggRain: 'Egg rain!', hatched: 'A chick hatched!', airCatch: 'Jump +1', auto: 'Automatic (browser)', lt: 'Lietuvių', en: 'English', langNow: 'Language: English', tagline: 'Move in front of the wall – play with your whole body!', chips: '9 games  ·  2 players  ·  AI commentator  ·  no controller', stepHint: '◀ step left   ·   step right ▶',
+    slowMo: 'Slow motion…', disco: 'DISCO! Double points!', eggRain: 'Egg rain!', hatched: 'A chick hatched!', airCatch: 'Jump +1', auto: 'Automatic (browser)', lt: 'Lietuvių', en: 'English', langNow: 'Language: English', tagline: 'Move in front of the wall – play with your whole body!', chips: '10 games  ·  2 players  ·  AI commentator  ·  no controller', stepHint: '◀ step left   ·   step right ▶',
     gamePac: 'Pac-Maze', introPac: 'Find the way out of the maze!', pacExit: 'You found the exit!', pacHint: 'Hint – follow the arrows!', pacCaught: 'Oops! A ghost caught you!', pacPower: 'The ghosts are scared – catch them!', pacMaze: 'Maze', pacAll: 'All mazes done!',
     cUp: 'Both hands', cDown: 'Lift a leg', cLeft: 'Left hand', cRight: 'Right hand', gameBirds: 'Shoo, Birds!', introBirds: 'Shoo the birds with your hands!', p2join: 'Player 2 joined!', p2hint: 'Player 2 – step into the picture!',
     onHead: 'Yuck! On your head!', rush: 'Bird rush!', justInTime: 'Just in time!', player: 'Player', winner: 'Winner', draw: "It's a draw!", stomp: 'STOMP!',
     mLeg: 'Lift a leg – higher music', mOneLeg: 'Stand on one leg – new style',
     mJump: 'Jump – drums!', mSquat: 'Squat – underwater!', mSide: 'Walk sideways – change the tune', hooray: 'Hooray!', concertOver: 'Concert over!',
     sJump: 'JUMP', sSquat: 'SQUAT', sHands: 'HANDS', jumpLine: 'jump line', squatLine: 'squat line', resetDone: 'Settings reset', exitHold: 'Hold – back to the menu', startHold: 'Keep both hands up…',
+    gameZoo: 'How Many?', introZoo: 'Count the animals and show the number with your fingers!', zooShow: 'Show it with your fingers', zooKeys: 'Press a number 1–9 (0 = 10)', zooRound: 'Round', zooOwlWins: 'Owl was faster!', zooYouWin: 'You win', zooNobody: 'Nobody got it', zooNoHands: 'Hand tracking is not available – press the numbers on the keyboard', zooPick: 'How many players?', zoo1p: '1 player', zoo1pHow: 'race Professor Owl', zoo2p: '2 players', zoo2pHow: 'who counts faster?', zooPickHow: 'Left hand – 1 player · right hand – 2 players', zooWait2: 'Waiting for player 2 – step into the picture!', zooSolo: 'Playing alone against Owl',
     gameFaces: 'Tears & Embers', introFaces: 'Catch a crying face and use it to put out the fire faces!', tePh2: 'Magic items are falling – 🍄 🧊 🐌!', tePh3: 'MEGA fire faces split in two! Watch out for 🌶️ and 🧪!', tePh4: 'Chaos! The wind blows the fire sideways!', teHot: 'Too hot! Catch a crying face first!', teGrow: 'Mushroom – you are BIG!', teShrink: 'Oops! You are tiny!', teIce: 'Ice cube – the lava cooled down!', teSlow: 'Snail – everything is slow!', teChili: 'Hot chili – the lava rises!', teSurvived: 'YOU SURVIVED!',
     exitHow: 'To leave the game: both hands up + lift one leg', exitHowTower: 'To leave: both hands up, both feet on the floor', exitHow2: 'Hold for 5 seconds – back to the menu (keyboard: Esc)', exitHint: 'exit to menu', splashSkip: 'Raise both hands to skip',
     resetHow: 'Jump 3 times to reset', scoreReset: 'starts fresh', resetAgain: 'Press R again to reset', newAge: 'New age!', nextAge: 'to'
@@ -339,6 +341,7 @@ function trackStep(now) {
   T._n++; if (now - T._t > 1000) { T.fps = T._n; T._n = 0; T._t = now; }
   handlePoses(res && res.landmarks, now);
   if (game && game.kind === 'music' && (scene === 'play' || scene === 'count')) handStep(src, now);
+  if (game && game.kind === 'zoo' && scene === 'play') zooHands(src, now);
 }
 /* ---------------- fingers (Music Stage only): the hand model runs on a small crop around each wrist, because at 2–3 m
    the hands are tiny in the camera picture. One hand per camera frame (every 2nd frame on phones) keeps it cheap. ---------------- */
@@ -352,17 +355,27 @@ async function initHands() {
   HT.loading = false;
 }
 /* 21 hand points -> how many fingers are stretched out (0 = fist, 5 = open palm) */
-function countFingers(l) {
-  const d = (a, b) => Math.hypot(l[a].x - l[b].x, l[a].y - l[b].y); let n = 0;
-  for (const [tip, pip] of [[8, 6], [12, 10], [16, 14], [20, 18]]) if (d(tip, 0) > d(pip, 0) * 1.12) n++;
-  if (d(4, 9) > d(2, 9) * 1.05 && d(4, 0) > d(3, 0)) n++;
-  return n;
+function fingerState(l) {   // [thumb, index, middle, ring, little]: stretched out or not
+  const d = (a, b) => Math.hypot(l[a].x - l[b].x, l[a].y - l[b].y);
+  return [d(4, 9) > d(2, 9) * 1.05 && d(4, 0) > d(3, 0)].concat([[8, 6], [12, 10], [16, 14], [20, 18]].map(([tip, pip]) => d(tip, 0) > d(pip, 0) * 1.12));
+}
+const countFingers = l => fingerState(l).filter(Boolean).length;
+/* debug: keep a copy of the last crop and its 21 points for the hand window */
+function handDbg(H0, hl, now) {
+  if (!S.debug) return;
+  const D = H0.dbg || (H0.dbg = { cv: document.createElement('canvas'), lm: null, ext: null, t: 0, tries: 0, hits: 0 });
+  if (D.cv.width !== 224) D.cv.width = D.cv.height = 224;
+  D.cv.getContext('2d').drawImage(HT.cv, 0, 0); D.lm = hl ? hl.map(q => ({ x: q.x, y: q.y })) : null; D.ext = hl ? fingerState(hl) : null; D.t = now; D.tries++; if (hl) D.hits++;
 }
 function handStep(src, now) {
   if (!HT.lm) { initHands(); return; }
   if (MOBILE && (HT.f++ & 1)) return;
   const lm = T.lm; if (!lm || !T.present) return;
-  const side = (HT.k ^= 1) ? 'L' : 'R', [w, a, b, c] = side === 'L' ? [15, 17, 19, 21] : [16, 18, 20, 22], H0 = HT[side];
+  const side = (HT.k ^= 1) ? 'L' : 'R'; handRead(src, lm, side, HT[side], now);
+}
+/* read one hand of a pose (lm in the same picture as src) into H0 = { n, buf, seen } */
+function handRead(src, lm, side, H0, now) {
+  const [w, a, b, c] = side === 'L' ? [15, 17, 19, 21] : [16, 18, 20, 22];
   const vis = i => (lm[i].visibility === undefined ? 1 : lm[i].visibility); if (vis(w) < 0.3) return;
   const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, px = i => [lm[i].x * sw, lm[i].y * sh];
   const P0 = px(w), pts = [a, b, c].map(px), cx = (P0[0] + pts[0][0] + pts[1][0]) / 3, cy = (P0[1] + pts[0][1] + pts[1][1]) / 3;
@@ -370,7 +383,7 @@ function handStep(src, now) {
   hcg.fillStyle = '#000'; hcg.fillRect(0, 0, 224, 224);
   try { hcg.drawImage(src, cx - sz / 2, cy - sz / 2, sz, sz, 0, 0, 224, 224); } catch (e) { return; }
   let r; try { r = HT.lm.detect(HT.cv); } catch (e) { return; }
-  const hl = r && r.landmarks && r.landmarks[0]; if (!hl) return;
+  const hl = r && r.landmarks && r.landmarks[0]; handDbg(H0, hl, now); if (!hl) return;
   H0.buf.push(countFingers(hl)); if (H0.buf.length > 5) H0.buf.shift(); H0.seen = now;
   const cnt = [0, 0, 0, 0, 0, 0]; H0.buf.forEach(v => cnt[v]++); H0.n = cnt.indexOf(Math.max(...cnt));   // most common of the last few
 }
@@ -505,6 +518,7 @@ addEventListener('keydown', e => {
   if (setOpen) { settingsKey(e); return; }
   const k = e.key;
   if (game && game.kind === 'runner' && scene === 'play' && RUNNER_AIM_KEYS[e.key]) { IN.kbAim = RUNNER_AIM_KEYS[e.key]; IN.kbAimKey = e.key; e.preventDefault(); return; }
+  if (game && game.kind === 'zoo' && scene === 'play' && /^[0-9]$/.test(k)) { game.kbVal = k === '0' ? 10 : +k; game.kbT = performance.now(); return; }
   if (game && game.kind === 'music' && scene === 'play' && /^[0-5]$/.test(k)) { game.kbVoice = game.kbVoice === +k ? -1 : +k; return; }
   if (game && game.kind === 'music' && scene === 'play' && k === '9') { game.kbVoice = -1; return; }
   if (game && game.kind === 'coop' && scene === 'play') { if (k === 'ArrowLeft') game.side = 0; else if (k === 'ArrowRight') game.side = 1; else if (k === 'ArrowUp') game.up = true; else if (k === 'ArrowDown') game.up = false; }
@@ -555,6 +569,10 @@ addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene ==
   if (fsShow()) { const b = fsBtn(); if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r * 1.3) { toggleFS(); return; } }
   if (touchDev() && !fsEl() && !fsOptOut) enterFS();
   if (scene === 'splash') { if (splashT > 1) emit('hands'); return; }
+  if (scene === 'play' && game && game.kind === 'zoo') {
+    const db = zooDbgBtn(); if (Math.hypot(e.clientX - db.x, e.clientY - db.y) < db.r * 1.4) { S.debug = !S.debug; return; }
+    if (game.phase === 'mode') { const c = ZOOHIT.find(r => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h); if (c) { zooSetMode(game, c.m); return; } } }
+  if (scene === 'results') { const b = RCHIT.find(r => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h); if (b && resT > 1.5) { b.fn(); return; } }
   if (scene === 'calib') { const sb = calSkipBtn(); if (sb && e.clientX >= sb.x && e.clientX <= sb.x + sb.w && e.clientY >= sb.y && e.clientY <= sb.y + sb.h) { calLeave(); return; } }
   if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 60 * F), e.clientY - 60 * F) < 45 * F) openSettings();
   if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 150 * F), e.clientY - 60 * F) < 45 * F) { openAI(); return; }
@@ -691,11 +709,17 @@ function fixSpan() {
 }
 function toMenu() { if (game) recordActivity(game); calThen = null; scene = 'menu'; game = null; IN.ev = []; setFilter(false); P.world = Math.min(P.world, WORLDS.length - 1); }
 function pickWorld(d) { const n = Math.max(0, Math.min(WORLDS.length - 1, P.world + d)); if (n !== P.world) { P.world = n; SFX.move(); persist(); } }
+function startGame(k) {
+  if (k === 'runner') return tryStart(); if (k === 'zoo') startZoo(); else if (k === 'eggs') startEggs(); else if (k === 'coop') startCoop(); else if (k === 'toss') startToss(); else if (k === 'tower') startTower();
+  else if (k === 'faces') startFaces(); else if (k === 'music') startMusic(); else if (k === 'birds') startBirds(); else startPac();
+}
+/* the results screen: both hands up = play the same game again (the kart goes on to the world it just unlocked), one hand up = menu */
+function playAgain() { const k = game.kind; toMenu(); if (k === 'runner') menuLevel = 'worlds'; SFX.good(); startGame(k); }
 function tryStart() {
   if (!unlocked(P.world)) { SFX.bad(); toast(t('needStars')); speak(t('needStars'), TXT.en.needStars); return; }
   aiReset(); game = newGame(P.world); startCount();
 }
-const GAMES = ['faces', 'tower', 'toss', 'coop', 'runner', 'eggs', 'music', 'birds', 'pac']; // newest first
+const GAMES = ['zoo', 'faces', 'tower', 'toss', 'coop', 'runner', 'eggs', 'music', 'birds', 'pac']; // newest first
 P.game = GAMES[0]; // the menu always opens on the newest game
 function startPac() { aiReset(); game = newPacGame(); startCount(); }
 function startBirds() { aiReset(); game = newBirdGame(); startCount(); }
@@ -1887,6 +1911,324 @@ const TE_PH = [   // spawn gap, fall time, items per wave, which extras can appe
   { at: 110, gap: 1.7, fall: 3.6, n: 2, tiny: 0.3, mega: 0.3, bigCry: 0.2, items: ['grow', 'ice', 'slow', 'chili', 'shrink'], wind: 0.3 }];
 const TE_ITEM = { grow: '🍄', shrink: '🧪', ice: '🧊', slow: '🐌', chili: '🌶️' };
 const tePhase = G => { let i = 0; TE_PH.forEach((p, k) => { if (G.t >= p.at) i = k; }); return i; };
+/* ================= HOW MANY? (zoo): funny animals parade across a meadow – then each child shows the number with fingers.
+   The first child whose fingers show the right number (held steady for half a second) wins the round. One child plays
+   against Professor Owl, who gets quicker or slower so the race stays close. Up to two children, matched by position. ================= */
+const ZOO_ROUNDS = 8, ZOO_ASK = 14;
+const ZOO_AN = { cow: '🐄', pig: '🐖', duck: '🦆', sheep: '🐑', frog: '🐸', chick: '🐥', elephant: '🐘', giraffe: '🦒', monkey: '🐒', zebra: '🦓', rabbit: '🐇', turtle: '🐢', penguin: '🐧', hedgehog: '🦔' };
+const ZOO_KINDS = Object.keys(ZOO_AN);
+const ZOO_PL = {
+  en: { cow: 'cows', pig: 'pigs', duck: 'ducks', sheep: 'sheep', frog: 'frogs', chick: 'chicks', elephant: 'elephants', giraffe: 'giraffes', monkey: 'monkeys', zebra: 'zebras', rabbit: 'rabbits', turtle: 'turtles', penguin: 'penguins', hedgehog: 'hedgehogs' },
+  lt: { cow: 'karvių', pig: 'kiaulių', duck: 'ančių', sheep: 'avių', frog: 'varlių', chick: 'viščiukų', elephant: 'dramblių', giraffe: 'žirafų', monkey: 'beždžionių', zebra: 'zebrų', rabbit: 'triušių', turtle: 'vėžlių', penguin: 'pingvinų', hedgehog: 'ežių' } };
+const ZOO_TYPES = ['all', 'kind', 'hats', 'hide'];
+const ZOO_JOKES = {
+  en: ['The animals are late for the school bus!', 'Somebody said there is free ice cream!', 'It is the great animal parade!', 'They are running from a tickle monster!', 'Hurry, the farmer is giving out carrots!', 'Animal race – who is the fastest?', 'They heard a funny song and must dance past!', 'Bath time! Everybody is escaping!'],
+  lt: ['Gyvūnai vėluoja į mokyklinį autobusą!', 'Kažkas sakė, kad dalija ledus!', 'Didysis gyvūnų paradas!', 'Jie bėga nuo kutenimo pabaisos!', 'Greičiau, ūkininkas dalija morkas!', 'Gyvūnų lenktynės – kas greičiausias?', 'Išgirdo linksmą dainą ir šoka pro šalį!', 'Maudynių laikas! Visi bėga!'] };
+const zooMkP = id => ({ id, active: id === 0, lastSeen: 0, cx: id ? 0.7 : 0.3, sm: null, matched: false, score: 0, val: -1, hv: -1, ht: 0, lock: 0, shake: 0, hands: { L: { n: -1, buf: [], seen: -1e9, up: false }, R: { n: -1, buf: [], seen: -1e9, up: false } },
+  shirt: id ? '#ff7043' : '#29b6f6', streak: 0 });
+function newZooGame() {
+  return { kind: 'zoo', t: 0, round: 0, phase: 'mode', mode: S.zooMode === 2 ? 2 : 1, modeT: 0, pt: 0, diff: 1.4, walkers: [], parts: [], pops: [], ps: [zooMkP(0), zooMkP(1)], twoP: false, everTwo: false, owl: { on: true, score: 0, t: 0, acc: 0.85, speed: 6.5, val: -1, lock: 0, think: 0 },
+    spec: null, aiRounds: [], aiPending: false, aiUsed: 0, kbVal: -1, kbT: 0, winner: null, winT: 0, askT: 0, fastest: null, msg: '', msgT: 0, started: false, rev: 0, revN: 0, noHands: false, dur: 0 };
+}
+function startZoo() { aiReset(); game = newZooGame(); initHands(); zooAskAI(game); if (!trackOn()) zooSetMode(game, 1); startCount(); }
+/* 1 player (against Professor Owl) or 2 players (left child = player 1): picked with a raised hand, a tap, or the keys 1 / 2 */
+function zooSetMode(G, m) {
+  G.mode = m; S.zooMode = m; persist(); G.owl.on = m === 1; SFX.good();
+  aiEvent(m === 1 ? `${pname(0)} plays alone against Professor Owl` : 'two kids will race each other', 2);
+  if (m === 2 && !G.twoP) { G.phase = 'wait'; G.pt = 0; showMsg(t('zooWait2'), 3); say('zooWait2'); } else zooNext(G);
+}
+const zooRnd = n => Math.floor(Math.random() * n);
+const zooPick = a => a[zooRnd(a.length)];
+/* ---- one round: the game builds the parade itself and knows the answer; the AI may only suggest the twist, the animal and a joke */
+function zooNext(G) {
+  const d = G.diff, maxA = Math.min(10, 2 + Math.round(d * 1.35));
+  let ai = G.aiRounds.shift(); if (ai) G.aiUsed++;
+  let type = ai && ZOO_TYPES.includes(ai.type) ? ai.type : zooPick(d < 1.8 ? ['all', 'all', 'kind'] : d < 3 ? ['all', 'kind', 'kind', 'hats', 'hide'] : ['kind', 'hats', 'hide', 'hide', 'all']);
+  if (d < 1.8 && (type === 'hats' || type === 'hide')) type = 'kind';
+  const target = ai && ZOO_KINDS.includes(ai.animal) ? ai.animal : zooPick(ZOO_KINDS);
+  const ans = 1 + zooRnd(maxA), others = ZOO_KINDS.filter(k => k !== target), extra = Math.min(12 - ans, Math.round(zooRnd(2 + Math.round(d)) + (d > 2 ? 1 : 0)));
+  const list = [];
+  if (type === 'all') { const kinds = [target, zooPick(others), zooPick(others)].slice(0, 1 + zooRnd(Math.min(3, 1 + Math.floor(d)))); for (let i = 0; i < ans; i++) list.push({ k: zooPick(kinds), count: true }); }
+  else if (type === 'kind') { for (let i = 0; i < ans; i++) list.push({ k: target, count: true }); for (let i = 0; i < Math.max(1, extra); i++) list.push({ k: zooPick(others) }); }
+  else if (type === 'hats') { for (let i = 0; i < ans; i++) list.push({ k: zooPick(ZOO_KINDS), hat: true, count: true }); for (let i = 0; i < Math.max(1, extra); i++) list.push({ k: zooPick(ZOO_KINDS), glasses: d > 2.5 && Math.random() < 0.5 }); }
+  else { for (let i = 0; i < ans; i++) list.push({ k: zooPick(ZOO_KINDS), hide: true, count: true }); for (let i = 0; i < Math.max(1, extra); i++) list.push({ k: zooPick(ZOO_KINDS) }); }
+  for (let i = list.length - 1; i > 0; i--) { const j = zooRnd(i + 1); [list[i], list[j]] = [list[j], list[i]]; }   // shuffle so the counted ones are mixed in
+  const gap = Math.max(0.42, 1.05 - d * 0.1), cross = Math.max(2.8, 5.2 - d * 0.35), dir = Math.random() < 0.5 ? 1 : -1;
+  G.walkers = list.map((w, i) => Object.assign(w, { e: ZOO_AN[w.k], lane: i % 3, start: i * gap + Math.random() * 0.15, cross: cross * (0.85 + Math.random() * 0.3), dir, seed: Math.random() * 10,
+    hop: Math.random() < 0.3, sneeze: Math.random() < 0.12, done: false, gone: false, x: 0, y: 0, r: 0 }));
+  const lang = S.lang === 'lt' ? 'lt' : 'en', joke = ai && ai[lang] ? String(ai[lang]).replace(/[<>]/g, '').slice(0, 90) : zooPick(ZOO_JOKES[lang]);
+  G.spec = { type, target, ans, joke, total: list.length, ai: !!(ai && ai[lang]) };
+  G.phase = 'q'; G.qSaid = false; G.pt = 0; G.winner = null; G.askT = 0; G.rev = 0; G.revN = 0; G.round++;
+  G.ps.forEach(p => { p.hv = -1; p.ht = 0; p.lock = 0; }); G.owl.lock = 0; G.owl.val = -1; G.owl.think = 0;
+}
+function zooQuestion(G, lang) {
+  const s = G.spec, L = lang || (S.lang === 'lt' ? 'lt' : 'en'), lt = L === 'lt';
+  if (s.type === 'all') return lt ? 'Kiek gyvūnų?' : 'How many animals?';
+  if (s.type === 'kind') return (lt ? 'Kiek ' : 'How many ') + ZOO_PL[L][s.target] + '? ' + ZOO_AN[s.target];
+  if (s.type === 'hats') return lt ? 'Kiek gyvūnų su skrybėle? 🎩' : 'How many wear a hat? 🎩';
+  return lt ? 'Kiek pasislėpė už krūmo? 🌳' : 'How many are hiding behind the bush? 🌳';
+}
+function zooLead(G, lang) {   // what to watch, said before the parade (the hiding round asks its real question only afterwards)
+  const L = lang || (S.lang === 'lt' ? 'lt' : 'en');
+  if (G.spec.type === 'hide') return L === 'lt' ? 'Stebėk krūmą! 🌳' : 'Watch the bush! 🌳';
+  return zooQuestion(G, L);
+}
+/* ---- the AI invents rounds (twist, animal, a funny line) for the next few rounds and adapts to how the kids are doing */
+async function zooAskAI(G) {
+  if (G.aiPending || !S.ai.key || !S.ai.on) return;
+  G.aiPending = true;
+  const sys = ['You invent rounds for a counting party game for young children (about 4–9). Funny animals walk across the screen; the children count them and show the number with their fingers.',
+    'For each round choose: "type" – one of "all" (count all animals), "kind" (count one kind of animal among others), "hats" (count the animals wearing a hat), "hide" (count the animals that hide behind a bush);',
+    `"animal" – one of: ${ZOO_KINDS.join(', ')}; and a short, silly one-line story why the animals are walking by, in English ("en") and in natural, simple Lithuanian ("lt"), max 12 words each.`,
+    'Adapt to the children: if they answer fast and right, use harder types (hats, hide); if they struggle, use "all" and "kind". Never put any number in the story.',
+    'Reply with JSON only: {"rounds": [{"type": "...", "animal": "...", "en": "...", "lt": "..."}, ...]} with exactly 4 rounds.'].join('\n');
+  const st = { difficulty: +G.diff.toFixed(1), roundsPlayed: G.round, players: G.ps.filter(p => p.active).map(p => ({ name: pname(p.id), wins: p.score })), owlWins: G.twoP ? undefined : G.owl.score };
+  const body = { model: S.ai.model, messages: [{ role: 'system', content: sys }, { role: 'user', content: JSON.stringify(st) }], max_completion_tokens: 1200, reasoning_effort: 'low', response_format: { type: 'json_object' } };
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+  const call = () => fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.ai.key.trim() }, body: JSON.stringify(body) });
+  try {
+    let r = await call();
+    if (r.status === 400) { const msg = await r.text(); if (/reasoning/i.test(msg)) delete body.reasoning_effort; if (/response_format/i.test(msg)) delete body.response_format; if (/max_completion/i.test(msg)) { delete body.max_completion_tokens; body.max_tokens = 600; } r = await call(); }
+    if (!r.ok) throw new Error('zoo rounds ' + r.status);
+    const j = await r.json(), s0 = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+    const js = JSON.parse(s0.slice(s0.indexOf('{'), s0.lastIndexOf('}') + 1));
+    const ok = (js.rounds || []).filter(x => x && ZOO_TYPES.includes(x.type) && ZOO_KINDS.includes(x.animal)).map(x => ({ type: x.type, animal: x.animal, en: String(x.en || '').replace(/\d+/g, '').slice(0, 90), lt: String(x.lt || '').replace(/\d+/g, '').slice(0, 90) }));
+    if (game === G) G.aiRounds.push(...ok.slice(0, 4));
+  } catch (e) { console.warn('zoo AI rounds', e); AI.err = e.message; }
+  finally { clearTimeout(to); G.aiPending = false; }
+}
+/* ---- children: matched to their pose by position (like Tears & Embers), so a dropped frame never swaps the scores */
+function zooPlayers(G, now) {
+  if (!trackOn()) { G.twoP = false; return; }
+  const mx = x => (S.mirror ? 1 - x : x), poses = (T.all || []).map(lm => ({ lm, hx: mx((lm[23].x + lm[24].x) / 2) })), used = new Set();
+  G.ps.forEach(p => { p.matched = false; });
+  for (const p of G.ps.filter(q => q.sm && now - q.lastSeen < 2000)) {
+    let best = -1, bd = 0.3; poses.forEach((q, i) => { if (!used.has(i) && Math.abs(q.hx - p.cx) < bd) { bd = Math.abs(q.hx - p.cx); best = i; } });
+    if (best >= 0) { used.add(best); assignPose(p, poses[best], now); p.raw = poses[best].lm; }
+  }
+  poses.forEach((q, i) => {
+    if (used.has(i)) return;
+    const slot = G.ps.find(p => !p.matched && (!p.sm || now - p.lastSeen > 2000) && (p.id === 0 || G.mode === 2)); if (!slot) return;
+    used.add(i); const first = slot.id === 1 && !slot.active; slot.active = true; slot.sm = null; slot.cx = q.hx; assignPose(slot, q, now); slot.raw = q.lm;
+    if (first && G.phase !== 'mode') { showMsg('👥 ' + t('p2join'), 2); say('p2join'); SFX.good(); aiEvent(`${pname(1)} joined – now two kids race to count the animals`, 3); }
+  });
+  if (G.mode === 2 && G.round === 0 && G.ps[0].matched && G.ps[1].matched && G.ps[0].cx > G.ps[1].cx) {   // before any points: player 1 = the child on the left
+    const [a, b] = G.ps; for (const k of ['cx', 'sm', 'raw', 'lastSeen', 'hands']) [a[k], b[k]] = [b[k], a[k]]; }
+  const p1 = G.ps[1]; if (p1.active && now - p1.lastSeen > 3000) { p1.active = false; p1.sm = null; }
+  G.twoP = G.ps.filter(p => p.active && now - p.lastSeen < 2000).length >= 2; if (G.twoP) G.everTwo = true;
+  // which hands are up (wrist above the shoulder): only those are read and counted
+  for (const p of G.ps) { const lm = p.raw; if (!p.active || !lm || now - p.lastSeen > 600) { p.hands.L.up = p.hands.R.up = false; continue; }
+    const v = i => (lm[i].visibility === undefined ? 1 : lm[i].visibility);
+    p.hands.L.up = v(15) > 0.3 && lm[15].y < lm[11].y + 0.02; p.hands.R.up = v(16) > 0.3 && lm[16].y < lm[12].y + 0.02;
+    for (const s of ['L', 'R']) if (!p.hands[s].up) { p.hands[s].buf = []; p.hands[s].n = -1; } }
+}
+/* the hand model reads one raised hand per camera frame (two on a computer), taking turns fairly between the children */
+function zooHands(src, now) {
+  if (!HT.lm) { initHands(); return; }
+  const G = game, list = []; G.ps.forEach(p => { if (p.active && p.raw) ['L', 'R'].forEach(s => { if (p.hands[s].up) list.push([p, s]); }); });
+  if (!list.length) return;
+  const per = MOBILE ? 1 : Math.min(2, list.length);
+  for (let i = 0; i < per; i++) { const [p, s] = list[(HT.zi = (HT.zi || 0) + 1) % list.length]; handRead(src, p.raw, s, p.hands[s], now); }
+}
+function zooVal(p, now) {   // the number a child shows: fingers of every raised hand added up (-1 = no hand up)
+  let n = -1; for (const s of ['L', 'R']) { const h = p.hands[s]; if (h.up && h.n >= 0 && now - h.seen < 600) n = Math.max(0, n) + h.n; }
+  return n;
+}
+function zooStep(dt, now, evs) {
+  const G = game;
+  if (trackOn() && !(T.all || []).length && now - T.lastSeen > 1500) { pause('lost'); return; }
+  G.t += dt; G.pt += dt; G.msgT = Math.max(0, G.msgT - dt);
+  zooPlayers(G, now);
+  G.owl.on = G.mode === 1;
+  if (HT.err && trackOn() && !G.noHands) { G.noHands = true; showMsg(t('zooNoHands'), 5); }
+  // what each child shows
+  for (const p of G.ps) { p.val = G.fake && G.fake[p.id] !== undefined ? G.fake[p.id] : !trackOn() ? (p.id === 0 && now - G.kbT < 1500 ? G.kbVal : -1) : (p.active ? zooVal(p, now) : -1); p.shake = Math.max(0, p.shake - dt); }
+  G.pops.forEach(p => p.t -= dt); G.pops = G.pops.filter(p => p.t > 0);
+  G.parts.forEach(q => { q.t -= dt; q.vy += H * 1.6 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }); G.parts = G.parts.filter(q => q.t > 0);
+  const s = G.spec;
+  if (G.phase === 'mode') {
+    G.modeT += dt; const hm = menuHands(dt);
+    for (const e of evs) { if (e === 'left') G.mode = 1; else if (e === 'right') G.mode = 2; else if (e === 'hands') { zooSetMode(G, G.mode); return; } }
+    if (hm === 'left' || hm === 'right') { zooSetMode(G, hm === 'left' ? 1 : 2); return; }
+    if (now - G.kbT < 300 && (G.kbVal === 1 || G.kbVal === 2)) { G.kbT = 0; zooSetMode(G, G.kbVal); return; }
+    if (G.modeT > 15) zooSetMode(G, G.mode);
+    return;
+  }
+  if (G.phase === 'wait') {   // two players: wait until both children are in the picture
+    if (G.twoP && G.pt > 0.8) { showMsg('👥 ' + t('p2join'), 2); zooNext(G); }
+    else if (G.pt > 25) { G.mode = 1; G.owl.on = true; showMsg(t('zooSolo'), 3); zooNext(G); }
+    return;
+  }
+  if (G.phase === 'q') {
+    if (!G.qSaid) { G.qSaid = true; speak(zooLead(G), zooLead(G, 'en')); aiEvent(`round ${G.round} of ${ZOO_ROUNDS}: "${s.joke}" – the kids must watch: ${zooLead(G)}`, 1); }
+    if (G.pt > 2.6) { G.phase = 'parade'; G.pt = 0; }
+  } else if (G.phase === 'parade') {
+    let left = 0; const bushX = W * 0.66;
+    G.walkers.forEach(w => {
+      const k = (G.pt - w.start) / w.cross; if (k < 0) { left++; return; }
+      if (w.hide) { const kx = Math.min(1, k * 1.6); w.x = w.dir > 0 ? lerp(-W * 0.08, bushX, kx) : lerp(W * 1.08, bushX, kx); if (kx >= 1) { if (!w.gone) { w.gone = true; G.bushT = 0.5; SFX.plop(); } } else left++; }
+      else { w.x = w.dir > 0 ? lerp(-W * 0.08, W * 1.08, k) : lerp(W * 1.08, -W * 0.08, k); if (k < 1) left++; else w.done = true; }
+      if (w.sneeze && !w.sneezed && Math.abs(w.x - W / 2) < W * 0.05) { w.sneezed = true; w.sneezeT = 0.9; tone(900, 0.1, 'triangle', 0.08, 300); setTimeout(() => SFX.boing(), 250); }
+      w.sneezeT = Math.max(0, (w.sneezeT || 0) - dt);
+      if (!w.stepT || G.t - w.stepT > 0.45) { w.stepT = G.t; if (k > 0 && k < 1 && Math.random() < 0.35) tone(300 + ZOO_KINDS.indexOf(w.k) * 40, 0.05, 'sine', 0.025); }
+    });
+    G.bushT = Math.max(0, (G.bushT || 0) - dt);
+    if (!left && G.pt > 1) { G.phase = 'ask'; G.pt = 0; G.askT = 0; const q = zooQuestion(G); speak(q + ' ' + t('zooShow'), zooQuestion(G, 'en') + ' Show it with your fingers!');
+      aiEvent(`all animals have passed – now the question: ${zooQuestion(G, 'en')} The kids answer with fingers (do NOT say the answer)`, 1); }
+  } else if (G.phase === 'ask') {
+    G.askT += dt;
+    for (const p of G.ps) {
+      if (!(p.active || (!trackOn() && p.id === 0))) continue;
+      if (p.lock > 0) { p.lock -= dt; continue; }
+      if (p.val !== p.hv) { p.hv = p.val; p.ht = 0; } else p.ht += dt;
+      const need = zooNeed(G, p);
+      if (p.hv >= 1 && p.ht >= need) { if (p.hv === s.ans) { zooWin(G, p); break; } else zooWrong(G, p, p.hv); }
+    }
+    if (G.phase === 'ask' && G.owl.on) {   // Professor Owl: answers after a while; a bit faster when the child keeps winning
+      const O = G.owl; O.think += dt;
+      if (O.lock > 0) O.lock -= dt;
+      else if (O.think > O.speed) { const right = Math.random() < O.acc, v = right ? s.ans : Math.max(1, Math.min(10, s.ans + (Math.random() < 0.5 ? -1 : 1))); O.val = v; O.think = O.speed * 0.45;
+        if (right) zooWin(G, 'owl'); else { O.lock = 1.6; G.pops.push({ s: '🦉 ' + v + '? ❌', x: W * 0.86, y: H * 0.5, t: 1.6, c: '#ff8a80' }); SFX.bad(); } }
+    }
+    if (G.phase === 'ask' && G.askT > ZOO_ASK) zooWin(G, null);
+  } else if (G.phase === 'reveal') {
+    const n = zooCounted(G).length, step = Math.min(0.55, 3.2 / Math.max(1, n));
+    const k = Math.min(n, Math.floor(G.pt / step)); if (k > G.revN) { G.revN = k; tone(440 * Math.pow(2, (k - 1) / 12 * 2), 0.18, 'triangle', 0.12); }
+    if (G.pt > n * step + 2.6) { if (G.round >= ZOO_ROUNDS) finishZoo(); else { if (G.round % 3 === 1) zooAskAI(G); zooNext(G); } }
+  }
+}
+const zooCounted = G => G.walkers.filter(w => w.count);
+// the child who is ahead must hold the answer a little longer, so a younger child can still win
+const zooNeed = (G, p) => 0.5 + (G.twoP ? Math.min(0.75, Math.max(0, p.score - G.ps[1 - p.id].score) * 0.25) : 0);
+function zooWrong(G, p, v) {
+  p.lock = 1.4; p.shake = 0.6; p.hv = -1; SFX.bad(); G.pops.push({ s: (p.id ? '2' : '1') + ': ' + v + '? ❌', x: p.id && G.twoP ? W * 0.82 : W * 0.18, y: H * 0.5, t: 1.4, c: '#ff8a80' });
+  aiEvent(`${pname(p.id)} showed ${v} fingers – not right, wait a moment and try again`, 1);
+}
+function zooWin(G, who) {
+  const s = G.spec, fast = G.askT < 3.5;
+  G.phase = 'reveal'; G.pt = 0; G.revN = 0; G.winner = who; G.winT = 0;
+  if (who === 'owl') { G.owl.score++; G.owl.speed = Math.min(12, G.owl.speed + 1.2); G.diff = Math.max(1, G.diff - 0.35); SFX.squawk(); }
+  else if (who) { who.score++; who.streak++; G.diff = Math.min(6, G.diff + (fast ? 0.7 : 0.35)); G.owl.speed = Math.max(2.6, G.owl.speed - (fast ? 0.9 : 0.5)); G.owl.acc = Math.min(0.95, G.owl.acc + 0.02);
+    G.ps.filter(p => p !== who).forEach(p => { p.streak = 0; }); SFX.power();
+    for (let i = 0; i < 80; i++) G.parts.push({ x: W / 2, y: H * 0.3, vx: (Math.random() - 0.5) * 900 * F, vy: -Math.random() * 900 * F, r: (3 + Math.random() * 6) * F, c: ['#ffeb3b', '#ff4081', '#40c4ff', '#69f0ae'][i % 4], t: 1.6 }); }
+  else { G.diff = Math.max(1, G.diff - 0.5); SFX.bad(); }
+  const name = who === 'owl' ? 'Professor Owl' : who ? pname(who.id) : 'nobody';
+  aiEvent(`${who ? name + ' answered first' : 'nobody got it in time'} – the answer was ${s.ans} (${zooQuestion(G, 'en')}). Score: ${G.ps.filter(p => p.active).map(p => pname(p.id) + ' ' + p.score).join(', ')}${G.owl.on ? ', Owl ' + G.owl.score : ''}`, 2);
+  if (who && who !== 'owl') speak((S.lang === 'lt' ? 'Teisingai! ' : 'Right! ') + s.ans + '!', 'Right! ' + s.ans + '!');
+  else speak((S.lang === 'lt' ? 'Atsakymas – ' : 'The answer is ') + s.ans, 'The answer is ' + s.ans);
+}
+function finishZoo() {
+  const G = game, kids = G.ps.filter(p => p.active || p.score > 0), wins = kids.reduce((a, p) => a + p.score, 0);
+  const stars = 1 + (wins >= 3 ? 1 : 0) + (wins >= 6 ? 1 : 0), pts = Math.max(...kids.map(p => p.score), 0), record = pts > (P.zooBest || 0) && pts > 0;
+  P.zooBest = Math.max(P.zooBest || 0, pts); P.zooStars = Math.min(999, (P.zooStars || 0) + stars); const coins = Math.max(1, wins); P.coins += coins; persist();
+  resultData = { stars, coins, newWorld: false, record, zoo: { scores: G.ps.map(p => p.score), two: G.everTwo, owl: G.everTwo ? null : G.owl.score } };
+  scene = 'results'; resT = 0; aiRoundEnd(); say(record ? 'record' : 'roundOver'); applause(2, 60);
+  for (let i = 0; i < stars; i++) SFX.star(0.6 + i * 0.45);
+}
+/* ---- drawing ---- */
+function drawMeadow(now, G) {
+  const gy = H * 0.6;
+  const sky = g.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, '#4fc3f7'); sky.addColorStop(1, '#e1f5fe'); g.fillStyle = sky; g.fillRect(0, 0, W, gy);
+  const bd = photo('eggs/backdrop.jpg') && PH2['eggs/backdrop.jpg'].img;   // Ultra: a real meadow photo behind the parade
+  if (bd) { const iw = bd.width, ih = bd.height, k0 = Math.max(W / iw, gy / (ih * 0.75)); g.drawImage(bd, 0, 0, iw, ih * 0.75, (W - iw * k0) / 2, gy - ih * 0.75 * k0, iw * k0, ih * 0.75 * k0); }
+  else { g.fillStyle = '#fff59d'; circ(W * 0.86, H * 0.12, 46 * F); g.fillStyle = 'rgba(255,255,255,.9)'; [[0.18, 0.12], [0.5, 0.08], [0.7, 0.2]].forEach(([a, b], i) => { const x = ((a + now / 90000 * (i + 1)) % 1.2) * W; [0, 1, 2].forEach(k => circ(x + k * 34 * F, H * b + (k % 2) * 8 * F, (30 - Math.abs(k - 1) * 6) * F)); });
+    g.fillStyle = '#9ccc65'; g.beginPath(); g.moveTo(0, gy); g.quadraticCurveTo(W * 0.25, gy - H * 0.12, W * 0.5, gy - H * 0.03); g.quadraticCurveTo(W * 0.78, gy - H * 0.14, W, gy - H * 0.02); g.lineTo(W, gy); g.fill(); }
+  const gr = g.createLinearGradient(0, gy, 0, H); gr.addColorStop(0, '#7cb342'); gr.addColorStop(1, '#558b2f'); g.fillStyle = gr; g.fillRect(0, gy, W, H - gy);
+  g.beginPath(); g.rect(0, gy, W, H - gy); photoOver('eggs/leafy_grass', 0.45 * F, 0.8, 'overlay');
+  g.fillStyle = '#fff'; g.globalAlpha = 0.55; for (let i = 0; i < 40; i++) { const x = (hash(i * 17) / 1000) * W, y = gy + (hash(i * 7) / 1000) * (H - gy); emoji(i % 3 ? '🌼' : '🌸', x, y, 18 * F); } g.globalAlpha = 1;
+}
+function drawBush(G, now, front) {
+  const x = W * 0.66, y = H * 0.6, s = H * 0.09, sh = (G && G.bushT ? Math.sin(now / 30) * G.bushT * 0.12 : 0);
+  g.save(); g.translate(x, y); g.rotate(sh);
+  if (!front) { g.fillStyle = '#2e7d32'; [[-0.9, 0.1, 0.7], [0.9, 0.1, 0.7], [0, -0.3, 0.9]].forEach(([a, b, r]) => circ(a * s, b * s, r * s)); }
+  else { g.fillStyle = '#388e3c'; [[-1.1, 0.35, 0.62], [-0.3, 0.15, 0.78], [0.5, 0.25, 0.74], [1.15, 0.4, 0.58]].forEach(([a, b, r]) => circ(a * s, b * s, r * s)); g.fillStyle = '#e53935'; [[-0.7, 0.1], [0.2, -0.2], [0.8, 0.3], [-0.1, 0.5]].forEach(([a, b]) => circ(a * s, b * s, 0.07 * s)); }
+  g.restore();
+}
+function drawWalker(w, now, R) {
+  const bob = Math.abs(Math.sin(now / 140 + w.seed)) * R * (w.hop ? 0.55 : 0.18), x = w.x, y = w.y - bob;
+  g.fillStyle = 'rgba(0,0,0,.18)'; ell(x, w.y + R * 0.55, R * 0.6 * (1 - bob / R * 0.5), R * 0.14);
+  g.fillStyle = '#fff';   // emoji take the fill colour's transparency
+  g.save(); g.translate(x, y); if (w.dir > 0) g.scale(-1, 1); g.rotate(Math.sin(now / 160 + w.seed) * 0.12); emoji(w.e, 0, 0, R * 1.3); g.restore();
+  if (w.hat) emoji('🎩', x + (w.dir > 0 ? 1 : -1) * R * 0.18, y - R * 0.72, R * 0.62);
+  if (w.glasses) emoji('🕶️', x + (w.dir > 0 ? 1 : -1) * R * 0.28, y - R * 0.12, R * 0.42);
+  if (w.sneezeT > 0) { txt(S.lang === 'lt' ? 'APČIIII!' : 'ACHOO!', x, y - R * 1.25, R * 0.5, '#fff', 'center', 900); emoji('💦', x + (w.dir > 0 ? 1 : -1) * R * 0.8, y - R * 0.1, R * 0.4); }
+}
+function zooPanel(x, y, w, h, title, col, score, val, hold, need, lock, shake, now, isOwl, stars) {
+  const sx = shake ? Math.sin(now / 25) * 8 * F : 0; x += sx;
+  g.fillStyle = 'rgba(10,8,40,.72)'; rr(x, y, w, h, 22 * F); g.fillStyle = col; rr(x, y, w, 12 * F, 6 * F);
+  txt(title, x + w / 2, y + 38 * F, 30 * F, '#fff', 'center', 900);
+  txt('⭐ ' + score, x + w / 2, y + 76 * F, 32 * F, '#ffeb3b', 'center', 900);
+  const cx = x + w / 2, cy = y + h * 0.66, r = Math.min(w, h) * 0.26;
+  g.fillStyle = lock > 0 ? '#5d1f1f' : val >= 1 ? '#fff' : 'rgba(255,255,255,.12)'; circ(cx, cy, r);
+  if (val >= 1 && !lock) { g.strokeStyle = '#69f0ae'; g.lineWidth = 9 * F; g.beginPath(); g.arc(cx, cy, r + 8 * F, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, hold / need)); g.stroke(); }
+  g.fillStyle = '#fff';
+  if (isOwl) emoji(val >= 1 ? '🦉' : (Math.floor(now / 600) % 2 ? '🦉' : '🤔'), cx, cy, r * 1.2);
+  else if (lock > 0) emoji('😵‍💫', cx, cy, r * 1.15);
+  else if (val >= 1) txt(String(val), cx, cy + 3 * F, r * 1.25, '#1a237e', 'center', 900);
+  else { g.globalAlpha = 0.7; emoji('✋', cx, cy, r * 1.05); g.globalAlpha = 1; }
+  if (isOwl && val >= 1) txt(String(val), cx + r * 0.9, cy - r * 0.8, r * 0.7, '#fff', 'center', 900);
+}
+function renderZoo(now) {
+  const G = game, s = G.spec, gy = H * 0.6, R = Math.min(H * 0.085, W * (H > W ? 0.085 : 0.055));
+  drawMeadow(now, G);
+  const lanes = [gy + H * 0.13, gy + H * 0.21, gy + H * 0.29];
+  if (G.phase !== 'reveal') {
+    const vis = G.walkers.filter(w => G.phase === 'parade' && !w.gone && G.pt >= w.start && !w.done).sort((a, b) => a.lane - b.lane);
+    vis.forEach(w => { w.y = w.hide ? H * 0.6 + R * 0.3 : lanes[w.lane]; w.r = R; });
+    drawBush(G, now, false); vis.filter(w => w.hide).forEach(w => drawWalker(w, now, R * 0.85)); drawBush(G, now, true);
+    vis.filter(w => !w.hide).forEach(w => drawWalker(w, now, R));
+  } else {   // the counted animals come back and line up, one number at a time
+    const L = zooCounted(G), n = L.length, sp = Math.min(R * 2.3, W * 0.8 / Math.max(1, n)), x0 = W / 2 - sp * (n - 1) / 2;
+    if (s.type === 'hide') { drawBush(G, now, false); drawBush(G, now, true); }
+    g.fillStyle = 'rgba(20,10,60,.35)'; rr(W / 2 - (sp * n) / 2 - 20 * F, gy + H * 0.13 - R * 2.1, sp * n + 40 * F, R * 3.2, 30 * F);
+    L.forEach((w, i) => { const on = i < G.revN, wx = x0 + i * sp, wy = gy + H * 0.13; const o = { ...w, x: wx, y: wy, dir: 1, sneezeT: 0 }; g.globalAlpha = on ? 1 : 0.25; drawWalker(o, now, R * 0.9); g.globalAlpha = 1;
+      if (on) { g.fillStyle = '#ffeb3b'; circ(wx, wy - R * 1.45, R * 0.42); txt(String(i + 1), wx, wy - R * 1.42, R * 0.55, '#3e2723', 'center', 900); } });
+    if (G.revN >= n) { const who = G.winner; txt((who === 'owl' ? '🦉 ' + t('zooOwlWins') : who ? '🏆 ' + (G.twoP || G.everTwo ? (S.lang === 'lt' ? 'Žaidėjas ' : 'Player ') + (who.id + 1) : t('zooYouWin')) + '!' : t('zooNobody')), W / 2, H * 0.47, 64 * F, who && who !== 'owl' ? '#ffeb3b' : '#fff', 'center', 900); }
+  }
+  G.parts.forEach(q => { g.globalAlpha = Math.min(1, q.t); g.fillStyle = q.c; g.fillRect(q.x, q.y, q.r, q.r * 1.6); }); g.globalAlpha = 1;
+  if (G.phase === 'mode') { zooModeCards(G, now); drawZooDbgBtn(); return; }
+  if (G.phase === 'wait') { const k = 1 + 0.05 * Math.sin(now / 200); g.fillStyle = 'rgba(20,10,60,.82)'; const bw = Math.min(W * 0.8, 900 * F); rr(W / 2 - bw / 2, H * 0.2, bw, H * 0.3, 30 * F);
+    emoji('👫', W / 2, H * 0.29, 80 * F * k); fitTxt(t('zooWait2'), W / 2, H * 0.42, 48 * F, bw - 60 * F, '#ffeb3b', 900);
+    fitTxt(`${G.ps.filter(p => p.active && performance.now() - p.lastSeen < 2000).length} / 2`, W / 2, H * 0.56, 44 * F, W, '#fff', 900); drawZooDbgBtn(); return; }
+  // top: round, question / story
+  txt(`${t('zooRound')} ${G.round} / ${ZOO_ROUNDS}`, 30 * F, 44 * F, 34 * F, '#fff', 'left', 900);
+  const cardW = Math.min(W - 2 * Math.min(W * 0.19, 250 * F) - 80 * F, 1100 * F);
+  if (G.phase === 'q') { const k = Math.min(1, G.pt * 3); g.globalAlpha = k; g.fillStyle = 'rgba(20,10,60,.8)'; const bw = cardW; rr(W / 2 - bw / 2, H * 0.14, bw, H * 0.26, 30 * F);
+    fitTxt(s.joke + (s.ai ? ' 🤖' : ''), W / 2, H * 0.2, 34 * F, bw - 60 * F, '#b3e5fc', 800); fitTxt(zooLead(G), W / 2, H * 0.31, 66 * F, bw - 60 * F, '#ffeb3b', 900); g.globalAlpha = 1; }
+  else if (G.phase === 'parade') fitTxt(zooLead(G), W / 2, H * 0.1, 40 * F, W * 0.6, '#fff', 900);
+  else if (G.phase === 'ask') { const bw = cardW; g.fillStyle = 'rgba(20,10,60,.82)'; rr(W / 2 - bw / 2, H * 0.12, bw, H * 0.22, 30 * F);
+    fitTxt(zooQuestion(G), W / 2, H * 0.19, 64 * F, bw - 60 * F, '#ffeb3b', 900); fitTxt(trackOn() ? t('zooShow') + ' ✋' : t('zooKeys'), W / 2, H * 0.285, 36 * F, bw - 60 * F, '#fff', 800);
+    const k = 1 - G.askT / ZOO_ASK; g.fillStyle = 'rgba(255,255,255,.2)'; rr(W / 2 - bw * 0.35, H * 0.355, bw * 0.7, 12 * F, 6 * F); g.fillStyle = k > 0.3 ? '#69f0ae' : '#ff7043'; rr(W / 2 - bw * 0.35, H * 0.355, bw * 0.7 * Math.max(0, k), 12 * F, 6 * F); }
+  // the scoreboard: each child sees the number the camera reads from their fingers
+  const pw = Math.min(W * 0.19, 250 * F), ph = Math.min(H * 0.38, 290 * F), py = Math.max(H * 0.1, H * 0.56 - ph), active = G.ps.filter(p => p.active || (!trackOn() && p.id === 0));
+  const P0 = G.ps[0], lab = i => (G.twoP || G.everTwo ? (S.lang === 'lt' ? 'Žaidėjas ' : 'Player ') + (i + 1) : pname(0).length < 12 && S.ai.p1 ? pname(0) : (S.lang === 'lt' ? 'Tu' : 'You'));
+  if (G.phase !== 'reveal' || G.revN < zooCounted(G).length) {
+    zooPanel(24 * F, py, pw, ph, lab(0), P0.shirt, P0.score, G.phase === 'ask' ? P0.val : -1, P0.ht, zooNeed(G, P0), P0.lock, P0.shake, now);
+    if (G.twoP || (G.ps[1].active && trackOn())) { const p = G.ps[1]; zooPanel(W - 24 * F - pw, py, pw, ph, lab(1), p.shirt, p.score, G.phase === 'ask' ? p.val : -1, p.ht, zooNeed(G, p), p.lock, p.shake, now); }
+    else if (G.owl.on) zooPanel(W - 24 * F - pw, py, pw, ph, (S.lang === 'lt' ? 'Pelėda' : 'Owl') + ' 🎓', '#8d6e63', G.owl.score, G.owl.lock > 0 ? G.owl.val : -1, 0, 1, 0, 0, now, true);
+  }
+  G.pops.forEach(p => { g.globalAlpha = Math.min(1, p.t * 2); txt(p.s, p.x, p.y - (1.4 - p.t) * 40 * F, 44 * F, p.c, 'center', 900); g.globalAlpha = 1; });
+  if (G.msgT > 0) fitTxt(G.msg, W / 2, H * 0.94, 40 * F, W * 0.9, '#fff', 900);
+  drawZooDbgBtn();
+}
+let ZOOHIT = [];
+function zooModeCards(G, now) {
+  ZOOHIT = []; const lt = S.lang === 'lt', cw = Math.min(W * 0.4, 520 * F), ch = Math.min(H * 0.5, 380 * F), y = H * 0.24, gap = Math.min(W * 0.05, 60 * F);
+  fitTxt(t('zooPick'), W / 2, H * 0.13, 56 * F, W * 0.9, '#fff', 900);
+  [[1, '🧒 🆚 🦉', t('zoo1p'), t('zoo1pHow')], [2, '🧒 🆚 🧒', t('zoo2p'), t('zoo2pHow')]].forEach(([m, ic, name, how], i) => {
+    const x = W / 2 + (i ? gap / 2 : -gap / 2 - cw), on = G.mode === m, sc = on ? 1 + 0.03 * Math.sin(now / 200) : 1;
+    g.save(); g.translate(x + cw / 2, y + ch / 2); g.scale(sc, sc);
+    g.fillStyle = on ? 'rgba(255,235,59,.95)' : 'rgba(20,10,60,.82)'; rr(-cw / 2, -ch / 2, cw, ch, 32 * F);
+    g.fillStyle = '#fff'; emoji(ic.split(' ')[0], -cw * 0.22, -ch * 0.16, ch * 0.24); emoji(ic.split(' ')[1], 0, -ch * 0.16, ch * 0.14); emoji(ic.split(' ')[2], cw * 0.22, -ch * 0.16, ch * 0.24);
+    fitTxt(name, 0, ch * 0.13, 46 * F, cw - 40 * F, on ? '#2b1a00' : '#fff', 900); fitTxt(how, 0, ch * 0.3, 26 * F, cw - 40 * F, on ? '#4e342e' : '#b3e5fc', 800);
+    g.restore(); ZOOHIT.push({ x, y, w: cw, h: ch, m });
+  });
+  fitTxt(trackOn() ? t('zooPickHow') : '1 / 2', W / 2, y + ch + 60 * F, 34 * F, W * 0.9, '#fff', 800);
+  const k = Math.min(1, G.modeT / 15); g.fillStyle = 'rgba(255,255,255,.2)'; rr(W * 0.3, y + ch + 100 * F, W * 0.4, 10 * F, 5 * F); g.fillStyle = '#69f0ae'; rr(W * 0.3, y + ch + 100 * F, W * 0.4 * (1 - k), 10 * F, 5 * F);
+}
+const zooDbgBtn = () => ({ x: W - 64 * F, y: 52 * F, r: 30 * F });
+function drawZooDbgBtn() { const b = zooDbgBtn(); g.fillStyle = S.debug ? '#ffeb3b' : 'rgba(0,0,0,.45)'; circ(b.x, b.y, b.r); g.fillStyle = '#fff'; emoji('🖐', b.x, b.y + 1 * F, b.r * 1.1); }
+
 const teMkP = id => ({ id, active: id === 0, lastSeen: 0, cx: id ? 0.7 : 0.5, sm: null, torso: C.torso || 0.2, pos: id ? 0.75 : 0.5, zone: 2, handsUp: false, held: null, grow: 0, shrink: 0, chili: 0, kscale: 1, K: null, shirt: id ? '#ff7043' : '#43a047' });
 function newFacesGame() {
   return { kind: 'faces', t: 0, dur: TE_DUR, lava: 15, faces: [], parts: [], steam: [], pops: [], nextAt: 1.2, phase: 0, kbZone: 2, kbHands: 0, ps: [teMkP(0), teMkP(1)], twoP: false, everTwo: false,
@@ -2266,6 +2608,9 @@ const SONGS = {
 SONGS.coop = Object.assign({}, SONGS.eggs, { bpm: 126 });
 SONGS.toss = Object.assign({}, SONGS.eggs, { bpm: 108 });
 SONGS.tower = Object.assign({}, SONGS.eggs, { bpm: 92 });
+SONGS.zoo = { bpm: 126, lead: 'pluck', chords: ['C', 'F', 'G', 'C', 'Am', 'F', 'G', 'C'], mel: [
+  'C5', '-', 'E5', 'G5', 'E5', '-', 'C5', '-', 'F5', '-', 'A5', 'F5', 'C5', '-', 'A4', '-', 'G4', 'B4', 'D5', 'G5', 'F5', 'D5', 'B4', '-', 'C5', 'E5', 'G5', 'E5', 'C5', '-', '-', '-',
+  'A4', '-', 'C5', 'E5', 'A5', '-', 'E5', '-', 'F5', 'E5', 'D5', 'C5', 'A4', '-', 'C5', '-', 'D5', '-', 'G4', 'B4', 'D5', 'F5', 'E5', 'D5', 'C5', '-', 'G4', '-', 'C5', '-', '-', '-'] };
 SONGS.faces = { bpm: 112, lead: 'pluck', chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'], mel: [
   'E5', 'G5', 'E5', 'C5', 'D5', 'E5', 'G5', '-', 'C5', 'E5', 'C5', 'A4', 'B4', 'C5', 'E5', '-', 'A4', 'C5', 'F5', 'C5', 'A4', 'C5', 'F5', 'E5', 'D5', 'B4', 'G4', 'B4', 'D5', '-', 'G5', '-',
   'C6', '-', 'G5', 'E5', 'G5', '-', 'E5', 'C5', 'A5', '-', 'E5', 'C5', 'E5', '-', 'A4', '-', 'F5', 'E5', 'D5', 'C5', 'A4', 'C5', 'F5', '-', 'G5', 'F5', 'E5', 'D5', 'B4', 'D5', 'G4', '-'] };
@@ -2754,6 +3099,7 @@ const GAME_INFO = {
   coop: 'Coop Chaos: four sloping shelves (two on the left, two on the right, one high and one low) with hens; eggs roll down and drop off the end; the child steps left/right to move the farmer and raises the hands to hold the basket at the top shelf or lowers them for the bottom shelf; same special eggs as Egg Catch (gold, spotted eggs hatch a following chick, purple giant basket, grey tiny basket, parachute slow motion, rainbow disco, surprise egg rain, chameleon, rotten); the blue grow-up egg turns the chicks into big cross hens that chase and peck the farmer – jumping shoos them; a rooster crows on 5-egg streaks.',
   toss: 'Monster Toss: a big furry purple monster throws things high into the air in arcs; the child walks left/right and catches FOOD with the head (apple, banana, orange, strawberry, watermelon, golden apple +5) and dodges fireballs, rocks and old boots (they cost points, make the child sad and leave soot/mud on them for the rest of the round). Raising both hands makes the monster super happy – it dances and throws a huge burst of things at once (fruit counts double, but there are fireballs too). Levels every 20 seconds add new things and speed.',
   tower: 'Wobbly Tower: the child stands on one leg and every second a wooden block (numbered 1, 2, 3…) drops onto a tower; wobbling the body makes the tower sway (a wobble meter shows it), and too much wobble tips the tower over into a giant strawberry jelly or a chocolate pudding – SPLOSH! Reaching 12 blocks is sky high (+5) and balloons carry the tower away. Putting the foot down pauses the building.',
+  zoo: 'How Many?: funny animals parade across a meadow (some wear hats, some hide behind a bush, one sneezes); then the question comes – how many animals / ducks / hats / hiding? – and each child shows the number with fingers. The first child whose fingers show the right number wins the round; one child plays against Professor Owl. 8 rounds. Never say the answer before it is revealed.',
   faces: 'Tears & Embers: the child runs along a fallen log over a lava canyon; fire faces and crying faces fall from the sky. Fire faces that fall in raise the lava, and at 100 % it overflows and toasts the player. Fire is too hot to touch, so the child catches a crying face with raised hands and carries it (above the hands or on the head) into the fire faces – each hit puts one out with a big TSSSS steam cloud and uses up a tear; catching more crying faces makes it bigger. Magic items fall too: a mushroom makes the player big, a potion makes them tiny, an ice cube cools the lava, a snail slows everything, a hot chili pepper heats the lava. Mega fire faces split into two little ones.',
   pac: 'Pac-Maze: the child steers Pac-Man through a labyrinth with the body – both hands up = up, lifting either leg = down, left hand up = left, right hand up = right – eating dots and fruit and searching for the green EXIT door; ghosts wander from the second maze; a big power pellet makes ghosts scared and edible; 3 mazes per round.',
   birds: 'Shoo, Birds!: birds land on a wire, a fence and a hedge; if they sit too long they poop on the ground; players scare them away by touching them with their character\'s hands; poop can land on a player\'s head.'
@@ -2777,6 +3123,10 @@ function aiState(now) {
   if (G0.dur) st.secondsLeft = Math.max(0, Math.round(G0.dur - G0.t));
   if (k === 'runner') Object.assign(st, { world: G0.w.name.en, coins: G0.coins, hearts: G0.hearts, crashes: G0.crashes });
   if (k === 'coop') Object.assign(st, { score: G0.score, eggsCaught: G0.caught, missed: G0.missed, basketAt: ['left top', 'left bottom', 'right top', 'right bottom'][G0.slot], chicksFollowing: G0.chicks.length, bigHensChasing: G0.chase > 0, pecked: G0.pecks, streak: G0.combo });
+  if (k === 'zoo' && !G0.spec) Object.assign(st, { step: G0.phase === 'mode' ? 'choosing 1 or 2 players' : 'waiting for the second child to step in' });
+  else if (k === 'zoo') { const S0 = G0.spec || {}; Object.assign(st, { round: `${G0.round} of ${ZOO_ROUNDS}`, step: G0.phase === 'q' ? 'the question card' : G0.phase === 'parade' ? 'animals walking past – kids are counting' : G0.phase === 'ask' ? 'kids answer with fingers – do NOT say the answer' : 'revealing the answer',
+    question: G0.phase === 'q' || G0.phase === 'parade' ? zooLead(G0, 'en') : zooQuestion(G0, 'en'), story: S0.joke, players: G0.ps.filter(p => p.active).map(p => ({ name: pname(p.id), wins: p.score })), opponent: G0.owl.on ? `Professor Owl (${G0.owl.score} wins)` : 'the other child' },
+    G0.phase === 'reveal' ? { answer: S0.ans, winner: G0.winner === 'owl' ? 'Professor Owl' : G0.winner ? pname(G0.winner.id) : 'nobody' } : {}); }
   if (k === 'faces') Object.assign(st, { score: Math.round(G0.score), secondsSurvived: Math.floor(G0.t), lavaPercent: Math.round(G0.lava), players: G0.ps.filter(p => p.active).map(p => ({ name: pname(p.id), holdingCryingFace: !!p.held, tearsLeft: p.held ? p.held.ch : 0, size: p.grow > 0 ? 'big' : p.shrink > 0 ? 'tiny' : 'normal' })), twoPlayersTogether: G0.twoP, firesPutOut: G0.out });
   if (k === 'tower') Object.assign(st, { score: G0.score, towerHeight: G0.blocks.length, tallestTower: G0.best, standingOnOneLeg: G0.legUp, wobble: G0.sway > 0.62 ? 'about to fall!' : G0.sway > 0.3 ? 'wobbling' : 'steady', towersInPudding: G0.falls, skyHighTowers: G0.skies });
   if (k === 'toss') Object.assign(st, { level: G0.level, score: G0.score, foodCaught: G0.caught, badThingsOnHead: G0.bad, goldenApples: G0.golden, sootOnChild: G0.dirt.length, monsterParties: G0.parties, partyNow: !!G0.party, streak: G0.combo, childMood: G0.kidMoodT > 0 ? G0.kidMood : 'ok' });
@@ -2793,7 +3143,7 @@ function aiState(now) {
 function aiSystem() {
   const A = S.ai, sty = AI_STYLES[A.style] || AI_STYLES.cartoon;
   const lang = aiLang() === 'lt' ? 'Lithuanian – natural, simple, grammatically correct Lithuanian a young child understands (use the vocative case for names when addressing someone)' : 'English – simple words a young child understands';
-  const names = [pname(0)].concat(game && game.kind === 'birds' && game.everTwo ? [pname(1)] : []).join(' and ');
+  const names = [pname(0)].concat(game && ['birds', 'zoo', 'faces'].includes(game.kind) && game.everTwo ? [pname(1)] : []).join(' and ');
   return [
     `You are the live voice commentator of a body-movement game projected on a wall at home. Your persona: ${sty.persona}.`,
     `Speak ONLY in ${lang}.`,
@@ -3124,7 +3474,7 @@ const exitLegIcon = () => exitFeet() ? '🧍' : '🦵';
 const HANDS_MENU_MS = 1500;
 const EX = { t: 0, gap: 0, HOLD: 5, GRACE: 0.35 };
 function exitGesture(dt) {
-  const inGame = scene === 'play' || scene === 'count' || scene === 'paused' || scene === 'results' || scene === 'splash';
+  const inGame = scene === 'play' || scene === 'count' || scene === 'paused' || scene === 'splash';
   const on = inGame && !setOpen && !aiOpen && trackOn() && T.present && IN.lhUp && IN.rhUp && (exitFeet() ? !IN.legUp : IN.legUp);
   if (on) { EX.t += dt; EX.gap = 0; } else if (EX.t > 0 && (EX.gap += dt) > EX.GRACE) EX.t = 0;
   if (!inGame) EX.t = 0;
@@ -3154,7 +3504,7 @@ function drawStartHold() {                      // menu: progress bar while both
 }
 
 /* ---------------- who made each game, the loading screen before a game, and the "how to leave" hint ---------------- */
-const AUTHOR = { coop: 'Gediminas', pac: 'Gediminas' }, author = k => AUTHOR[k] || 'Ieva';
+const AUTHOR = { coop: 'Gediminas', pac: 'Gediminas', zoo: 'Gediminas', runner: 'Ieva & Pavel' }, author = k => AUTHOR[k] || 'Ieva';
 /* instead of a score: minutes of moving in each game climb through the ages */
 const AGES = [{ m: 0, i: '🪨', en: 'Stone Age', lt: 'Akmens amžius' }, { m: 5, i: '🥉', en: 'Bronze Age', lt: 'Bronzos amžius' }, { m: 15, i: '⚔️', en: 'Iron Age', lt: 'Geležies amžius' },
   { m: 30, i: '🏰', en: 'Castle Age', lt: 'Pilių amžius' }, { m: 60, i: '👑', en: 'Golden Age', lt: 'Aukso amžius' }, { m: 120, i: '🚀', en: 'Space Age', lt: 'Kosmoso amžius' }];
@@ -3171,7 +3521,7 @@ function recordActivity(G) {
   if (lastAct.up && scene === 'results') { setTimeout(SFX.power, 900); const A = ageOf(P.act[k]).a; speak(t('newAge') + ' ' + ageName(A), 'New age! ' + A.en); }
 }
 /* reset one game: three jumps in the menu, or R twice on the keyboard */
-const SCORE_KEYS = { eggs: ['eggBest', 'eggStars'], coop: ['coopBest', 'coopStars'], toss: ['tossBest', 'tossStars'], tower: ['towerBest', 'towerStars'], faces: ['facesBest', 'facesStars'], music: ['musicBest', 'musicStars'], birds: ['birdBest', 'birdStars'], pac: ['pacBest', 'pacStars', 'pacRound'] };
+const SCORE_KEYS = { zoo: ['zooBest', 'zooStars'], eggs: ['eggBest', 'eggStars'], coop: ['coopBest', 'coopStars'], toss: ['tossBest', 'tossStars'], tower: ['towerBest', 'towerStars'], faces: ['facesBest', 'facesStars'], music: ['musicBest', 'musicStars'], birds: ['birdBest', 'birdStars'], pac: ['pacBest', 'pacStars', 'pacRound'] };
 const RS = { n: 0, t: -1e9, kb: -1e9, done: -1e9, k: '' };
 function resetGame(k) {
   (SCORE_KEYS[k] || []).forEach(x => { P[x] = 0; }); if (k === 'runner') { P.stars = WORLDS.map(() => 0); P.world = 0; }
@@ -3188,17 +3538,18 @@ function drawResetHint() {
   for (let i = 0; i < 3; i++) { const k = i < RS.n; g.fillStyle = k ? '#ffeb3b' : 'rgba(255,255,255,.25)'; circ(W / 2 + (i - 1) * 70 * F, y + 48 * F, (k ? 22 : 16) * F); if (k) emoji('🦘', W / 2 + (i - 1) * 70 * F, y + 46 * F, 30 * F); }
   txt(t('resetHow') + ': ' + gameName(P.game), W / 2, y + 112 * F, 34 * F, '#fff', 'center', 800);
 }
-const byLine = k => (S.lang === 'lt' ? 'Sukūrė ' : 'by ') + author(k);
-const gameName = k => ({ runner: t('gameRunner'), eggs: t('gameEggs'), coop: t('gameCoop'), toss: t('gameToss'), tower: t('gameTower'), faces: t('gameFaces'), music: t('gameMusic'), birds: t('gameBirds'), pac: t('gamePac') })[k] || k;
-const GAME_ICON = { runner: '🏎️', eggs: '🐔', coop: '🥚', toss: '👹', tower: '🧱', faces: '🔥', music: '🎵', birds: '🐦', pac: '👻' };
+const byLine = k => S.lang === 'lt' ? 'Sukūrė ' + author(k).replace(' & ', ' ir ') : 'by ' + author(k);
+const gameName = k => ({ zoo: t('gameZoo'), runner: t('gameRunner'), eggs: t('gameEggs'), coop: t('gameCoop'), toss: t('gameToss'), tower: t('gameTower'), faces: t('gameFaces'), music: t('gameMusic'), birds: t('gameBirds'), pac: t('gamePac') })[k] || k;
+const GAME_ICON = { zoo: '🦒', runner: '🏎️', eggs: '🐔', coop: '🥚', toss: '👹', tower: '🧱', faces: '🔥', music: '🎵', birds: '🐦', pac: '👻' };
 const SPLASH_SEC = 4.5;
-const SPLASH_BG = { runner: ['#1565c0', '#4fc3f7'], eggs: ['#33691e', '#9ccc65'], coop: ['#5d4037', '#d4a24c'], toss: ['#4a148c', '#4db6ac'], tower: ['#bf360c', '#ffcc80'], faces: ['#b71c1c', '#1565c0'], music: ['#311b92', '#e91e63'], birds: ['#2e7d32', '#81d4fa'], pac: ['#000000', '#1a237e'] };
+const SPLASH_BG = { zoo: ['#2e7d32', '#ffca28'], runner: ['#1565c0', '#4fc3f7'], eggs: ['#33691e', '#9ccc65'], coop: ['#5d4037', '#d4a24c'], toss: ['#4a148c', '#4db6ac'], tower: ['#bf360c', '#ffcc80'], faces: ['#b71c1c', '#1565c0'], music: ['#311b92', '#e91e63'], birds: ['#2e7d32', '#81d4fa'], pac: ['#000000', '#1a237e'] };
 const SPLASH_LINES = {
   runner: { en: ['Pumping up the tyres…', 'Teaching the kart to beep…', 'Polishing the coins…'], lt: ['Pučiamos padangos…', 'Kartingas mokosi pypsėti…', 'Blizginamos monetos…'] },
   eggs: { en: ['Counting eggs: 1, 2, lots…', 'Hens are doing their warm-up…', 'Hiding the rotten eggs…'], lt: ['Skaičiuojam kiaušinius: 1, 2, daug…', 'Vištos daro mankštą…', 'Slepiami supuvę kiaušiniai…'] },
   coop: { en: ['Greasing the shelves…', 'Telling the hens to be nice…', 'Rolling eggs downhill…'], lt: ['Tepamos lentynos…', 'Prašom vištų būti geromis…', 'Kiaušiniai rieda žemyn…'] },
   toss: { en: ['Feeding the monster…', 'Washing the old boots…', 'Monster is stretching its arms…'], lt: ['Maitinamas monstras…', 'Skalbiami seni batai…', 'Monstras tampo rankas…'] },
   tower: { en: ['Wobbling the jelly…', 'Numbering the blocks…', 'Warming up the pudding…'], lt: ['Drebinama želė…', 'Numeruojamos kaladėlės…', 'Šildomas pudingas…'] },
+  zoo: { en: ['Waking up the animals…', 'Putting hats on the ducks…', 'Professor Owl is polishing his glasses…'], lt: ['Žadinami gyvūnai…', 'Antims dedamos skrybėlės…', 'Profesorė Pelėda valosi akinius…'] },
   faces: { en: ['Heating the lava…', 'Collecting tears in buckets…', 'Waking up the grumpy fire faces…'], lt: ['Kaitinama lava…', 'Ašaros renkamos į kibirus…', 'Žadinami pikti ugnies veidai…'] },
   music: { en: ['Tuning the invisible guitar…', 'Finding the drum sticks…', 'Warming up the audience…'], lt: ['Derinama nematoma gitara…', 'Ieškom būgnų lazdelių…', 'Šildoma publika…'] },
   birds: { en: ['Birds are finding their seats…', 'Bringing an umbrella…', 'Pigeons are eating breakfast…'], lt: ['Paukščiai ieško vietų…', 'Nešam skėtį…', 'Balandžiai pusryčiauja…'] },
@@ -3245,6 +3596,9 @@ function splashGag(k, u, now) {
     g.save(); g.translate(0, u * 2.2 - wtGround()); drawPudding2D({ x: u * 4.2, r: u * 1.4, h: u * 1.6, kind: 'jelly', s: 0 }, Math.sin(now / 50) * (fall ? 0.4 : 0.05), now); g.restore();
     const tp = u * 0.8; drawPuppet(defaultJoints({ lhUp: false, rhUp: false, sq: false, legUp: true, leg: 0.7, legSide: 'L' }, tp), -u * 2.5 + Math.sin(now / 120) * u * 0.15, u * 2.2 - 1.2 * tp, tp, { shirt: '#29b6f6' }, now, u * 2.2);
     if (ph > 0.75) txt(t('wtSplosh'), u * 4.2, -u * 1.2, u * 1.1, '#ff80ab', 'center', 900);
+  } else if (k === 'zoo') {
+    ['🦆', '🐖', '🦒', '🐸'].forEach((e, i) => { const x = ((s * 0.25 + i * 0.25) % 1) * u * 12 - u * 6, hop = Math.abs(Math.sin(now / 150 + i)) * u * 0.4; g.save(); g.translate(x, u * 1.4 - hop); g.scale(-1, 1); emoji(e, 0, 0, u * 1.3); g.restore(); if (i === 0) emoji('🎩', x - u * 0.15, u * 0.7 - hop, u * 0.6); });
+    const n = 1 + Math.floor(s * 0.8) % 5; g.fillStyle = '#fff'; circ(0, -u * 2.2, u * 1.2); txt(String(n), 0, -u * 2.15, u * 1.5, '#1a237e', 'center', 900); emoji('✋', u * 1.9, -u * 2.2, u * 1.1); emoji('🦉', -u * 2.2, -u * 2.2, u * 1.1);
   } else if (k === 'faces') {
     const b1 = Math.abs(Math.sin(now / 300)) * u * 0.8, b2 = Math.abs(Math.sin(now / 300 + 1.6)) * u * 0.8, meet = ph > 0.6;
     const x1 = meet ? lerp(-u * 2.6, -u * 0.9, Math.min(1, (ph - 0.6) * 8)) : -u * 2.6, x2 = meet ? lerp(u * 2.6, u * 0.9, Math.min(1, (ph - 0.6) * 8)) : u * 2.6;
@@ -3360,7 +3714,7 @@ function update(dt, now) {
           if (e === 'left') { P.game = GAMES[(gi - 1 + GAMES.length) % GAMES.length]; SFX.move(); persist(); RS.n = 0; }
           else if (e === 'right') { P.game = GAMES[(gi + 1) % GAMES.length]; SFX.move(); persist(); RS.n = 0; }
           else if (e === 'jump' && trackOn()) menuJump();
-          else if (e === 'hands') { if (P.game === 'runner') { menuLevel = 'worlds'; SFX.good(); } else if (P.game === 'eggs') startEggs(); else if (P.game === 'coop') startCoop(); else if (P.game === 'toss') startToss(); else if (P.game === 'tower') startTower(); else if (P.game === 'faces') startFaces(); else if (P.game === 'music') startMusic(); else if (P.game === 'birds') startBirds(); else startPac(); }
+          else if (e === 'hands') { if (P.game === 'runner') { menuLevel = 'worlds'; SFX.good(); } else startGame(P.game); }
         } else {
           if (e === 'left') { if (P.world === 0) { menuLevel = 'games'; SFX.move(); } else pickWorld(-1); }
           else if (e === 'right') pickWorld(1); else if (e === 'hands') tryStart();
@@ -3373,19 +3727,24 @@ function update(dt, now) {
       if (n < lastBeep && n >= 1 && n <= 3) { lastBeep = n; SFX.beep(); }
       if (countT <= 0) {
         scene = 'play'; SFX.go(); playT = 0;
-        if (!game.started) { game.started = true; const ik = game.kind === 'faces' ? 'introFaces' : game.kind === 'tower' ? 'introTower' : game.kind === 'toss' ? 'introToss' : game.kind === 'coop' ? 'introCoop' : game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : 'intro' + game.wi; showMsg(t(ik), 3); say(ik); }
+        if (!game.started) { game.started = true; const ik = game.kind === 'faces' ? 'introFaces' : game.kind === 'tower' ? 'introTower' : game.kind === 'toss' ? 'introToss' : game.kind === 'coop' ? 'introCoop' : game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : game.kind === 'zoo' ? 'introZoo' : 'intro' + game.wi; showMsg(t(ik), 3); say(ik); }
       }
       break;
     }
-    case 'play': if (setOpen) break; playT += dt; if (!trackOn() || T.present) game.activeT = (game.activeT || 0) + dt; if (game.kind === 'eggs') eggStep(dt, now, evs); else if (game.kind === 'coop') coopStep(dt, now, evs); else if (game.kind === 'toss') tossStep(dt, now, evs); else if (game.kind === 'tower') towerStep(dt, now, evs); else if (game.kind === 'faces') facesStep(dt, now, evs); else if (game.kind === 'music') musicStep(dt, now, evs); else if (game.kind === 'birds') birdStep(dt, now, evs); else if (game.kind === 'pac') pacStep(dt, now, evs); else stepGame(dt, now, evs); break;
+    case 'play': if (setOpen) break; playT += dt; if (!trackOn() || T.present) game.activeT = (game.activeT || 0) + dt; if (game.kind === 'eggs') eggStep(dt, now, evs); else if (game.kind === 'coop') coopStep(dt, now, evs); else if (game.kind === 'toss') tossStep(dt, now, evs); else if (game.kind === 'tower') towerStep(dt, now, evs); else if (game.kind === 'faces') facesStep(dt, now, evs); else if (game.kind === 'music') musicStep(dt, now, evs); else if (game.kind === 'birds') birdStep(dt, now, evs); else if (game.kind === 'pac') pacStep(dt, now, evs); else if (game.kind === 'zoo') zooStep(dt, now, evs); else stepGame(dt, now, evs); break;
     case 'paused':
       if (pauseReason === 'lost' && T.present && now - T.presentSince > 800) startCount();
       if (setOpen) break;
       for (const e of evs) if (e === 'hands') startCount();
       break;
     case 'results':
+      if (resT === 0) resArm = false;   // a hand still up from the game must come down before it can mean "menu"
       recordActivity(game); resT += dt;
-      if ((evs.includes('hands') && resT > 1.5) || resT > 30) toMenu();
+      if (!IN.lhUp && !IN.rhUp) resArm = true;
+      { const hm = resT > 1.5 ? menuHands(dt) : null;
+        if (resT > 1.5 && evs.includes('hands')) playAgain();
+        else if (resArm && (hm === 'left' || hm === 'right')) { SFX.move(); toMenu(); }
+        else if (resT > 60) toMenu(); }
       break;
   }
 }
@@ -3846,6 +4205,7 @@ function renderGame(now) {
   else if (G0.kind === 'music') { renderMusic(now); drawFrontCurtain(G0); }
   else if (G0.kind === 'birds') renderBirds(now);
   else if (G0.kind === 'pac') renderPac(now);
+  else if (G0.kind === 'zoo') renderZoo(now);
   else {
     if (!is3D()) { const near = drawWorld(G0.w, G0.dist, now, G0.objs); drawPlayer(now); near.forEach(it => it.f()); }
     drawRunnerRoad();
@@ -3866,7 +4226,7 @@ function renderGame(now) {
 }
 function renderResults(now) {
   const G0 = game;
-  if (!is3D()) { if (G0.kind === 'eggs') drawEggScene(now); else if (G0.kind === 'coop') drawCoopScene(now); else if (G0.kind === 'toss') { drawPlayroom(now); drawMonster(G0.mx, mtGround(), mtR(), G0.side, G0, now); } else if (G0.kind === 'faces') drawCanyon(G0, now); else if (G0.kind === 'tower') { drawKitchen2D(now); drawPudding2D(wtPud(-1), 0, now); drawPudding2D(wtPud(1), 0, now); } else if (G0.kind === 'music') drawStage(now); else if (G0.kind === 'birds') drawPark(now); else if (G0.kind === 'pac') drawMaze(G0, now); else drawWorld(G0.w, G0.dist + resT * 3, now, null); }
+  if (!is3D()) { if (G0.kind === 'eggs') drawEggScene(now); else if (G0.kind === 'coop') drawCoopScene(now); else if (G0.kind === 'toss') { drawPlayroom(now); drawMonster(G0.mx, mtGround(), mtR(), G0.side, G0, now); } else if (G0.kind === 'faces') drawCanyon(G0, now); else if (G0.kind === 'tower') { drawKitchen2D(now); drawPudding2D(wtPud(-1), 0, now); drawPudding2D(wtPud(1), 0, now); } else if (G0.kind === 'music') drawStage(now); else if (G0.kind === 'birds') drawPark(now); else if (G0.kind === 'pac') drawMaze(G0, now); else if (G0.kind === 'zoo') drawMeadow(now, null); else drawWorld(G0.w, G0.dist + resT * 3, now, null); }
   g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H);
   txt(t(G0.kind === 'music' ? 'concertOver' : G0.kind === 'runner' ? 'roundOver' : G0.kind === 'pac' ? 'pacAll' : 'gameOver'), W / 2, H * 0.16, 110 * F, '#fff', 'center', 900);
   for (let i = 0; i < 3; i++) {
@@ -3884,11 +4244,20 @@ function renderResults(now) {
   } else {
   recordActivity(G0);
   const A = lastAct && lastAct.k === G0.kind ? lastAct : { sec: G0.activeT || 0, before: actSec(G0.kind), after: actSec(G0.kind), mv: G0.mv || {} }, mv = A.mv || {}, steps = (mv.left || 0) + (mv.right || 0);
-  txt([`⏱ ${fmtMin(A.sec)}`, mv.jump ? `🦘 ${mv.jump}` : '', steps ? `👣 ${steps}` : '', mv.hands ? `🙌 ${mv.hands}` : '', resultData.faces ? `💨 ${resultData.faces.out}` : '', resultData.faces && resultData.faces.two ? '👥 2' : ''].filter(Boolean).join('     '), W / 2, H * 0.565, 46 * F, '#fff', 'center', 900);
+  txt([`⏱ ${fmtMin(A.sec)}`, mv.jump ? `🦘 ${mv.jump}` : '', steps ? `👣 ${steps}` : '', mv.hands ? `🙌 ${mv.hands}` : '', resultData.faces ? `💨 ${resultData.faces.out}` : '', resultData.faces && resultData.faces.two ? '👥 2' : '', resultData.zoo ? (resultData.zoo.two ? `🏆 ${resultData.zoo.scores[0]} : ${resultData.zoo.scores[1]}` : `🏆 ${resultData.zoo.scores[0]} : ${resultData.zoo.owl} 🦉`) : ''].filter(Boolean).join('     '), W / 2, H * 0.565, 46 * F, '#fff', 'center', 900);
   drawAgePanel(A, H * 0.615, now);
   }
   if (resultData.newWorld) txt('🔓 ' + WORLDS[G0.wi + 1].name[S.lang] + '!', W / 2, H * 0.8, 56 * F, '#69f0ae');
-  if (resT > 1.5) txt(trackOn() ? t('handsContinue') : 'Enter ⏎', W / 2, H * 0.88, 56 * F, '#fff');
+  if (resT > 1.5) drawResultChoices(now);
+}
+let RCHIT = [], resArm = false;   // tap targets of the results buttons; one-hand menu armed
+function drawResultChoices(now) {
+  const kb = !trackOn() && !touchDev(), y = H * 0.895, h = Math.max(52, 84 * F), gap = Math.max(14, 26 * F), fs = Math.max(22, 40 * F), pulse = 1 + 0.04 * Math.sin(now / 220);
+  const items = [[kb ? '⏎ Enter' : '🙌', t('again'), '#ffeb3b', '#2b1a00'], [kb ? 'Esc' : '✋', t('toMenuShort'), 'rgba(255,255,255,.16)', '#fff']]; RCHIT = [];
+  g.font = `900 ${fs}px system-ui,sans-serif`; const ws = items.map(([a, b]) => g.measureText(a + '  ' + b).width + 70 * F);
+  const k = Math.min(1, (W - 40 * F) / (ws[0] + ws[1] + gap)), tot = (ws[0] + ws[1] + gap) * k; let x = (W - tot) / 2;
+  items.forEach(([a, b, bg, col], i) => { const w = ws[i] * k, s0 = i ? 1 : pulse; g.save(); g.translate(x + w / 2, y); g.scale(s0, s0);
+    g.fillStyle = bg; rr(-w / 2, -h / 2, w, h, h / 2); txt(a + '  ' + b, 0, 2 * F, fs * k, col, 'center', 900); g.restore(); RCHIT.push({ x, y: y - h / 2, w, h, fn: i ? toMenu : playAgain }); x += w + gap * k; });
 }
 /* the age badge on the results screen: icon, name, and a bar that fills toward the next age */
 function drawAgePanel(A, y, now) {
@@ -4730,6 +5099,17 @@ function initThree(THREE) {
     const jel = add(new THREE.CylinderGeometry(0.35, 0.55, 0.7, 16), new THREE.MeshPhysicalMaterial({ color: 0xff3a5c, transmission: 0.6, roughness: 0.1, thickness: 0.5, clearcoat: 1 }), -0.9, 0.6, 0.3, b);
     add(sph(0.1), Mt(0xb0001a, { flatShading: false, roughness: 0.15 }), -0.9, 1.05, 0.3, b);
     I.anim = t => { const a = Math.sin(t * 2.2) * 0.07; bl.forEach((m, i) => { m.position.x = Math.sin(a * (i + 1) / 6) * 0.43 * i; m.rotation.z = -a * (i + 1) / 6; }); jel.scale.y = 1 + Math.sin(t * 9) * 0.04; jel.scale.x = jel.scale.z = 1 - Math.sin(t * 9) * 0.03; }; }
+  // how many?: a duck, a pig and a chick parade round a bush, a number sign keeps changing
+  { const I = island(0x7cb342), b = I.body; isl.zoo = I;
+    [[0, 0.9, -0.3, 0.55], [-0.45, 0.75, -0.1, 0.4], [0.45, 0.75, -0.15, 0.42]].forEach(([x, y, z, r]) => add(sph(r), Mt(0x2e7d32), x, y, z, b));
+    const mk = (body, head, beak) => { const a = grp(b, 0, 0.55, 0); add(sph(0.26), Mt(body), 0, 0, 0, a).scale.set(1.25, 0.9, 0.9); add(sph(0.16), Mt(head), 0.27, 0.2, 0, a);
+      const bk = add(cone(0.05, 0.13, 6), Mt(beak), 0.45, 0.2, 0, a); bk.rotation.z = -Math.PI / 2; add(sph(0.035), Mt(0x111111), 0.35, 0.28, 0.08, a); return a; };
+    const an = [mk(0xfff176, 0xfff176, 0xff9800), mk(0xf8bbd0, 0xf8bbd0, 0xf48fb1), mk(0xffffff, 0xffffff, 0xff9800)];
+    const hat = add(cyl(0.1, 0.1, 0.18, 10), Mt(0x212121), 0.27, 0.42, 0, an[0]);
+    const sign = grp(b, 1.35, 0.3, 0.6); add(cyl(0.04, 0.04, 1.1, 6), Mt(0x6d4c41), 0, 0.55, 0, sign); const board = add(box(0.7, 0.5, 0.06), Mt(0xffeb3b), 0, 1.25, 0, sign);
+    const dots = [0, 1, 2].map(i => add(sph(0.06), Mt(0x3e2723), -0.2 + i * 0.2, 1.25, 0.05, sign));
+    I.anim = t => { an.forEach((a, i) => { const u = t * 0.6 + i * 2.1; a.position.set(Math.cos(u) * 1.25, 0.55 + Math.abs(Math.sin(t * 7 + i)) * 0.12, Math.sin(u) * 0.9); a.rotation.y = -u - Math.PI / 2; });
+      const n = 1 + Math.floor(t * 0.8) % 3; dots.forEach((d, i) => { d.visible = i < n; }); board.rotation.y = Math.sin(t * 2) * 0.2; }; }
   // tears & embers: a fallen log over lava, a burning face and a crying face
   { const I = island(0x6d4c41), b = I.body; isl.faces = I;
     const lava = add(cyl(1.3, 1.3, 0.06, 24), Mt(0xff6d00, { emissive: 0xff3d00, emissiveIntensity: 0.6 }), 0, 0.3, 0, b);
@@ -6084,14 +6464,14 @@ function renderGameSelect(now) {
     if (sel) { g.strokeStyle = '#ffeb3b'; g.lineWidth = 8 * F; g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, 30 * F); g.stroke(); }
     if (id === 'runner') {
       drawKart(0, ch * 0.12, Math.min(cw * 0.5, ch * 0.45), 1, Math.sin(now / 250) * 0.04, now);
-      txt(t('gameRunner'), 0, ch * 0.3, 29 * F, '#fff', 'center', 900);
+      fitTxt(t('gameRunner'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'eggs') {
       drawHen(-cw * 0.08, -ch * 0.2, 60 * F, Math.sin(now / 60) * 0.12, false);
       drawEgg(cw * 0.12, -ch * 0.02 + ((now / 4) % (ch * 0.12)), 30 * F, 'white', 0, now);
       drawBasket(0, ch * 0.14, cw * 0.2, 3, now);
       drawChick(-cw * 0.3, ch * 0.24, 16 * F, 1, 0, now); drawEgg(-cw * 0.33, -ch * 0.05, 24 * F, 'spot', 0.3, now);
-      txt(t('gameEggs'), 0, ch * 0.3, 29 * F, '#fff', 'center', 900);
+      fitTxt(t('gameEggs'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'coop') {
       g.fillStyle = '#b08155'; [[-0.42, -0.3, -0.05, -0.2], [-0.42, -0.05, -0.05, 0.05]].forEach(([a, b0, c, d]) => { g.save(); g.beginPath(); g.moveTo(cw * a, ch * b0); g.lineTo(cw * c, ch * d); g.lineTo(cw * c, ch * d + 8 * F); g.lineTo(cw * a, ch * b0 + 8 * F); g.fill(); g.restore(); });
@@ -6099,27 +6479,33 @@ function renderGameSelect(now) {
       const k = (now / 1600) % 1; drawEgg(lerp(-cw * 0.36, -cw * 0.05, Math.min(1, k / 0.7)), k < 0.7 ? lerp(-ch * 0.3, -ch * 0.2, k / 0.7) - 14 * F : -ch * 0.2 + (k - 0.7) * ch * 0.5, 14 * F, 'white', k * 20, now);
       drawBasket(cw * 0.05, Math.sin(now / 700) > 0 ? -ch * 0.12 : ch * 0.1, cw * 0.14, 2, now, true);
       drawBigHen(cw * 0.25 + Math.sin(now / 400) * cw * 0.08, ch * 0.22, 40 * F, -1, now, true);
-      txt(t('gameCoop'), 0, ch * 0.3, 26 * F, '#fff', 'center', 900);
+      fitTxt(t('gameCoop'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'toss') {
       const R = ch * 0.17; drawMonster(-cw * 0.18, ch * 0.18, R, -1, { mood: Math.sin(now / 500) > 0 ? 'throw' : 'happy', throwT: ((now / 1000) % 1) * 0.35 }, now);
       const k = (now / 1300) % 1, ax = lerp(-cw * 0.05, cw * 0.3, k), ay = -ch * 0.05 - Math.sin(k * Math.PI) * ch * 0.35; emoji(k < 0.5 ? '🍎' : '🍌', ax, ay, 34 * F);
       const k2 = (now / 1300 + 0.5) % 1; emoji('🔥', lerp(-cw * 0.05, cw * 0.4, k2), -ch * 0.05 - Math.sin(k2 * Math.PI) * ch * 0.3, 30 * F);
       const tp = ch * 0.1; drawPuppet(defaultJoints({ lhUp: false, rhUp: false, sq: false }, tp), cw * 0.3, ch * 0.2 - 1.2 * tp, tp, { shirt: '#ff7043' }, now, ch * 0.2);
-      txt(t('gameToss'), 0, ch * 0.3, 26 * F, '#fff', 'center', 900);
+      fitTxt(t('gameToss'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'tower') {
       const bs = ch * 0.085, tl = Math.sin(now / 500) * 0.06;
       for (let i = 0; i < 5; i++) { const a = tl * (i + 1) / 5; wtBlock2D(cw * 0.08 + Math.sin(a) * bs * i, ch * 0.2 - bs * (i + 0.5), a, bs, i % 6, i + 1); }
       g.fillStyle = 'rgba(225,30,70,.85)'; g.beginPath(); g.moveTo(-cw * 0.36, ch * 0.2); g.lineTo(-cw * 0.33, ch * 0.08); g.lineTo(-cw * 0.25, ch * 0.02); g.lineTo(-cw * 0.17, ch * 0.08); g.lineTo(-cw * 0.14, ch * 0.2); g.fill();
       const tp = ch * 0.09; drawPuppet(defaultJoints({ lhUp: false, rhUp: false, sq: false, legUp: true, leg: 0.7, legSide: 'L' }, tp), -cw * 0.02 - cw * 0.12, ch * 0.2 - 1.2 * tp, tp, { shirt: '#29b6f6' }, now, ch * 0.2);
-      txt(t('gameTower'), 0, ch * 0.3, 26 * F, '#fff', 'center', 900);
+      fitTxt(t('gameTower'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
+      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+    } else if (id === 'zoo') {
+      g.fillStyle = '#7cb342'; rr(-cw * 0.44, ch * 0.08, cw * 0.88, ch * 0.12, 10 * F);
+      ['🦆', '🐖', '🦒', '🐸'].forEach((e, i) => { const x = -cw * 0.33 + ((now / 4000 + i * 0.25) % 1) * cw * 0.66, hop = Math.abs(Math.sin(now / 160 + i)) * 10 * F; g.save(); g.translate(x, ch * 0.04 - hop); g.scale(-1, 1); emoji(e, 0, 0, ch * 0.14); g.restore(); });
+      const n = 1 + Math.floor(now / 900) % 5; g.fillStyle = '#fff'; circ(0, -ch * 0.2, ch * 0.11); txt(String(n), 0, -ch * 0.195, ch * 0.15, '#1a237e', 'center', 900); emoji('✋', cw * 0.2, -ch * 0.2, ch * 0.12); emoji('🦉', -cw * 0.2, -ch * 0.2, ch * 0.12);
+      fitTxt(t('gameZoo'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'faces') {
       g.fillStyle = '#ff6d00'; rr(-cw * 0.42, ch * 0.1, cw * 0.84, ch * 0.09, 8 * F); g.fillStyle = '#6d4c41'; rr(-cw * 0.46, ch * 0.05, cw * 0.92, ch * 0.05, 6 * F);
       const R = Math.min(cw * 0.15, ch * 0.09); drawFace(-cw * 0.2, -ch * 0.2 + Math.sin(now / 300) * 8 * F, R, 'burn', now, { seed: 1 }); drawFace(cw * 0.2, -ch * 0.27 + Math.cos(now / 300) * 8 * F, R, 'cry', now, { seed: 2 });
       const tp = ch * 0.07, up = Math.sin(now / 400) > 0; drawPuppet(defaultJoints({ lhUp: up, rhUp: up, lh: 1, rh: 1, sq: false }, tp), Math.sin(now / 700) * cw * 0.2, ch * 0.05 - 1.2 * tp - 2 * F, tp, { shirt: '#43a047' }, now, ch * 0.05);
-      txt(t('gameFaces'), 0, ch * 0.3, 24 * F, '#fff', 'center', 900);
+      fitTxt(t('gameFaces'), 0, ch * 0.3, 24 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'pac') {
       const u = cw * 0.1; g.strokeStyle = '#448aff'; g.lineWidth = 5 * F; g.strokeRect(-cw * 0.38, -ch * 0.36, cw * 0.76, ch * 0.5);
@@ -6127,23 +6513,23 @@ function renderGameSelect(now) {
       g.fillStyle = '#ffccbc'; for (let i = 0; i < 4; i++) circ(-cw * 0.05 + i * u * 0.9, ch * 0.03, 4 * F);
       drawPacman(-cw * 0.2, ch * 0.03, u * 0.9, 0, now, true); drawGhost(cw * 0.25, -ch * 0.24, u * 0.85, '#ff5252', { dx: -1, dy: 0 }, false, now);
       g.fillStyle = '#00e676'; rr(cw * 0.3, ch * 0.0, u * 0.8, u * 1.2, 4 * F);
-      txt(t('gamePac'), 0, ch * 0.3, 29 * F, '#fff', 'center', 900);
+      fitTxt(t('gamePac'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else if (id === 'birds') {
       const tp = ch * 0.13, up = Math.sin(now / 260) > 0;
       drawPuppet(defaultJoints({ lhUp: up, rhUp: false, lh: 0.8, rh: 0, sq: false }, tp), cw * 0.12, ch * 0.2 - 1.2 * tp, tp, { shirt: '#00bfa5' }, now, ch * 0.2);
       drawBird({ type: 'pigeon', x: -cw * 0.2, y: -ch * 0.25 + (up ? -20 * F : 0), size: 30 * F, dir: 1, seed: 1, state: up ? 'flee' : 'warn', t: 0, sit: 1 }, now);
       emoji('💩', -cw * 0.25, ch * 0.17, 40 * F);
-      txt(t('gameBirds'), 0, ch * 0.3, 29 * F, '#fff', 'center', 900);
+      fitTxt(t('gameBirds'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     } else {
       const tp = ch * 0.15, up = Math.sin(now / 300) > 0;
       drawPuppet(defaultJoints({ lhUp: up, rhUp: !up, lh: 0.5, rh: 0.5, sq: false }, tp), 0, ch * 0.2 - 1.2 * tp, tp, null, now, ch * 0.2);
       txt('♪', -cw * 0.3, -ch * 0.25 + Math.sin(now / 200) * 10 * F, 60 * F, '#ff80ab'); txt('♫', cw * 0.3, -ch * 0.3 + Math.cos(now / 220) * 10 * F, 60 * F, '#80d8ff');
-      txt(t('gameMusic'), 0, ch * 0.3, 29 * F, '#fff', 'center', 900);
+      fitTxt(t('gameMusic'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
       txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
     }
-    txt(byLine(id), 0, ch * 0.47, 19 * F, 'rgba(255,255,255,.72)', 'center', 700);
+    fitTxt(byLine(id), 0, ch * 0.47, 19 * F, cw * 0.92, 'rgba(255,255,255,.72)', 700);
     g.restore();
   });
   txt(trackOn() ? t('playHint') : '← →  Enter ⏎   ·   R R – reset', W / 2, H * 0.81, 54 * F, '#fff');
@@ -6347,6 +6733,36 @@ function drawCamPreview(px, py, pw, ph) {
   g.fillStyle = 'rgba(0,0,0,.55)'; rr(px, py, pw, chH * 1.1, 0); fitTxt(trackOn() ? t('zoomHint') : (T.err ? t(T.err) : t('keyboard')), px + pw / 2, py + chH * 0.55, cfs * 0.9, pw * 0.94, trackOn() ? '#e0e0e0' : '#ff8a80', 600);
 }
 
+/* hand debug window (How Many? and Music Stage): what the hand model sees around each raised wrist, its 21 points and which fingers count */
+const HAND_BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+const FINGER_TIPS = [4, 8, 12, 16, 20], FINGER_ABBR = { en: ['T', 'I', 'M', 'R', 'L'], lt: ['N', 'R', 'V', 'B', 'M'] };
+function renderHandDebug(now) {
+  const G0 = game, lt = S.lang === 'lt', tiles = [];
+  if (G0.kind === 'zoo') G0.ps.forEach(p => { if (p.active || p.id === 0) ['L', 'R'].forEach(sd => tiles.push({ lab: (lt ? 'Ž' : 'P') + (p.id + 1) + ' · ' + (sd === 'L' ? (lt ? 'kairė' : 'left') : (lt ? 'dešinė' : 'right')), H0: p.hands[sd], up: p.hands[sd].up, col: p.shirt, val: sd === 'L' ? p.val : null })); });
+  else ['L', 'R'].forEach(sd => tiles.push({ lab: sd === 'L' ? (lt ? 'kairė' : 'left') : (lt ? 'dešinė' : 'right'), H0: HT[sd], up: true, col: '#80deea' }));
+  const n = tiles.length, ts = Math.min(210 * F, (W - 60 * F) / n - 14 * F, H * 0.32), pw = n * (ts + 14 * F) + 26 * F, ph = ts + 110 * F, x0 = (W - pw) / 2, y0 = H - ph - 14 * F;
+  g.fillStyle = 'rgba(5,5,20,.86)'; rr(x0, y0, pw, ph, 18 * F);
+  const st = HT.err ? (lt ? 'modelis neįkeltas' : 'model failed') : HT.lm ? (lt ? 'modelis paruoštas' : 'model ready') : (lt ? 'kraunama…' : 'loading…');
+  txt(`🖐 ${lt ? 'Rankų sekimas' : 'Hand tracking'} · ${st} · ${trackOn() ? T.fps + ' fps' : (lt ? 'be kameros' : 'no camera')} · D ✕`, x0 + 16 * F, y0 + 24 * F, 20 * F, HT.err ? '#ff8a80' : '#b2ff59', 'left', 800);
+  tiles.forEach((tl, i) => {
+    const x = x0 + 16 * F + i * (ts + 14 * F), y = y0 + 46 * F, D = tl.H0.dbg, fresh = D && now - D.t < 1500;
+    g.fillStyle = '#111'; g.fillRect(x, y, ts, ts); g.strokeStyle = tl.col; g.lineWidth = 3 * F; g.strokeRect(x, y, ts, ts);
+    txt(tl.lab, x + 6 * F, y + ts + 18 * F, 17 * F, tl.col, 'left', 800);
+    if (!tl.up) { g.fillStyle = '#fff'; g.globalAlpha = 0.35; emoji('✋', x + ts / 2, y + ts / 2 - 10 * F, ts * 0.35); g.globalAlpha = 1; txt(lt ? 'ranka nuleista' : 'hand down', x + ts / 2, y + ts * 0.78, 17 * F, '#90a4ae', 'center', 700); return; }
+    if (!fresh) { txt(HT.lm ? (lt ? 'ieškoma…' : 'looking…') : st, x + ts / 2, y + ts / 2, 18 * F, '#ffcc80', 'center', 700); return; }
+    const mir = S.mirror, X = v => x + (mir ? 1 - v : v) * ts, Y = v => y + v * ts;
+    g.save(); g.beginPath(); g.rect(x, y, ts, ts); g.clip(); if (mir) { g.translate(x + ts, y); g.scale(-1, 1); g.drawImage(D.cv, 0, 0, ts, ts); } else g.drawImage(D.cv, x, y, ts, ts); g.restore();
+    if (D.lm) {
+      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.5 * F; g.lineCap = 'round';
+      HAND_BONES.forEach(([a, b]) => { g.beginPath(); g.moveTo(X(D.lm[a].x), Y(D.lm[a].y)); g.lineTo(X(D.lm[b].x), Y(D.lm[b].y)); g.stroke(); });
+      D.lm.forEach((q, k) => { const tip = FINGER_TIPS.indexOf(k); g.fillStyle = tip < 0 ? '#40c4ff' : D.ext[tip] ? '#69f0ae' : '#ff5252'; circ(X(q.x), Y(q.y), (tip < 0 ? 3 : 6) * F); });
+      const cnt = D.ext.filter(Boolean).length; g.fillStyle = 'rgba(0,0,0,.6)'; circ(x + ts - 26 * F, y + 26 * F, 22 * F); txt(String(cnt), x + ts - 26 * F, y + 27 * F, 28 * F, '#ffeb3b', 'center', 900);
+      FINGER_ABBR[lt ? 'lt' : 'en'].forEach((a, k) => { const cx = x + 18 * F + k * 24 * F, cy = y + ts - 18 * F; g.fillStyle = D.ext[k] ? '#69f0ae' : 'rgba(255,82,82,.85)'; circ(cx, cy, 10 * F); txt(a, cx, cy + 1 * F, 13 * F, '#111', 'center', 900); });
+    } else { g.fillStyle = 'rgba(120,0,0,.45)'; g.fillRect(x, y, ts, ts); txt(lt ? 'ranka nerasta' : 'no hand found', x + ts / 2, y + ts / 2, 18 * F, '#fff', 'center', 800); }
+    txt(`${tl.H0.n >= 0 ? (lt ? 'skaito ' : 'reads ') + tl.H0.n : ''}  ${D.tries ? Math.round(D.hits / D.tries * 100) + '%' : ''}`, x + ts - 4 * F, y + ts + 18 * F, 16 * F, '#cfd8dc', 'right', 700);
+  });
+  if (G0.kind === 'zoo') { const tot = G0.ps.filter(p => p.active || p.id === 0).map(p => `${lt ? 'Ž' : 'P'}${p.id + 1} = ${p.val >= 0 ? p.val : '–'}`).join('   '); txt(tot, x0 + pw - 16 * F, y0 + 24 * F, 20 * F, '#ffeb3b', 'right', 900); }
+}
 function renderDebug(now) {
   const pw = 360 * F, ph = 270 * F, x0 = 20 * F, y0 = H - ph - 20 * F;
   g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(x0 - 6, y0 - 150 * F, 600 * F, ph + 156 * F);
@@ -6430,7 +6846,7 @@ function render(now) {
   else if (scene === 'results') renderResults(now);
   else if (game) renderGame(now);
   if (scene !== 'start' && scene !== 'loading' && scene !== 'calib') drawMini(now);
-  if (S.debug && !setOpen && !showHelp) renderDebug(now);
+  if (S.debug && !setOpen && !showHelp) { if (game && (game.kind === 'zoo' || game.kind === 'music') && (scene === 'play' || scene === 'count' || scene === 'paused')) renderHandDebug(now); else renderDebug(now); }
   drawExitHint();
   drawSubtitle();
   if (scene === 'menu') { drawResetHint(); drawStartHold(); }

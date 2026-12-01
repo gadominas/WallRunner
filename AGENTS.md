@@ -44,7 +44,7 @@ framework, bundler, or server requirement for a routine feature or fix.
   cap and existing smoothing/debouncing so slower devices and pose jitter do not
   cause repeated actions or large simulation jumps.
 - Load expensive features only when needed: three.js for non-2D graphics, Ultra
-  assets for Ultra, and hand tracking for Music Stage. Asset/model failures must
+  assets for Ultra, and hand tracking for Music Stage and How Many?. Asset/model failures must
   leave a usable fallback wherever the current implementation provides one.
 - Sound effects and music are synthesized with Web Audio. Preserve separate sound,
   background music, and voice settings and browser user-gesture audio startup.
@@ -62,6 +62,9 @@ framework, bundler, or server requirement for a routine feature or fix.
 - Hold both hands up for 1.5 seconds to start from the menu, with visible progress.
   Continue/resume/results actions also use the shared hands event; keep their
   scene-specific delays. Kart Runner has a world-selection step.
+- Results screens offer both hands = play the same game again (Kart Runner moves on
+  to a newly unlocked world) and one hand = menu, armed only after both hands were
+  down once; Enter/Esc and taps do the same, and 60 s idle returns to the menu.
 - To exit a game, hold both hands up plus one leg lifted for 5 seconds. **Wobbly
   Tower is the exception: both hands up with both feet down**, because balancing
   on one leg is its main action. Preserve the countdown ring and short jitter
@@ -114,23 +117,25 @@ framework, bundler, or server requirement for a routine feature or fix.
 ## Game identity and exceptions
 
 Keep the current newest-first order and credits consistent across menu, website,
-and documentation. A saved selection can reopen a different game; a new save
-defaults to Tears & Embers.
+and documentation. The menu always opens on the newest game (`GAMES[0]`, currently
+How Many?).
 
 | ID | Game | Core interaction / exception | Author |
 | --- | --- | --- | --- |
+| `zoo` | How Many? | Count the parading animals and show the number with fingers (hand tracking); 1 player vs. Professor Owl or 2 players race; 🖐/`D` hand debug window | Gediminas |
 | `faces` | Tears & Embers | Carry crying faces to extinguish fire over lava; 1–2 players share lava and score | Ieva |
 | `tower` | Wobbly Tower | Balance on one leg to stack blocks; foot down collapses the tower; special exit pose above | Ieva |
 | `toss` | Monster Toss | Catch food with the head, dodge hazards; both hands trigger a throwing burst | Ieva |
 | `coop` | Coop Chaos | Step to a side, hands high/low select the shelf; jump to shoo chasing hens | Gediminas |
-| `runner` | Kart Runner | Step to steer, jump logs, squat under bars; ten worlds teach steps, jumps, squats, lane holds, directional hand tools (worlds 5–10) and combinations; optional maths gates | Ieva |
+| `runner` | Kart Runner | Step to steer, jump logs, squat under bars; ten worlds teach steps, jumps, squats, lane holds, raise-either-hand overhead bonuses (worlds 5–10) and combinations; powers, debris, bubble puddles; optional maths gates | Ieva; Kart Runner 2.0 by Pavel |
 | `eggs` | Egg Catch | Move the overhead basket under eggs; jump raises it; special eggs change play | Ieva |
 | `music` | Music Stage | Position, hands, fingers, legs, jumps, and squats make music; opening curtains/applause | Ieva |
 | `birds` | Shoo, Birds! | Touch birds with hands; 1–2 players with separate puppets and scores | Ieva |
 | `pac` | Pac-Maze | Absolute directions: both hands up = up, leg raised = down, left/right hand = left/right | Gediminas |
 
 Preserve automatic second-player joining/leaving and player identity in Tears &
-Embers and Shoo, Birds! Do not assume all games support two players. Preserve
+Embers and Shoo, Birds!, and the 1/2-player choice in How Many? (player 1 is the
+child on the left of the screen). Do not assume all games support two players. Preserve
 Ieva's notebook story and image when editing Tears & Embers presentation.
 
 ## Graphics, mobile, and privacy
@@ -141,7 +146,7 @@ Ieva's notebook story and image when editing Tears & Embers presentation.
 - Phones/tablets use a still tile menu: first tap selects, second tap plays. They
   default to 2D without downloading three.js; stronger devices can opt into 3D.
   `?mobile=1` and `?mobile=0` force the layout for checking it.
-- Tears & Embers, Coop Chaos, and Pac-Maze remain flat 2D games; Ultra adds photo
+- How Many?, Tears & Embers, Coop Chaos, and Pac-Maze remain flat 2D games; Ultra adds photo
   textures to their drawings. Other games have optional 3D scenes. Preserve a
   complete 2D experience when adding visuals.
 - Keep local assets and their CC0 attribution records intact. Ultra realism is

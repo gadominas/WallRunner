@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wall Runner – play with your whole body</title>
-<meta name="description" content="Nine games for kids, controlled by body movement through a phone or laptop camera. Runs in the browser, no controller, no install.">
+<meta name="description" content="Ten games for kids, controlled by body movement through a phone or laptop camera. Runs in the browser, no controller, no install.">
 <meta property="og:title" content="Wall Runner – play with your whole body">
-<meta property="og:description" content="Nine games for kids, controlled by body movement through a phone or laptop camera. No controller, no install.">
+<meta property="og:description" content="Ten games for kids, controlled by body movement through a phone or laptop camera. No controller, no install.">
 <meta property="og:image" content="https://gadominas.github.io/WallRunner/assets/screens/title.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -183,6 +183,51 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 @media (max-width: 640px) { .ux-pick { flex-wrap: nowrap; overflow-x: auto; margin: -14px -18px 18px; padding: 4px 18px 10px; scrollbar-width: none; } .ux-pick button { flex: none; } }
 @media (max-width: 520px) { .levels { grid-template-columns: 1fr; } .cmp .knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; font-size: 18px; } .cmp .lab { font-size: 13px; top: 10px; } }
 
+/* ---------- Kart Runner 2.0 spotlight + Pavel's first contribution ---------- */
+#kart { background: radial-gradient(900px 500px at 85% 10%, rgba(105,240,174,.16), transparent 60%), radial-gradient(800px 500px at 0% 90%, rgba(128,216,255,.12), transparent 60%), repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 22px, transparent 22px 44px); overflow: hidden; }
+#kart .flag { position: absolute; inset: 0 0 auto; height: 14px; background: conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0) 0 0 / 28px 14px; opacity: .55; }
+.thanks { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; padding: 22px 26px; margin: 6px 0 40px; border-radius: var(--r); background: linear-gradient(120deg, #ff80ab, #ffd23f 45%, #69f0ae); color: #24123f; box-shadow: 0 20px 60px rgba(255,128,171,.25); overflow: hidden; }
+.thanks::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transform: translateX(-100%); animation: shine 4.5s ease-in-out infinite 1s; pointer-events: none; }
+@keyframes shine { 40%, 100% { transform: translateX(100%); } }
+.thanks .party { font-size: 58px; display: inline-block; animation: wiggle 2.2s ease-in-out infinite; }
+.thanks h3 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.1; }
+.thanks p { font-size: 16.5px; font-weight: 700; margin-top: 4px; color: #3b2160; }
+.thanks a.btn { background: #24123f; color: #fff; box-shadow: 0 4px 0 #000; white-space: nowrap; }
+.thanks .conf { position: absolute; top: -20px; font-size: 20px; animation: confetti var(--t, 4s) linear infinite var(--d, 0s); pointer-events: none; }
+@keyframes confetti { to { transform: translateY(160px) rotate(540deg); opacity: 0; } }
+.kart-top { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center; }
+.kart-top .shot { position: relative; border-radius: var(--r); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 3px #69f0ae; cursor: zoom-in; transform: rotate(-1deg); transition: transform .4s; }
+.kart-top .shot:hover { transform: rotate(0) scale(1.02); }
+.kart-top .shot img { display: block; width: 100%; }
+.kart-top .stamp { position: absolute; top: 16px; right: 16px; background: #ff5252; color: #fff; font: 700 17px Fredoka, sans-serif; padding: 6px 16px; border-radius: 999px; transform: rotate(6deg); box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+.kart-top h3 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; margin-bottom: 10px; }
+.kart-top p { color: var(--mute); font-size: 17px; margin-bottom: 16px; }
+#kart .facts { --c: #69f0ae; }
+.worlds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 46px 0 14px; counter-reset: w; }
+.wt { position: relative; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 16 / 10; cursor: zoom-in; box-shadow: 0 10px 26px rgba(0,0,0,.4); transition: transform .25s; }
+.wt:hover { transform: translateY(-6px) rotate(-1deg); }
+.wt img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.wt:hover img { transform: scale(1.1); }
+.wt figcaption { position: absolute; inset: auto 0 0; padding: 26px 10px 8px; background: linear-gradient(transparent, rgba(10,5,30,.88)); font: 600 15px Fredoka, sans-serif; line-height: 1.2; }
+.wt figcaption small { display: block; font: 700 12.5px Nunito, sans-serif; color: #b9f6ca; }
+.wt::before { counter-increment: w; content: counter(w); position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--sun); color: #2b1a00; font: 700 15px Fredoka, sans-serif; display: grid; place-items: center; z-index: 1; box-shadow: 0 3px 0 #c99a00; }
+.wnote { color: var(--mute); font-size: 15.5px; margin-bottom: 40px; }
+.kfeat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.kf { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: var(--r); overflow: hidden; transition: transform .25s; }
+.kf:hover { transform: translateY(-6px) rotate(.4deg); }
+.kf .shot { aspect-ratio: 16 / 9; overflow: hidden; cursor: zoom-in; background: #000; }
+.kf .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.kf:hover .shot img { transform: scale(1.06); }
+.kf .b { padding: 18px 22px 22px; }
+.kf h3 { font-size: 22px; margin-bottom: 4px; }
+.kf p { color: var(--mute); font-size: 15px; }
+.kf { display: flex; flex-direction: column; }
+.kf .pw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 22px 22px; margin-top: auto; }
+.pw div { background: rgba(255,255,255,.07); border-radius: 14px; padding: 10px; font-size: 13.5px; color: var(--mute); }
+.pw b { display: block; color: #fff; font: 600 16px Fredoka, sans-serif; }
+@media (max-width: 1080px) { .kart-top { grid-template-columns: 1fr; } .worlds { grid-template-columns: repeat(3, 1fr); } .kfeat { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .thanks { grid-template-columns: 1fr; text-align: center; padding: 22px 18px; } .worlds { grid-template-columns: 1fr 1fr; } .kfeat { grid-template-columns: 1fr; } }
+
 /* ---------- AI ---------- */
 .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .f { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: var(--r); padding: 28px; transition: transform .25s; }
@@ -248,16 +293,16 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 <div id="sky"></div>
 <nav id="nav"><div class="wrap">
   <a class="logo" href="#"><span class="run">🏃</span> Wall Runner</a>
-  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
+  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#kart">Kart 2.0 🏁</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
   <a class="btn sm" href="play/">▶ Play</a>
 </div></nav>
 
 <header class="hero"><div class="wrap">
   <div>
     <h1 class="title">WALL RUNNER<span class="sub1">Your kid is the controller.</span></h1>
-    <p class="lead">Nine games played with the whole body: step, jump, raise your hands, stand on one leg, even wiggle your fingers. Play on a phone or a laptop with a front camera, or project it onto a wall. Nothing to install.</p>
+    <p class="lead">Ten games played with the whole body: step, jump, raise your hands, stand on one leg, even count with your fingers. Play on a phone or a laptop with a front camera, or project it onto a wall. Nothing to install.</p>
     <div class="cta"><a class="btn pulse" href="play/">▶ Play now</a><a class="btn ghost" href="#games">See the games</a></div>
-    <div class="chips"><span class="chip" style="--i:0">🎮 9 games</span><span class="chip" style="--i:1">👫 2 players</span><span class="chip" style="--i:2">✨ 2D · 3D · Ultra</span><span class="chip" style="--i:3">📱 works on phones</span><span class="chip" style="--i:4">🤖 AI commentator</span><span class="chip" style="--i:5">🎼 AI melodies</span><span class="chip" style="--i:6">🇱🇹 / 🇬🇧</span></div>
+    <div class="chips"><span class="chip" style="--i:0">🎮 10 games</span><span class="chip" style="--i:1">👫 2 players</span><span class="chip" style="--i:2">✨ 2D · 3D · Ultra</span><span class="chip" style="--i:3">📱 works on phones</span><span class="chip" style="--i:4">🤖 AI commentator</span><span class="chip" style="--i:5">🎼 AI melodies</span><span class="chip" style="--i:6">🇱🇹 / 🇬🇧</span></div>
   </div>
   <div class="tv">
     <span class="floaty" style="left:-26px;top:-34px;--t:5s;--a:-10deg">🔥</span>
@@ -283,17 +328,17 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 </div></section>
 
 <section id="games"><div class="wrap">
-  <h2 class="reveal">Nine games <span class="em">🎮</span></h2>
+  <h2 class="reveal">Ten games <span class="em">🎮</span></h2>
   <p class="sub reveal">Each game uses different moves, so a session becomes a proper workout without anybody noticing. Newest first — and every game shows who made it.</p>
   <div class="filters reveal" id="filters">
-    <button class="on" data-f="all">✨ All</button><button data-f="balance">🧘 Balance</button><button data-f="catch">🧺 Catch</button><button data-f="move">🏃 Run &amp; jump</button><button data-f="music">🎵 Music</button><button data-f="two">👫 2 players</button><button data-f="ieva">✏️ by Ieva</button><button data-f="gediminas">✏️ by Gediminas</button>
+    <button class="on" data-f="all">✨ All</button><button data-f="balance">🧘 Balance</button><button data-f="catch">🧺 Catch</button><button data-f="move">🏃 Run &amp; jump</button><button data-f="music">🎵 Music</button><button data-f="count">🔢 Counting</button><button data-f="two">👫 2 players</button><button data-f="ieva">✏️ by Ieva</button><button data-f="gediminas">✏️ by Gediminas</button>
   </div>
 
   <div class="grid" id="grid">
     <article class="card featured reveal" style="--c:#ff7043" data-tags="balance catch two ieva">
       <div class="shot zoom"><img src="assets/screens/faces.png" alt="A child on a fallen log over a lava canyon holding up a crying face, with burning faces falling around"></div><span class="badge">🔥</span>
       <div class="body">
-        <div class="meta"><span class="new">NEW</span><span class="tag">Balance · 1–2 players</span><span class="by">✏️ by Ieva</span></div>
+        <div class="meta"><span class="tag">Balance · 1–2 players</span><span class="by">✏️ by Ieva</span></div>
         <h3>Tears &amp; Embers</h3>
         <p>Run along a fallen log over a lava canyon while fire faces and crying faces rain from the sky. Every fire face that falls in makes the lava rise. Fire is too hot to touch — catch a crying face first, then carry it into the fire faces to put them out with a huge <b>TSSSS</b>. Catch more crying faces to make yours bigger; mushrooms make you big, potions make you tiny, ice cools the lava — but don’t catch the hot chili! Play alone or <b>two together</b>: a second child just steps into the picture.</p>
         <div class="facts"><div><b>3</b><span>minutes of lava</span></div><div><b>1–2</b><span>kids together</span></div><div><b>5</b><span>magic items 🍄🧪🧊🐌🌶️</span></div><div><b>💦</b><span>TSSSS!</span></div></div>
@@ -304,6 +349,13 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <div class="photo zoom"><img src="assets/story/tears-embers-notebook.jpg" alt="Ieva drawing Tears &amp; Embers in her notebook: faces on a fallen log over the lava, with a list of words"></div>
         <p><b>📓 The story.</b> Ieva designed this game herself, in her notebook with a green marker. On one page she drew faces sitting on a fallen log over a pit marked <i>LAVA</i>; on the other she wrote the words of the game in Lithuanian — <i>DEGA</i> (it burns), <i>GESINA</i> (puts it out), <i>VERKETS</i> (crying) and <i>LAVA</i> — and signed it <i>IEVA</i>. The burning faces, the crying faces and the log over the lava all come straight from that page.</p>
       </div>
+    </article>
+
+    <article class="card reveal" style="--c:#7cb342" data-tags="count two gediminas">
+      <div class="shot zoom"><img src="assets/screens/zoo.png" alt="Animals in top hats parading across a meadow while two score panels wait for the answer" loading="lazy"></div><span class="badge">🦒</span>
+      <div class="body"><div class="meta"><span class="new">NEW</span><span class="tag">Counting · 1–2 players</span><span class="by">✏️ by Gediminas</span></div><h3>How Many?</h3>
+        <p>Funny animals parade across a meadow — some in top hats, some hiding behind a bush, one sneezes. Then the question: how many ducks? How many hats? Show the number <b>with your fingers</b> — the first right answer wins. Pick 1 player and race Professor Owl, who gets quicker as you get better, or 2 players and race each other. A hand debug window shows the tracked fingers live. The AI invents tricky rounds and cheers.</p>
+        <ul class="moves"><li>👀 <b>Count</b> the animals</li><li>🖐️ <b>Show fingers</b> 1–10</li><li>👫 <b>Race</b> a friend or the Owl</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ff5a78" data-tags="balance ieva">
@@ -329,9 +381,9 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 
     <article class="card reveal" style="--c:#69f0ae" data-tags="move ieva">
       <div class="shot zoom"><img src="assets/screens/runner.png" alt="Kart runner game in 3D" loading="lazy"></div><span class="badge">🏎️</span>
-      <div class="body"><div class="meta"><span class="tag">Kart runner</span><span class="by">✏️ by Ieva</span></div><h3>Kart Runner</h3>
-        <p>Race a kart through ten worlds — meadow, forest, snow, candy city, space, desert dunes, pirate bay, coral reef, mushroom valley and crystal cavern. Dodge hay bales and logs as your seated driver leans into turns, ducks and bounces on jumps, with a playful jolt and stars on obstacle hits. Logs splinter, rocks shatter and other obstacles burst into bouncing pieces. Collect coins and stars to unlock the next world. Pick up Balloon Rescue, Rainbow Road, Mega Jump and Ghost Kart powers, alongside turbo, shield and magnet. Each world teaches a new movement: stepping, jumping, squatting, active left/right lane changes and combinations. After practice, denser sequences combine repeated steps, jumps and squats as each skill is introduced. Worlds 5–10 add overhead coins, shields, bubbles and treasure: just raise either hand to collect, with no aiming or matching. A small side hint appears every other pattern. Your driver follows hand direction and height in every world. Try two forgiving practice patterns first; missed hand bonuses cost no hearts. Optional maths gates for school kids.</p>
-        <ul class="moves"><li>↔ <b>Step</b> to change lanes with gentle momentum</li><li>⤴ <b>Jump</b> over logs</li><li>⤵ <b>Squat</b> under bars</li><li>✋ <b>Aim, pull and sweep</b> for bonuses</li></ul></div>
+      <div class="body"><div class="meta"><span class="tag">Kart runner</span><span class="by">✏️ by Ieva · 🛠️ Pavel</span><span class="new">2.0</span></div><h3>Kart Runner</h3>
+        <p>Race a kart through ten worlds, from a meadow road to a crystal cavern. Dodge hay bales and logs, grab Rainbow Road, Ghost Kart and Mega Jump powers, and collect stars to unlock the next world. Optional maths gates for school kids. <a href="#kart">What’s new in 2.0 ↓</a></p>
+        <ul class="moves"><li>↔ <b>Step</b> to change lanes</li><li>⤴ <b>Jump</b> over logs</li><li>⤵ <b>Squat</b> under bars</li><li>✋ <b>Raise a hand</b> for bonuses</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ffd23f" data-tags="catch move ieva">
@@ -361,6 +413,58 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <p>Guide Pac through three mazes to the exit, collecting dots and fruit. Directions are absolute — up is always up — so it works for kids who don’t think in “turn left” yet.</p>
         <ul class="moves"><li>🙌 <b>Both hands</b> → up</li><li>🦵 <b>Leg</b> → down</li><li>🫲 <b>Left</b> · <b>right</b> 🫱</li></ul></div>
     </article>
+  </div>
+</div></section>
+
+<section id="kart"><div class="flag" aria-hidden="true"></div><div class="wrap">
+  <h2 class="reveal">Kart Runner 2.0 <span class="em">🏁</span></h2>
+  <p class="sub reveal">Twice the worlds, new powers, things that go <i>crunch</i> and a driver who actually drives.</p>
+
+  <div class="thanks reveal" id="thanks">
+    <span class="party" aria-hidden="true">🎉</span>
+    <div><h3>Pavel’s first contribution!</h3>
+      <p>Pull request #1 — Wall Runner’s first ever — took Ieva’s Kart Runner from five worlds to ten and gave it powers, crunchy crashes and a lot more body movement. Thank you, Pavel! 🏎️💨</p></div>
+    <a class="btn sm" href="https://github.com/gadominas/WallRunner/pull/1">See PR #1 ↗</a>
+  </div>
+
+  <div class="kart-top">
+    <div class="shot zoom reveal"><img src="assets/screens/runner.png" alt="Mega Jump in the Crystal Cavern: the kart flies over a rock on a rainbow trail"><span class="stamp">10 worlds!</span></div>
+    <div class="reveal" style="--dl:.1s">
+      <h3>Every world teaches one new move</h3>
+      <p>Each world opens with a short demo and two forgiving practice runs, then mixes the new move with everything learned before: step → jump → step → squat, with time to land in between. From world 5 on, raise either hand to grab coins, shields, bubbles and treasure overhead — no aiming, and a missed bonus never costs a heart.</p>
+      <div class="facts"><div><b>10</b><span>worlds</span></div><div><b>7</b><span>powers</span></div><div><b>4</b><span>moves</span></div><div><b>2</b><span>practice runs</span></div></div>
+      <ul class="moves" style="margin-top:0"><li>↔ <b>Step</b> to steer</li><li>⤴ <b>Jump</b> logs</li><li>⤵ <b>Squat</b> under bars</li><li>✋ <b>Raise a hand</b> for bonuses</li></ul>
+    </div>
+  </div>
+
+  <div class="worlds">
+      <figure class="wt zoom reveal" style="--dl:0.00s"><img src="assets/screens/kart/world0.jpg" alt="Kart Runner world 1: Meadow Road" loading="lazy"><figcaption>Meadow Road<small>↔ step into the coin lane</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.06s"><img src="assets/screens/kart/world1.jpg" alt="Kart Runner world 2: Forest Trail" loading="lazy"><figcaption>Forest Trail<small>⤴ jump the logs</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.12s"><img src="assets/screens/kart/world2.jpg" alt="Kart Runner world 3: Snow Peak" loading="lazy"><figcaption>Snow Peak<small>⤵ squat under branches</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.18s"><img src="assets/screens/kart/world3.jpg" alt="Kart Runner world 4: Candy City" loading="lazy"><figcaption>Candy City<small>↔ ⤴ step, then jump</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.24s"><img src="assets/screens/kart/world4.jpg" alt="Kart Runner world 5: Space Track" loading="lazy"><figcaption>Space Track<small>✋ raise a hand for coins</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.00s"><img src="assets/screens/kart/world5.jpg" alt="Kart Runner world 6: Desert Dunes" loading="lazy"><figcaption>Desert Dunes<small>🛡️ grab a shield overhead</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.06s"><img src="assets/screens/kart/world6.jpg" alt="Kart Runner world 7: Pirate Bay" loading="lazy"><figcaption>Pirate Bay<small>🏴‍☠️ open the treasure gate</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.12s"><img src="assets/screens/kart/world7.jpg" alt="Kart Runner world 8: Coral Reef" loading="lazy"><figcaption>Coral Reef<small>🫧 pop the bubbles</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.18s"><img src="assets/screens/kart/world8.jpg" alt="Kart Runner world 9: Mushroom Valley" loading="lazy"><figcaption>Mushroom Valley<small>🍄 all the moves together</small></figcaption></figure>
+      <figure class="wt zoom reveal" style="--dl:0.24s"><img src="assets/screens/kart/world9.jpg" alt="Kart Runner world 10: Crystal Cavern" loading="lazy"><figcaption>Crystal Cavern<small>💎 the grand finale</small></figcaption></figure>
+  </div>
+  <p class="wnote reveal">Collect 6 stars in a world to unlock the next one. Keyboard: arrows steer, <kbd>Space</kbd> jumps, <kbd>↓</kbd> squats, <kbd>Q</kbd>/<kbd>E</kbd> raise a hand.</p>
+
+  <div class="kfeat">
+    <article class="kf reveal"><div class="shot zoom"><img src="assets/screens/runner-tools.png" alt="Rainbow Road power: the kart rides a rainbow above the obstacles in Candy City" loading="lazy"></div>
+      <div class="b"><h3>🌈 New powers</h3><p>Drive into a floating bubble to grab one. Rainbow Road lifts you above the obstacles onto a trail of bonus coins.</p></div>
+      <div class="pw"><div><b>🎈 Balloon</b>saves one crash</div><div><b>🌈 Rainbow</b>ride above it all</div><div><b>🦘 Mega Jump</b>soar for 3 s</div><div><b>⚡ + turbo</b>shield &amp; magnet</div></div></article>
+    <article class="kf reveal" style="--dl:.1s"><div class="shot zoom"><img src="assets/screens/runner-ghost.png" alt="Ghost Kart: a see-through kart in Pirate Bay" loading="lazy"></div>
+      <div class="b"><h3>👻 Ghost Kart</h3><p>Turn see-through and pass straight through logs and crates — but maths gates still need the right lane.</p></div></article>
+    <article class="kf reveal" style="--dl:.2s"><div class="shot zoom"><img src="assets/screens/runner-movements.png" alt="Mushroom Valley starts with its lesson: all the moves together" loading="lazy"></div>
+      <div class="b"><h3>🎓 Learn as you go</h3><p>Every world starts by showing its new move, then two practice runs where crashing only says “try again”. Speed stays the same — combinations bring the challenge.</p></div></article>
+    <article class="kf reveal"><div class="shot zoom"><img src="assets/screens/runner-breakage.png" alt="An ice block shatters into chips in Snow Peak" loading="lazy"></div>
+      <div class="b"><h3>💥 Crunchy crashes</h3><p>Logs splinter, rocks shatter, hay flies and ice chips bounce. The kart jolts, the driver sees stars — then you’re straight back in the race.</p></div></article>
+    <article class="kf reveal" style="--dl:.1s"><div class="shot zoom"><img src="assets/screens/runner-surprises.png" alt="The driver with a bubble beard after splashing through a puddle" loading="lazy"></div>
+      <div class="b"><h3>🫧 Bubble puddles</h3><p>Jump over the puddle — or splash right through it and wear a bubble beard. It never costs a heart.</p></div></article>
+    <article class="kf reveal" style="--dl:.2s"><div class="shot zoom"><img src="assets/screens/runner-hands.png" alt="Raising a hand in Space Track collects an overhead bonus, +5" loading="lazy"></div>
+      <div class="b"><h3>✋ Hands up!</h3><p>Overhead coins, shields and treasure: raise either hand and it’s yours. The seated driver copies your arms, leans into turns and ducks when you squat.</p></div></article>
   </div>
 </div></section>
 
@@ -429,7 +533,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
     <details class="reveal"><summary>What hardware do I need?</summary><p>A recent phone or tablet, or any laptop from the last few years with a front-facing camera — that’s enough. A projector or TV and an external webcam are optional. About 3–4 m of free floor is ideal.</p></details>
     <details class="reveal"><summary>The player isn’t detected or moves feel off</summary><p>Make sure the whole body (head to feet) is in the camera view and the room is lit. Press <kbd>C</kbd> to recalibrate, or <kbd>A</kbd> to zoom and move the camera frame. The mini skeleton (<kbd>B</kbd>) shows what the camera sees.</p></details>
     <details class="reveal"><summary>Can two kids play?</summary><p>Yes — in Tears &amp; Embers two kids play together on the same log, and in Shoo, Birds! two players compete with their own scores. The other games follow one player at a time.</p></details>
-    <details class="reveal"><summary>How do kids leave a game?</summary><p>Both hands up and one leg lifted for 5 seconds (in Wobbly Tower: both hands up with both feet down). On a keyboard, press <kbd>Esc</kbd>.</p></details>
+    <details class="reveal"><summary>How do kids leave a game?</summary><p>Both hands up and one leg lifted for 5 seconds (in Wobbly Tower: both hands up with both feet down). On a keyboard, press <kbd>Esc</kbd>. When a game ends, <b>both hands up</b> plays it again and <b>one hand up</b> goes back to the menu (or tap the buttons).</p></details>
     <details class="reveal"><summary>Can it look even better?</summary><p>Yes — ⚙ settings → Graphics: <b>2D</b>, <b>Good 3D</b> or <b>Ultra ✨</b> (photo textures, real skies and room light, soft shadows, ambient occlusion and glow — see the slider above). On <b>Auto</b> the game measures the frame rate and picks the best level your computer can keep smooth.</p></details>
     <details class="reveal"><summary>Does it cost anything?</summary><p>The game is free. The optional AI features use your own OpenAI API key and cost a few cents per session.</p></details>
   </div>
@@ -442,7 +546,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   <a class="btn pulse" href="play/">▶ Play Wall Runner</a>
 </div></section>
 
-<footer><div class="wrap"><span>🏃 Wall Runner · games by Ieva &amp; Gediminas · made for kids who won’t sit still</span><span><a href="https://github.com/gadominas/WallRunner">Source on GitHub</a> · three.js · MediaPipe</span></div></footer>
+<footer><div class="wrap"><span>🏃 Wall Runner · games by Ieva &amp; Gediminas · Kart Runner 2.0 with Pavel · made for kids who won’t sit still</span><span><a href="https://github.com/gadominas/WallRunner">Source on GitHub</a> · three.js · MediaPipe</span></div></footer>
 <div id="lb"><img alt=""></div>
 <script>
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -471,7 +575,7 @@ const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 { const h = document.querySelector('.hero h1'), sub = h.querySelector('.sub1'), txt = h.firstChild.textContent; h.firstChild.remove();
   const frag = document.createDocumentFragment(); [...txt].forEach((c, i) => { const s = document.createElement('span'); s.className = 'l'; s.style.setProperty('--i', i); s.textContent = c === ' ' ? ' ' : c; frag.appendChild(s); }); h.insertBefore(frag, sub); }
 // marquee of games (links jump to the cards)
-{ const G = [['🔥', 'Tears & Embers', '#ff7043'], ['🧱', 'Wobbly Tower', '#ff5a78'], ['👹', 'Monster Toss', '#c6ff00'], ['🥚', 'Coop Chaos', '#ffb74d'], ['🏎️', 'Kart Runner', '#69f0ae'], ['🐔', 'Egg Catch', '#ffd23f'], ['🎵', 'Music Stage', '#ff80ab'], ['🐦', 'Shoo, Birds!', '#80d8ff'], ['👻', 'Pac-Maze', '#448aff']];
+{ const G = [['🦒', 'How Many?', '#ffd23f'], ['🔥', 'Tears & Embers', '#ff7043'], ['🧱', 'Wobbly Tower', '#ff5a78'], ['👹', 'Monster Toss', '#c6ff00'], ['🥚', 'Coop Chaos', '#ffb74d'], ['🏎️', 'Kart Runner 2.0', '#69f0ae'], ['🐔', 'Egg Catch', '#ffd23f'], ['🎵', 'Music Stage', '#ff80ab'], ['🐦', 'Shoo, Birds!', '#80d8ff'], ['👻', 'Pac-Maze', '#448aff']];
   const tr = document.getElementById('track'); tr.innerHTML = [...G, ...G].map(([e, n, c]) => `<a class="pill" href="#games" style="--c:${c}">${e} ${n}</a>`).join(''); }
 // reveal on scroll, staggered inside the game grid
 { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const el = e.target; el.classList.add('in'); io.unobserve(el); setTimeout(() => el.classList.remove('reveal', 'in'), 900 + (parseFloat(el.style.getPropertyValue('--dl')) || 0) * 1000); } }), { threshold: .12 });
@@ -491,9 +595,11 @@ function burst(x, y, n = 12) { if (!motion) return; for (let i = 0; i < n; i++) 
   s.style.cssText = `left:${x - 13}px;top:${y - 13}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 40}px;--r:${(Math.random() - .5) * 540}deg`; document.body.appendChild(s); setTimeout(() => s.remove(), 950); } }
 addEventListener('click', e => { if (e.target.closest('#lb')) return; burst(e.clientX, e.clientY, e.target.closest('.btn') ? 18 : 7); });
 document.querySelectorAll('a.btn[href="play/"]').forEach(a => a.addEventListener('click', e => { if (!motion || e.metaKey || e.ctrlKey) return; e.preventDefault(); setTimeout(() => { location.href = a.href; }, 420); }));
+// confetti over Pavel's thank-you banner
+{ const th = document.getElementById('thanks'); if (motion) for (let i = 0; i < 16; i++) { const c = document.createElement('span'); c.className = 'conf'; c.setAttribute('aria-hidden', 'true'); c.textContent = ['🎊', '⭐', '🏁', '✨'][i % 4]; c.style.cssText = `left:${4 + i * 6}%;--t:${3 + Math.random() * 3}s;--d:-${Math.random() * 5}s`; th.appendChild(c); } }
 // lightbox
 const lb = document.getElementById('lb'), li = lb.querySelector('img');
-document.querySelectorAll('.zoom img').forEach(i => i.addEventListener('click', () => { li.src = i.src; li.alt = i.alt; lb.classList.add('on'); }));
+document.querySelectorAll('.zoom').forEach(z => z.addEventListener('click', () => { const i = z.querySelector('img'); li.src = i.src; li.alt = i.alt; lb.classList.add('on'); }));
 lb.addEventListener('click', () => lb.classList.remove('on'));
 addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
 </script>
