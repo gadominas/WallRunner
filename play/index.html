@@ -106,12 +106,13 @@ try { saved = JSON.parse(localStorage.getItem('wallrunner') || '{}'); } catch (e
 const S = Object.assign({}, DEF, saved.settings || {});
 if (saved.settings && saved.settings.gfx === undefined && saved.settings.gfx3d === false) S.gfx = '2d';   // older saves: 3D switched off
 S.ai = Object.assign({ on: false, key: '', lang: 'auto', voice: 'coral', freq: 'normal', p1: '', p2: '', style: 'cartoon', prompt: '', cam: false, model: 'gpt-5.4-mini', tts: 'gpt-4o-mini-tts', vol: 1, speed: 1.25, mel: true }, S.ai || {});
-const P = Object.assign({ coins: 0, stars: [0, 0, 0, 0, 0], world: 0, calib: null, unlockAll: false, game: 'faces', eggBest: 0, eggStars: 0, musicBest: 0, musicStars: 0, birdBest: 0, birdStars: 0, pacBest: 0, pacStars: 0, pacRound: 0, coopBest: 0, coopStars: 0, tossBest: 0, tossStars: 0, towerBest: 0, towerStars: 0, facesBest: 0, facesStars: 0 }, saved.progress || {});
+const P = Object.assign({ coins: 0, stars: [], world: 0, calib: null, unlockAll: false, game: 'faces', eggBest: 0, eggStars: 0, musicBest: 0, musicStars: 0, birdBest: 0, birdStars: 0, pacBest: 0, pacStars: 0, pacRound: 0, coopBest: 0, coopStars: 0, tossBest: 0, tossStars: 0, towerBest: 0, towerStars: 0, facesBest: 0, facesStars: 0 }, saved.progress || {});
 function persist() { try { localStorage.setItem('wallrunner', JSON.stringify({ settings: S, progress: P })); } catch (e) {} }
 
 /* ---------------- text: Lithuanian + English ---------------- */
 const TXT = {
   lt: {
+    roadPuddle: 'Burbulų bala – šok arba taškykis!', roadSplash: 'Pliūkšt! Burbulų barzda!',
     clickStart: 'Spustelėk arba paspausk tarpą, kad pradėtum', camWait: 'Jungiama kamera…', modelWait: 'Kraunamas judesių atpažinimas…',
     camErr: 'Kamera nepasiekiama. Leisk naršyklei naudoti kamerą.', modelErr: 'Nepavyko įkelti judesių atpažinimo (reikia interneto).',
     kbHint: 'K – žaisti klaviatūra', calCenter: 'Atsistok ant kryžiuko ir pakelk rankas', calLeft: 'Žengk į kairę', calRight: 'Žengk į dešinę',
@@ -120,6 +121,8 @@ const TXT = {
     needStars: 'Surink 6 žvaigždutes ankstesniame pasaulyje', ready: 'Pasiruošk', go: 'Važiuojam!', jump: 'Šok!', duck: 'Pritūpk!',
     left: 'Į kairę!', right: 'Į dešinę!', watch: 'Saugokis!', paused: 'Pauzė', comeBack: 'Grįžk ant kryžiuko', roundOver: 'Važiavimas baigtas!',
     handsContinue: 'Pakelk rankas – toliau', correct: 'Teisingai!', oops: 'Oi! Teisingai buvo', shield: 'Skydas!', magnet: 'Magnetas!',
+    balloon: 'Balionų pagalba!', rainbow: 'Vaivorykštės kelias!', mega: 'Superšuolis!', ghost: 'Kartingas vaiduoklis!',
+    balloonHint: 'Balionai išgelbės nuo vieno smūgio!', rainbowHint: 'Važiuok virš kliūčių ir rink monetas!', megaHint: 'Pašok – skrisi aukštai!', ghostHint: 'Važiuok tiesiai per kliūtis!', rescued: 'Balionai tave išgelbėjo!',
     turbo: 'Turbo!', plus: 'plius', minus: 'minus', coins: 'Monetos', stars: 'Žvaigždutės', world: 'Pasaulis',
     intro0: 'Žengk į kairę ir į dešinę!', intro1: 'Naujas judesys: šuolis!', intro2: 'Naujas judesys: pritūpimas!',
     intro3: 'Riedantys kamuoliai!', intro4: 'Viskas kartu – greičiau!', great: 'Šaunu!', record: 'Naujas rekordas!',
@@ -147,6 +150,7 @@ const TXT = {
     resetHow: 'Šok 3 kartus – nunulinti', scoreReset: 'pradėta iš naujo', resetAgain: 'Spausk R dar kartą – nunulinti', newAge: 'Naujas amžius!', nextAge: 'iki'
   },
   en: {
+    roadPuddle: 'Bubble puddle – jump or splash!', roadSplash: 'Splosh! A bubble beard!',
     clickStart: 'Click or press Space to start', camWait: 'Starting camera…', modelWait: 'Loading body tracking…',
     camErr: 'Camera not available. Allow the browser to use the camera.', modelErr: 'Could not load body tracking (needs internet).',
     kbHint: 'K – play with keyboard', calCenter: 'Stand on the X and raise your hands', calLeft: 'Step to the left', calRight: 'Step to the right',
@@ -155,6 +159,8 @@ const TXT = {
     needStars: 'Collect 6 stars in the previous world', ready: 'Get ready', go: 'Go!', jump: 'Jump!', duck: 'Duck!',
     left: 'Go left!', right: 'Go right!', watch: 'Watch out!', paused: 'Paused', comeBack: 'Come back to the X', roundOver: 'Round over!',
     handsContinue: 'Raise your hands to continue', correct: 'Correct!', oops: 'Oops! The answer was', shield: 'Shield!', magnet: 'Magnet!',
+    balloon: 'Balloon Rescue!', rainbow: 'Rainbow Road!', mega: 'Mega Jump!', ghost: 'Ghost Kart!',
+    balloonHint: 'Balloons will save you from one crash!', rainbowHint: 'Ride above obstacles and collect coins!', megaHint: 'Jump now to soar high!', ghostHint: 'Drive straight through obstacles!', rescued: 'Balloons saved you!',
     turbo: 'Turbo!', plus: 'plus', minus: 'minus', coins: 'Coins', stars: 'Stars', world: 'World',
     intro0: 'Step left and right!', intro1: 'New move: jump!', intro2: 'New move: squat!',
     intro3: 'Rolling balls!', intro4: 'Everything together – faster!', great: 'Great!', record: 'New record!',
@@ -498,6 +504,7 @@ addEventListener('keydown', e => {
   if (scene === 'start') { begin(); return; }
   if (setOpen) { settingsKey(e); return; }
   const k = e.key;
+  if (game && game.kind === 'runner' && scene === 'play' && RUNNER_AIM_KEYS[e.key]) { IN.kbAim = RUNNER_AIM_KEYS[e.key]; IN.kbAimKey = e.key; e.preventDefault(); return; }
   if (game && game.kind === 'music' && scene === 'play' && /^[0-5]$/.test(k)) { game.kbVoice = game.kbVoice === +k ? -1 : +k; return; }
   if (game && game.kind === 'music' && scene === 'play' && k === '9') { game.kbVoice = -1; return; }
   if (game && game.kind === 'coop' && scene === 'play') { if (k === 'ArrowLeft') game.side = 0; else if (k === 'ArrowRight') game.side = 1; else if (k === 'ArrowUp') game.up = true; else if (k === 'ArrowDown') game.up = false; }
@@ -543,7 +550,7 @@ addEventListener('keydown', e => {
     persist();
   }
 });
-addEventListener('keyup', e => { if (e.key === 'ArrowUp') IN.kbUp = false; if (e.key === 'ArrowDown') IN.kbSquat = false; if (e.key === 'ArrowLeft') IN.kbLeft = false; if (e.key === 'ArrowRight') IN.kbRight = false; const kk = e.key.toLowerCase(); if (kk === 'q') IN.kbLH = false; if (kk === 'z') IN.kbLeg = false; if (kk === 'e') IN.kbRH = false; });
+addEventListener('keyup', e => { if (e.key === IN.kbAimKey) { IN.kbAim = 'up'; IN.kbAimKey = null; } if (e.key === 'ArrowUp') IN.kbUp = false; if (e.key === 'ArrowDown') IN.kbSquat = false; if (e.key === 'ArrowLeft') IN.kbLeft = false; if (e.key === 'ArrowRight') IN.kbRight = false; const kk = e.key.toLowerCase(); if (kk === 'q') IN.kbLH = false; if (kk === 'z') IN.kbLeg = false; if (kk === 'e') IN.kbRH = false; });
 addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene === 'start') { if (touchDev()) enterFS(); begin(); return; } if (setOpen) { settingsClick(e.clientX, e.clientY); return; }
   if (fsShow()) { const b = fsBtn(); if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r * 1.3) { toggleFS(); return; } }
   if (touchDev() && !fsEl() && !fsOptOut) enterFS();
@@ -563,10 +570,69 @@ const WORLDS = [
   { name: { lt: 'Sniego viršūnė', en: 'Snow Peak' }, sky: ['#8db8ff', '#f2f7ff'], hill: '#ffffff', ground: ['#eef4fb', '#e2ebf6'],
     road: ['#a9b8cc', '#a0afc4'], line: '#ffffff', deco: 'snowman', block: 'ice', obs: ['block', 'block2', 'log', 'bar', 'bar'], speed: 17 },
   { name: { lt: 'Saldainių miestas', en: 'Candy City' }, sky: ['#ff8fd0', '#ffe3f3'], hill: '#ffb3de', ground: ['#ffd27a', '#ffc861'],
-    road: ['#c58ad6', '#bb80cc'], line: '#fff4fb', deco: 'lolly', block: 'gift', obs: ['block', 'block2', 'log', 'bar', 'ball', 'ball'], speed: 18 },
+    road: ['#c58ad6', '#bb80cc'], line: '#fff4fb', deco: 'lolly', block: 'gift', obs: ['block', 'block2', 'log', 'bar', 'ball', 'ball'], speed: 17 },
   { name: { lt: 'Kosminė trasa', en: 'Space Track' }, sky: ['#05061f', '#2a1a5e'], hill: '#3b2d7a', ground: ['#251f4a', '#1f1a40'],
-    road: ['#3d3d63', '#36365a'], line: '#9ff3ff', deco: 'planet', block: 'asteroid', obs: ['block', 'block2', 'log', 'bar', 'ball'], speed: 20, stars: true }
+    road: ['#3d3d63', '#36365a'], line: '#9ff3ff', deco: 'planet', block: 'asteroid', obs: ['block', 'block2', 'log', 'bar', 'ball'], speed: 17, stars: true },
+  { name: { lt: 'Dykumos kopos', en: 'Desert Dunes' }, sky: ['#ffb45c', '#fff0ba'], hill: '#e5a34e', ground: ['#f3cb78', '#eabd67'],
+    road: ['#b78050', '#ac7447'], line: '#fff4d0', deco: 'cactus', block: 'rock', obs: ['block', 'block2', 'log', 'bar', 'ball'], speed: 17 },
+  { name: { lt: 'Piratų įlanka', en: 'Pirate Bay' }, sky: ['#48c9e8', '#d4fbff'], hill: '#258ea2', ground: ['#ffe2a0', '#f3d38d'],
+    road: ['#a87a50', '#996d45'], line: '#fff4cf', deco: 'palm', block: 'gift', obs: ['block', 'block2', 'log', 'log', 'bar', 'ball'], speed: 17 },
+  { name: { lt: 'Koralų rifas', en: 'Coral Reef' }, sky: ['#086c9b', '#66dfd9'], hill: '#269fa6', ground: ['#74ccc2', '#63bbb5'],
+    road: ['#507d9b', '#46718f'], line: '#bdfff3', deco: 'coral', block: 'ice', obs: ['block', 'block2', 'log', 'bar', 'ball', 'ball'], speed: 17 },
+  { name: { lt: 'Grybų slėnis', en: 'Mushroom Valley' }, sky: ['#b992e8', '#ffe1f3'], hill: '#9176b9', ground: ['#91c788', '#80b878'],
+    road: ['#997490', '#8d6884'], line: '#fff0ce', deco: 'mushroom', block: 'hay', obs: ['block', 'block2', 'log', 'bar', 'ball'], speed: 17 },
+  { name: { lt: 'Kristalų urvas', en: 'Crystal Cavern' }, sky: ['#141535', '#594782'], hill: '#39305f', ground: ['#524474', '#473a67'],
+    road: ['#686080', '#5d5575'], line: '#aaf9ff', deco: 'crystal', block: 'asteroid', obs: ['block', 'block2', 'log', 'bar', 'ball'], speed: 17 }
 ];
+// Each world teaches one movement or sequence; later rounds also revisit earlier lessons.
+const RUNNER_LESSONS = [
+  { icon: '↔', en: 'Step left and right into the coin lane.', lt: 'Ženk kairėn ir dešinėn į monetų juostą.' },
+  { icon: '⤴', en: 'Jump over the logs.', lt: 'Peršok rąstus.' },
+  { icon: '⤵', en: 'Squat under the branches.', lt: 'Pritūpk po šakomis.' },
+  { icon: '↔ ⤴', en: 'Step into the open lane, then jump.', lt: 'Ženk į laisvą juostą, tada šok.' },
+  { icon: '⤵ 🧲', en: 'Step, squat, then raise a hand to collect coins.', lt: 'Ženk, pritūpk, tada pakelk ranką ir surink monetas.' },
+  { icon: '↔ 🛡️', en: 'Step left and right, then raise a hand to collect a shield.', lt: 'Ženk kairėn ir dešinėn, tada pakelk ranką ir surink skydą.' },
+  { icon: '✋ ↑', en: 'Raise a hand to open the treasure gate.', lt: 'Pakelk ranką – atverk lobio vartus.' },
+  { icon: '✋ ↑ 🫧', en: 'Raise a hand to pop the bubbles.', lt: 'Pakelk ranką – susprogdink burbulus.' },
+  { icon: '⤴ ⤴ ✋', en: 'Step, jump, step, squat, then raise a hand for treasure.', lt: 'Ženk, šok, ženk, pritūpk, tada pakelk ranką ir surink lobį.' },
+  { icon: '↔ ⤴ 🛡️ ⤵', en: 'Step, jump, raise a hand for a bonus, then squat.', lt: 'Ženk, šok, pakelk ranką premijai, tada pritūpk.' }
+];
+Object.assign(TXT.en, { runnerLeftHand: 'Left hand up!', runnerRightHand: 'Right hand up!', runnerHold: 'Stay in the glowing lane!', runnerCentre: 'Back to the centre!', runnerPractice: 'Practice — try again!', runnerBonus: 'Bonus!', runnerHandsKeys: 'Q = left hand · E = right hand' });
+Object.assign(TXT.lt, { runnerLeftHand: 'Kairę ranką aukštyn!', runnerRightHand: 'Dešinę ranką aukštyn!', runnerHold: 'Pabūk šviečiančioje juostoje!', runnerCentre: 'Grįžk į vidurį!', runnerPractice: 'Praktika – bandyk dar!', runnerBonus: 'Premija!', runnerHandsKeys: 'Q = kairė ranka · E = dešinė ranka' });
+const RUNNER_AIM = {
+  up: { x: 0, y: 0.65, icon: '↑' }, left: { x: -1, y: 0.2, icon: '←' }, right: { x: 1, y: 0.2, icon: '→' },
+  upperLeft: { x: -0.65, y: 0.6, icon: '↖' }, upperRight: { x: 0.65, y: 0.6, icon: '↗' },
+  down: { x: 0, y: -0.35, icon: '↓' }, middle: { x: 0, y: 0.2, icon: '•' }
+};
+const RUNNER_TOOL = { magnet: '🧲', shield: '🛡️', pull: '🚪', sweep: '🫧', reach: '💎' };
+const RUNNER_AIM_KEYS = { '8': 'up', '4': 'left', '6': 'right', '7': 'upperLeft', '9': 'upperRight', '2': 'down', '5': 'middle' };
+Object.assign(TXT.en, {
+  runnerHandsKeys: 'Hold Q/E · aim: 7 8 9 / 4 5 6 / 2', runnerUseLeft: 'Use your left hand', runnerUseRight: 'Use your right hand',
+  runnerAimUp: 'Reach up', runnerAimLeft: 'Reach left', runnerAimRight: 'Reach right', runnerAimUpperLeft: 'Reach diagonally left', runnerAimUpperRight: 'Reach diagonally right', runnerAimDown: 'Pull down', runnerAimMiddle: 'Sweep through the middle',
+  runnerMagnet: 'Aim your magnet glove!', runnerShield: 'Block the splash!', runnerPull: 'Move one hand down!', runnerSweep: 'Sweep the bubbles!', runnerReach: 'Reach for treasure!',
+  runnerShieldReady: 'Shield ready!', runnerGateOpen: 'Treasure gate opened!', runnerBubblesClear: 'Bubbles cleared!', runnerTryHand: 'Try the next one!', runnerOneHand: 'One hand at a time'
+});
+Object.assign(TXT.lt, {
+  runnerHandsKeys: 'Laikyk Q/E · kryptis: 7 8 9 / 4 5 6 / 2', runnerUseLeft: 'Naudok kairę ranką', runnerUseRight: 'Naudok dešinę ranką',
+  runnerAimUp: 'Siek aukštyn', runnerAimLeft: 'Siek kairėn', runnerAimRight: 'Siek dešinėn', runnerAimUpperLeft: 'Siek įstrižai kairėn', runnerAimUpperRight: 'Siek įstrižai dešinėn', runnerAimDown: 'Trauk žemyn', runnerAimMiddle: 'Brauk per vidurį',
+  runnerMagnet: 'Nukreipk magnetinę pirštinę!', runnerShield: 'Užstok purslą!', runnerPull: 'Nuleisk vieną ranką!', runnerSweep: 'Brauk per burbulus!', runnerReach: 'Siek lobio!',
+  runnerShieldReady: 'Skydas paruoštas!', runnerGateOpen: 'Lobio vartai atverti!', runnerBubblesClear: 'Burbulai susprogdinti!', runnerTryHand: 'Bandyk kitą!', runnerOneHand: 'Po vieną ranką'
+});
+const runnerToolKey = kind => 'runner' + kind[0].toUpperCase() + kind.slice(1);
+const runnerAimKey = dir => 'runnerAim' + dir[0].toUpperCase() + dir.slice(1);
+function runnerTaskPlan(wi, n) {
+  const tool = wi === 4 ? 'magnet' : wi === 5 ? 'shield' : wi === 6 ? 'pull' : wi === 7 ? 'sweep' : wi === 8 ? 'reach' : ['magnet', 'shield', 'pull', 'sweep'][n % 4];
+  return { tool, dir: 'up' };
+}
+function runnerTaskSteps() { return ['up']; }
+Object.assign(TXT.en, { runnerRaiseHand: 'Raise a hand to collect!', runnerHandsKeys: 'Q or E = raise a hand' });
+Object.assign(TXT.lt, { runnerRaiseHand: 'Pakelk ranką ir surink!', runnerHandsKeys: 'Q arba E = pakelk ranką' });
+// Extend older five-world saves and recover missing or malformed star counts.
+P.stars = Array.from({ length: WORLDS.length }, (_, i) => {
+  const n = Array.isArray(P.stars) ? P.stars[i] : 0;
+  return Number.isFinite(n) ? Math.max(0, Math.min(99, Math.floor(n))) : 0;
+});
+P.world = Number.isInteger(P.world) ? Math.max(0, Math.min(WORLDS.length - 1, P.world)) : 0;
 const unlocked = i => i === 0 || P.unlockAll || P.stars[i - 1] >= 6;
 
 /* ---------------- scenes ---------------- */
@@ -649,48 +715,206 @@ function pause(reason) { scene = 'paused'; pauseReason = reason; if (reason === 
 
 /* ---------------- game ---------------- */
 const ZS = 7, ZFAR = 70;
+const RUNNER_POWER = { shield: '🛡️', magnet: '🧲', turbo: '⭐', balloon: '🎈', rainbow: '🌈', mega: '🦘', ghost: '👻' };
+const runnerRoadLift = G0 => G0.rainbow > 0 ? Math.min(1, (6 - G0.rainbow) * 3, G0.rainbow * 3) * 1.4 : 0;
+const RAINBOW = ['#ff5252', '#ff9800', '#ffeb3b', '#69f0ae', '#40c4ff', '#b388ff'];
+const RUNNER_OBSTACLES = ['block', 'block2', 'log', 'bar', 'ball'];
+// One shared lift curve keeps both renderers in step with the simulation.
+function runnerLift(G0) {
+  const jump = G0.jumpT > 0 ? Math.sin(Math.PI * (1 - G0.jumpT / G0.jumpDur)) * (G0.megaAir ? 1.9 : 1) : 0;
+  const road = runnerRoadLift(G0);
+  const rescue = G0.rescueT > 0 ? Math.sin(Math.PI * (1 - G0.rescueT / 2.4)) : 0;
+  return Math.max(jump, road, rescue);
+}
+// Driven by play time, so impacts freeze during pauses and settle in every renderer.
+function runnerImpact(G0) {
+  const hit = G0 && G0.impact, age = hit ? G0.t - hit.at : 1;
+  if (!hit || age < 0 || age >= 0.9) return { kick: 0, rock: 0, bump: 0, recoil: 0, fade: 0, phase: 0 };
+  const phase = age / 0.9, fade = (1 - phase) ** 2 * hit.strength;
+  const kick = Math.sin(Math.min(1, age / 0.16) * Math.PI / 2) * Math.exp(-age * 5) * hit.strength;
+  const rock = Math.sin(age * 17) * fade * hit.side;
+  return { kick, rock, bump: kick * (hit.kind === 'log' ? 0.12 : 0.035),
+    recoil: kick * (hit.kind === 'bar' ? 0.65 : 0.45) - Math.sin(phase * Math.PI) * fade * 0.18,
+    fade, phase };
+}
+function runnerHit(G0, obstacle, strength = 1) {
+  const lane = obstacle && (obstacle.type === 'ball' ? obstacle.lx : obstacle.lane);
+  const side = Number.isFinite(lane) && Math.abs(G0.px - lane) > 0.03 ? Math.sign(G0.px - lane) : (G0.driver.lean > 0 ? -1 : 1);
+  G0.impact = { at: G0.t, kind: obstacle ? obstacle.type : 'block', side, strength };
+}
+// Shared debris physics: randomize once at impact, then animate identically in 2D/3D.
+const RUNNER_BITS = {
+  log: ['#8d5a33', '#b87942', '#d7a26b'], rock: ['#727985', '#a0a7af', '#545c68'],
+  hay: ['#e8c252', '#ffe082', '#bd923b'], ice: ['#b3e5fc', '#e1f5fe', '#64c9ed'],
+  gift: ['#ff4fa3', '#ffdf4d', '#7c4dff', '#40c4ff'], asteroid: ['#7d6b8f', '#b09ac4', '#4f4064'],
+  bar: ['#e53935', '#ffffff', '#616161'], ball: ['#ff5252', '#ffeb3b', '#40c4ff', '#69f0ae']
+};
+function runnerBreak(G0, o) {
+  if (!o || o.broken) return;
+  o.broken = true;
+  o.brokenLane = o.type === 'block2' ? o.lanes.reduce((a, b) => Math.abs(b - G0.px) < Math.abs(a - G0.px) ? b : a) : o.lane;
+  const kind = o.type === 'block' || o.type === 'block2' ? G0.w.block : o.type;
+  const palette = RUNNER_BITS[kind] || RUNNER_BITS.rock, wide = o.type === 'log' || o.type === 'bar';
+  const lane = o.type === 'ball' ? o.lx : o.brokenLane;
+  const centre = wide ? 0 : ((lane ?? G0.px) - 1) * 2.4;
+  const count = (wide ? 16 : 11) + rnd(6), burst = 0.85 + Math.random() * 0.5;
+  for (let i = 0; i < count; i++) {
+    const confetti = i % 5 === 0, a = Math.random() * Math.PI * 2;
+    const size = confetti ? 0.07 + Math.random() * 0.06 : 0.16 + Math.random() * 0.22;
+    const x = centre + (Math.random() - 0.5) * (wide ? 7.2 : 1.15);
+    G0.debris.push({ kind, confetti, color: confetti ? '#fff3b0' : pick(palette),
+      x, y: o.type === 'bar' ? 1.9 : 0.3 + Math.random() * 0.65, z: -0.5 + Math.random() * 0.4,
+      vx: (Math.cos(a) * (1.5 + Math.random() * 3) + (x - centre) * 0.5) * burst,
+      vy: (2.6 + Math.random() * 3.6) * burst, vz: -1.2 + Math.random() * 2.4,
+      size, stretch: kind === 'log' ? 1.8 + Math.random() * 1.8 : kind === 'hay' || kind === 'bar' ? 2.5 : 0.75 + Math.random() * 0.9,
+      angle: a, spin: (Math.random() - 0.5) * 18, tilt: Math.random() * Math.PI,
+      bounce: 0.28 + Math.random() * 0.28, age: 0, life: 1.3 + Math.random() * 0.6 });
+  }
+  // Bound work during repeated turbo hits; pooled 3D meshes are reused.
+  if (G0.debris.length > 120) G0.debris.splice(0, G0.debris.length - 120);
+}
+function stepRunnerDebris(G0, dt) {
+  for (const d of G0.debris) {
+    d.age += dt; d.vy -= (d.confetti ? 4 : 9) * dt;
+    d.x += d.vx * dt; d.y += d.vy * dt; d.z += (d.vz + G0.speed * 0.16) * dt;
+    d.angle += d.spin * dt; d.tilt += d.spin * 0.6 * dt;
+    const floor = d.size * 0.35;
+    if (d.y < floor) { d.y = floor; d.vy = Math.abs(d.vy) * d.bounce; d.vx *= 0.72; d.spin *= 0.7; }
+  }
+  G0.debris = G0.debris.filter(d => d.age < d.life && d.z < 6 && Math.abs(d.x) < 10);
+}
+// Presentation only: hips stay seated while shoulders and helmet follow with a little lag.
+function stepRunnerSteering(G0, target, dt) {
+  // Critically damped steering keeps a little momentum without overshooting lanes.
+  // Exact integration gives the same response at low and high frame rates.
+  const rate = 22, offset = G0.px - target;
+  const momentum = G0.steerV + rate * offset, decay = Math.exp(-rate * dt);
+  G0.px = target + (offset + momentum * dt) * decay;
+  G0.steerV = (G0.steerV - rate * momentum * dt) * decay;
+}
+function stepRunnerDriver(G0, dt, sideways) {
+  const d = G0.driver, follow = 1 - Math.exp(-12 * dt), headFollow = 1 - Math.exp(-9 * dt);
+  const air = G0.jumpT > 0 ? Math.sin(Math.PI * (1 - G0.jumpT / G0.jumpDur)) : 0;
+  const landing = Math.max(0, 1 - (G0.t - G0.landAt) / 0.26);
+  const hit = runnerImpact(G0);
+  const targetLean = Math.max(-1, Math.min(1, sideways / 6)) * 0.16 + hit.rock * 0.2;
+  d.lean += (targetLean - d.lean) * follow;
+  d.duck += ((G0.duckT > 0 ? 1 : 0) - d.duck) * follow;
+  d.bob += ((air * 0.07 - landing * 0.055 + hit.bump) - d.bob) * follow;
+  d.pitch += ((d.duck * 0.65 - air * 0.1 + landing * 0.14 + hit.recoil) - d.pitch) * follow;
+  d.headLean += (d.lean * 0.65 - d.headLean) * headFollow;
+  d.headPitch += (d.pitch * 0.5 - d.headPitch) * headFollow;
+  // The same smoothed shoulder-relative hand positions drive both renderers and tool aiming.
+  const hands = G0.hands;
+  for (const side of ['L', 'R']) {
+    const raw = runnerHandRaw(side), h = hands[side];
+    h.x += (raw.x - h.x) * follow; h.y += (raw.y - h.y) * follow;
+    h.seen = raw.seen; h.active = raw.active;
+    const engaged = raw.seen && (raw.active || Math.abs(raw.x) > 0.3 || raw.y > -0.5);
+    const arm = 'arm' + side;
+    d[arm] += ((engaged ? 1 : 0) - d[arm]) * follow;
+    d['hand' + side + 'X'] = h.x; d['hand' + side + 'Y'] = h.y;
+  }
+}
+function runnerPower(G0, kind) {
+  if (kind === 'shield' || kind === 'balloon' || kind === 'mega') G0[kind] = true;
+  else G0[kind] = { magnet: 8, turbo: 5, rainbow: 6, ghost: 6 }[kind];
+  if (kind === 'rainbow') G0.rainbowCoinAt = G0.dist + 3;
+  SFX.power(); say(kind); showMsg(t(kind), 3); G0.powerHint = TXT.en[kind + 'Hint'] ? kind + 'Hint' : null;
+  aiEvent(`picked up the ${kind} power-up`, 1);
+}
 const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 
 function newGame(wi) {
   const w = WORLDS[wi];
-  return { kind: 'runner', w, wi, t: 0, dur: S.roundSec, dist: 0, base: w.speed, speed: w.speed, diff: 1, objs: [], nextAt: 45,
-    nextPowerAt: 45 + w.speed * 12, nextQuizAt: 45 + w.speed * 6, px: IN.lane, jumpT: 0, landAt: -9, duckT: 0,
-    spin: 0, inv: 0, shield: false, magnet: 0, turbo: 0, coins: 0, spawnedCoins: 0, crashes: 0, hearts: 3, dodges: 0,
+  return { kind: 'runner', w, wi, t: 0, dur: S.roundSec, dist: 0, base: w.speed, speed: w.speed, diff: 1, objs: [], nextAt: 65, patternN: 0, routeLane: 1, routeDir: -1, lessonSaid: false,
+    nextPowerAt: 45 + w.speed * 12, nextQuizAt: 45 + w.speed * 6, px: IN.lane, steerV: 0, driver: { lean: 0, duck: 0, bob: 0, pitch: 0, headLean: 0, headPitch: 0, armL: 0, armR: 0 }, jumpT: 0, jumpDur: 1, landAt: -9, duckT: 0,
+    hands: { L: { x: 0, y: -0.8, seen: false, active: false }, R: { x: 0, y: -0.8, seen: false, active: false } }, handTask: null, handFeedback: null, impact: null, debris: [], spin: 0, inv: 0, shield: false, magnet: 0, turbo: 0, coins: 0, spawnedCoins: 0, crashes: 0, hearts: 3, dodges: 0,
+    balloon: false, rescueT: 0, rainbow: 0, rainbowCoinAt: 0, mega: false, megaAir: false, ghost: 0, powerBag: [], roadMoments: [], roadMoment: null, nextRoadAt: w.speed * 18, bubbles: 0,
     crashTimes: [], lastCrash: 0, lastEase: 0, msg: '', msgT: 0, cue: null, started: false, quiz: null, pops: [] };
 }
-function showMsg(s, d = 2) { game.msg = s; game.msgT = d; }
+function showMsg(s, d = 2) { game.msg = s; game.msgT = d; game.powerHint = null; }
 
 function spawn(G0, o) { G0.objs.push(o); if (o.type === 'coin') G0.spawnedCoins++; }
 function coinLine(G0, lane, at, n) { for (let i = 0; i < n; i++) spawn(G0, { type: 'coin', lane, at: at + i * 2.2, h: 0 }); }
 function coinArc(G0, lane, at) { [[-2.4, 0.35], [-1.2, 0.6], [0, 0.7], [1.2, 0.6], [2.4, 0.35]].forEach(([d, h]) => spawn(G0, { type: 'coin', lane, at: at + d, h })); }
 
-function spawnPattern(G0, prog) {
-  const at = G0.nextAt, gap = lerp(32, 19, prog) / G0.diff * (G0.base / 15);
-  if (S.learning && at >= G0.nextQuizAt) {
-    spawnGate(G0, at); G0.nextQuizAt = at + G0.base * 15; G0.nextAt = at + gap * 1.4; return;
+function spawnPattern(G0) {
+  const at = G0.nextAt;
+  const pace = G0.base * Math.max(1, S.speed) * 1.3 * 1.4;
+  const gap = pace * (G0.patternN < 2 ? 2.6 : 0.9);
+  // Puddles share the road with normal patterns instead of reserving a long break.
+  if (G0.patternN >= 2 && at >= G0.nextRoadAt && G0.t + (at - G0.dist) / Math.max(1, G0.speed) < G0.dur - 12) {
+    G0.roadMoments.push({ kind: 'puddle', startAt: at, elapsed: 0, lane: G0.routeLane });
+    G0.nextRoadAt = at + pace * (24 + rnd(8));
   }
-  if (at >= G0.nextPowerAt) {
-    spawn(G0, { type: 'power', kind: pick(['shield', 'magnet', 'turbo']), lane: rnd(3), at });
-    G0.nextPowerAt = at + G0.base * (14 + Math.random() * 8); G0.nextAt = at + gap * 0.7; return;
+  // Practice the new lesson twice before powers, maths, or mixed revision.
+  if (G0.patternN >= 2 && S.learning && at >= G0.nextQuizAt) {
+    spawnGate(G0, at); G0.nextQuizAt = at + pace * 18; G0.nextAt = at + pace * 6; return;
   }
-  const type = pick(G0.w.obs);
-  if (type === 'block') {
-    const l = rnd(3); spawn(G0, { type, lane: l, at, cue: true });
-    coinLine(G0, (l + 1 + rnd(2)) % 3, at - 7, 4);
-  } else if (type === 'block2') {
-    const open = rnd(3); spawn(G0, { type, open, lanes: [0, 1, 2].filter(x => x !== open), at, cue: true });
-    coinLine(G0, open, at - 5, 3);
-  } else if (type === 'log') {
-    spawn(G0, { type, at, cue: true }); coinArc(G0, rnd(3), at);
-  } else if (type === 'bar') {
-    spawn(G0, { type, at, cue: true }); coinLine(G0, rnd(3), at + 4, 3);
-  } else if (type === 'ball') {
-    const a = rnd(3), b = a === 1 ? pick([0, 2]) : 1;
-    spawn(G0, { type, lane: a, lx: a, from: a, to: b, at, cue: true });
+  if (G0.patternN >= 2 && at >= G0.nextPowerAt) {
+    if (!G0.powerBag.length) {
+      G0.powerBag = Object.keys(RUNNER_POWER);
+      for (let i = G0.powerBag.length - 1; i > 0; i--) { const j = rnd(i + 1); [G0.powerBag[i], G0.powerBag[j]] = [G0.powerBag[j], G0.powerBag[i]]; }
+    }
+    spawn(G0, { type: 'power', kind: G0.powerBag.pop(), lane: G0.routeLane, at });
+    G0.nextPowerAt = at + pace * (14 + Math.random() * 8);
   }
-  G0.nextAt = at + gap;
+  const n = G0.patternN++, practice = n < 2;
+  const lesson = G0.wi;
+  let end = at, lane = G0.routeLane;
+  const side = lane === 0 ? 2 : 0, beat = pace * (practice ? 2 : 1.1);
+  const add = (type, when, extra = {}) => spawn(G0, { type, at: when, cue: true, practice, ...extra });
+  const step = (when, target) => {
+    add('block2', when, { open: target, lanes: [0, 1, 2].filter(l => l !== target) });
+    coinLine(G0, target, when - 6, 3); lane = target;
+  };
+  const jump = when => { add('log', when); coinArc(G0, lane, when); };
+  const duck = when => { add('bar', when); coinLine(G0, lane, when + 3, 3); };
+  const task = (start, plan) => {
+    const finish = start + pace * 2.2;
+    add('handTask', finish, { ...plan, lane, hand: (practice ? n : Math.floor(n / 2)) % 2 ? 'R' : 'L', startAt: start, phase: 0, charge: 0, steps: runnerTaskSteps(plan.tool, plan.dir) });
+    return finish;
+  };
+  if (!practice) {
+    // Travel through adjacent lanes: left, centre, right, centre, left.
+    // Separate each jump/squat with a step and time to land or stand up.
+    const move = when => {
+      if (lane === 0) G0.routeDir = 1;
+      else if (lane === 2) G0.routeDir = -1;
+      step(when, lane + (G0.routeDir || -1));
+    };
+    // Two short body sequences per pattern; later worlds mix high and low obstacles.
+    for (let cycle = 0; cycle < 2; cycle++) {
+      if (cycle) end += beat;
+      move(end);
+      if (G0.wi >= 1) { end += beat; jump(end); }
+      end += beat; move(end);
+      if (G0.wi >= 2) { end += beat; duck(end); }
+    }
+    // Simple one-direction hand bonuses appear between every other body pattern.
+    if (G0.wi >= 4 && n % 2 === 0) end = task(end + beat, runnerTaskPlan(G0.wi, Math.floor(n / 2)));
+  } else if (lesson === 0) step(at, lane === 1 ? side : 1);
+  else if (lesson === 1) jump(at);
+  else if (lesson === 2) duck(at);
+  else if (lesson === 3) { step(at, side); end = at + beat; jump(end); }
+  else if (lesson === 4) {
+    step(at, side); duck(at + beat); end = task(at + beat * 2, runnerTaskPlan(4, n));
+  } else if (lesson === 5) {
+    step(at, side); step(at + beat, 1);
+    end = task(at + beat * 2, runnerTaskPlan(5, n));
+  } else if (lesson === 6 || lesson === 7) {
+    end = task(at, runnerTaskPlan(lesson, n));
+  } else if (lesson === 8) {
+    jump(at); jump(at + beat); end = task(at + beat * 2, runnerTaskPlan(8, n));
+  } else {
+    step(at, side); jump(at + beat); end = task(at + beat * 2, runnerTaskPlan(9, n));
+    end += beat; duck(end);
+  }
+  G0.routeLane = lane; G0.nextAt = end + gap;
 }
+
 function spawnGate(G0, at) {
   let a, b, op, ans;
   if (Math.random() < 0.6) { a = 1 + rnd(6); b = 1 + rnd(Math.max(1, 10 - a)); op = '+'; ans = a + b; }
@@ -704,33 +928,87 @@ function spawnGate(G0, at) {
 
 function doJump() {
   if (game.jumpT > 0) return;
-  game.jumpT = 1.0; SFX.jump();
+  game.megaAir = game.mega; game.mega = false;
+  game.jumpDur = game.megaAir ? 3.2 : 1;
+  game.jumpT = game.jumpDur; SFX.jump();
+  if (game.megaAir) showMsg(t('mega'), 1.2);
 }
-function crash() {
+function crash(obstacle) {
   const G0 = game;
-  if (G0.turbo > 0) { G0.coins += 2; SFX.smash(); G0.pops.push({ s: '+2', t: 1 }); return true; }
+  if (obstacle && obstacle.practice) { runnerBreak(G0, obstacle); SFX.smash(); showMsg(t('runnerPractice'), 1.3); return true; }
+  if (G0.ghost > 0 || G0.rainbow > 0 || G0.megaAir || G0.rescueT > 0) return true;
+  runnerBreak(G0, obstacle);
+  if (G0.turbo > 0) { runnerHit(G0, obstacle, 0.25); G0.coins += 2; SFX.smash(); G0.pops.push({ s: '+2', t: 1 }); return true; }
   if (G0.inv > 0) return true;
-  if (G0.shield) { G0.shield = false; G0.inv = 1.2; SFX.power(); return true; }
+  if (G0.shield) { runnerHit(G0, obstacle, 0.4); G0.shield = false; G0.inv = 1.2; SFX.power(); return true; }
+  if (G0.balloon) {
+    G0.balloon = false; G0.rescueT = 2.4; G0.inv = 3; G0.spin = 0;
+    SFX.power(); say('rescued'); showMsg(t('rescued'), 2.4); return true;
+  }
+  runnerHit(G0, obstacle);
   G0.crashes++; G0.hearts = Math.max(0, G0.hearts - 1); G0.coins = Math.max(0, G0.coins - 5);
   G0.spin = 0.8; G0.inv = 1.5; G0.lastCrash = G0.t; G0.crashTimes.push(G0.t); SFX.crash();
   aiEvent(`the kart crashed into an obstacle (lost a heart and 5 coins, hearts left ${G0.hearts})`, 2);
   return false;
 }
+function runnerBonus(G0, o) {
+  o.taken = true; G0.coins += 3; SFX.good();
+  G0.pops.push({ s: '+3', t: 1 }); showMsg(t('runnerBonus') + ' +3', 1.2);
+}
+function runnerHandRaw(side) {
+  if (!trackOn()) {
+    const pressed = side === 'L' ? IN.kbLH : IN.kbRH, aim = RUNNER_AIM[IN.kbAim || 'up'];
+    return { x: pressed ? aim.x : 0, y: pressed ? aim.y : -0.8, seen: !!pressed, active: !!pressed };
+  }
+  const lm = T.lm, wrist = side === 'L' ? 15 : 16, shoulder = side === 'L' ? 11 : 12;
+  const seen = T.present && lm && (lm[wrist].visibility ?? 1) > 0.4 && (lm[shoulder].visibility ?? 1) > 0.4;
+  if (!seen) return { x: 0, y: -0.8, seen: false, active: false };
+  const torso = Math.max(0.05, C.torso), flip = S.mirror ? -1 : 1;
+  const x = Math.max(-1.5, Math.min(1.5, (lm[wrist].x - lm[shoulder].x) * flip / torso));
+  const y = Math.max(-0.9, Math.min(1.4, (lm[shoulder].y - lm[wrist].y) / torso));
+  return { x, y, seen: true, active: y > 0.25 || Math.abs(x) > 0.55 };
+}
+function stepRunnerHandTask(G0, o, dt) {
+  if (o.done) return;
+  // Overhead objects are simple pickups: either raised hand collects immediately.
+  // Horizontal position, the other hand and keyboard aim do not affect collection.
+  const raised = trackOn()
+    ? ['L', 'R'].some(side => G0.hands[side].seen && G0.hands[side].y > 0.3)
+    : IN.kbLH || IN.kbRH;
+  if (!raised) return;
+  o.phase = o.steps.length;
+  o.success = true; o.done = true; o.taken = true;
+  const reward = o.tool === 'reach' ? 3 : 5; G0.coins += reward;
+  if (o.tool === 'shield') G0.shield = true;
+  G0.pops.push({ s: '+' + reward, t: 1.2 }); SFX.good();
+  G0.handFeedback = { task: o, until: G0.t + 1.2 };
+  aiEvent(`used the ${o.tool} hand tool (+${reward} coins)`, 1);
+}
+function runnerReachInput() {
+  const tracked = trackOn();
+  const left = tracked ? IN.lhUp && IN.lh > 0.3 : IN.kbLH;
+  const right = tracked ? IN.rhUp && IN.rh > 0.3 : IN.kbRH;
+  return left === right ? null : left ? 'L' : 'R';
+}
 function resolve(o) {
+  if (o.cleared) return;
   const G0 = game, air = G0.jumpT > 0 || G0.t - G0.landAt < 0.2, duck = G0.duckT > 0, near = l => Math.abs(G0.px - l) < 0.5;
   switch (o.type) {
+    case 'handTask': G0.handFeedback = { task: o, until: G0.t + 0.8 }; break;
+    case 'reach': if (o.charge >= 0.12) runnerBonus(G0, o); break;
+    case 'hold': if (o.total > 0 && o.held / o.total >= 0.75) runnerBonus(G0, o); break;
+    case 'trail': if (near(o.lane)) runnerBonus(G0, o); break;
     case 'coin':
-      if (G0.magnet > 0 || (near(o.lane) && (o.h === 0 || air))) { o.taken = true; G0.coins++; SFX.coin(); if (G0.coins % 10 === 0) aiEvent(`collected ${G0.coins} coins`, 1); }
+      if (G0.magnet > 0 || (near(o.lane) && (o.h === 0 || air || G0.rainbow > 0))) { o.taken = true; G0.coins++; SFX.coin(); if (G0.coins % 10 === 0) aiEvent(`collected ${G0.coins} coins`, 1); }
       break;
-    case 'block': if (Math.abs(G0.px - o.lane) < 0.45) o.hit = !crash(); else G0.dodges++; break;
-    case 'block2': if (Math.abs(G0.px - o.open) > 0.55) o.hit = !crash(); else G0.dodges++; break;
-    case 'log': if (!air) o.hit = !crash(); else G0.dodges++; break;
-    case 'bar': if (!duck) o.hit = !crash(); else G0.dodges++; break;
-    case 'ball': if (Math.abs(G0.px - o.lx) < 0.45) o.hit = !crash(); else G0.dodges++; break;
+    case 'block': if (Math.abs(G0.px - o.lane) < 0.45) o.hit = !crash(o); else G0.dodges++; break;
+    case 'block2': if (Math.abs(G0.px - o.open) > 0.55) o.hit = !crash(o); else G0.dodges++; break;
+    case 'log': if (!air) o.hit = !crash(o); else G0.dodges++; break;
+    case 'bar': if (!duck) o.hit = !crash(o); else G0.dodges++; break;
+    case 'ball': if (Math.abs(G0.px - o.lx) < 0.45) o.hit = !crash(o); else G0.dodges++; break;
     case 'power':
       if (near(o.lane)) {
-        o.taken = true; SFX.power(); say(o.kind); showMsg(t(o.kind), 1.5); aiEvent(`picked up the ${o.kind} power-up`, 1);
-        if (o.kind === 'shield') G0.shield = true; else if (o.kind === 'magnet') G0.magnet = 8; else G0.turbo = 5;
+        o.taken = true; runnerPower(G0, o.kind);
       }
       break;
     case 'gate':
@@ -742,7 +1020,14 @@ function resolve(o) {
 }
 function cue(o) {
   const G0 = game, pl = Math.round(G0.px);
-  if (o.type === 'log') { G0.cue = { k: 'jump', t: 1.5 }; say('jump'); }
+  if (o.type === 'handTask') {
+    say('runnerRaiseHand');
+  }
+  else if (['reach', 'hold', 'trail'].includes(o.type)) {
+    const k = o.type === 'reach' ? (o.hand === 'L' ? 'runnerLeftHand' : 'runnerRightHand') : o.type === 'hold' ? 'runnerHold' : 'runnerCentre';
+    G0.cue = { k, t: 2, icon: o.type === 'reach' ? (o.hand === 'L' ? '← ✋' : '✋ →') : o.type === 'hold' ? (o.lane === 0 ? '← ▰' : '▰ →') : '→ ◇ ←' }; say(k);
+  }
+  else if (o.type === 'log') { G0.cue = { k: 'jump', t: 1.5 }; say('jump'); }
   else if (o.type === 'bar') { G0.cue = { k: 'duck', t: 1.5 }; say('duck'); }
   else if (o.type === 'ball') { G0.cue = { k: 'watch', t: 1.5 }; say('watch'); }
   else if (o.type === 'gate') { G0.quiz = o; speak(o.spoken, o.spokenEn); }
@@ -755,32 +1040,75 @@ function cue(o) {
   }
 }
 
+// Uses play time only: puddles and bubbles freeze with tracking loss or any pause.
+function stepRunnerRoad(G0, dt) {
+  G0.bubbles = Math.max(0, G0.bubbles - dt);
+  if (!G0.roadMoment && G0.roadMoments.length && G0.dist >= G0.roadMoments[0].startAt) {
+    G0.roadMoment = G0.roadMoments.shift();
+    const key = 'roadPuddle';
+    showMsg(t(key), 2.8); say(key);
+  }
+  const m = G0.roadMoment; if (!m) return;
+  m.elapsed += dt;
+  if (m.kind === 'puddle' && !m.splashed && m.elapsed >= 4.5) {
+    m.splashed = true;
+    if (Math.abs(G0.px - m.lane) < 0.65 && runnerLift(G0) < 0.25) {
+      G0.bubbles = 2.8; SFX.peep(); showMsg(t('roadSplash'), 2);
+    }
+  }
+  if (m.elapsed >= 9) G0.roadMoment = null;
+}
+
 function stepGame(dt, now, evs) {
   const G0 = game;
   if (trackOn() && !T.present && now - T.lastSeen > 1000) { pause('lost'); return; }
   G0.t += dt;
+  if (!G0.lessonSaid) { G0.lessonSaid = true; const lesson = RUNNER_LESSONS[G0.wi]; speak(lesson[S.lang], lesson.en); }
   for (const e of evs) if (e === 'jump') doJump();
   const squat = IN.squat || IN.kbSquat;
   if (squat) { if (G0.duckT <= 0) SFX.duck(); G0.duckT = 0.35; } else G0.duckT = Math.max(0, G0.duckT - dt);
-  if (S.steer === 'free' && trackOn()) G0.px += (IN.steer - G0.px) * Math.min(1, dt * 10);
-  else { const d = IN.lane - G0.px, st = dt * 8; G0.px += Math.abs(d) < st ? d : Math.sign(d) * st; }
-  if (G0.jumpT > 0) { G0.jumpT -= dt; if (G0.jumpT <= 0) { G0.jumpT = 0; G0.landAt = G0.t; } }
+  const previousX = G0.px;
+  stepRunnerSteering(G0, S.steer === 'free' && trackOn() ? IN.steer : IN.lane, dt);
+  if (G0.jumpT > 0) { G0.jumpT -= dt; if (G0.jumpT <= 0) { G0.jumpT = 0; G0.landAt = G0.t; G0.megaAir = false; } }
+  stepRunnerDriver(G0, dt, dt > 0 ? (G0.px - previousX) / dt : 0);
   G0.spin = Math.max(0, G0.spin - dt); G0.inv = Math.max(0, G0.inv - dt);
   G0.magnet = Math.max(0, G0.magnet - dt); G0.turbo = Math.max(0, G0.turbo - dt);
+  for (const k of ['rainbow', 'ghost', 'rescueT']) G0[k] = Math.max(0, G0[k] - dt);
   G0.msgT = Math.max(0, G0.msgT - dt);
   if (G0.cue) { G0.cue.t -= dt; if (G0.cue.t <= 0) G0.cue = null; }
   G0.pops.forEach(p => p.t -= dt); G0.pops = G0.pops.filter(p => p.t > 0);
 
-  const prog = Math.min(1, G0.t / G0.dur);
-  let sp = G0.base * S.speed * G0.diff * (1 + 0.25 * prog) * (G0.spin > 0 ? 0.5 : 1);
+  let sp = G0.base * S.speed * G0.diff * (G0.spin > 0 ? 0.5 : 1);
   if (G0.turbo > 0) sp *= 1.4;
+  if (G0.rescueT > 0) sp *= 0.65;
   G0.speed = sp; G0.dist += sp * dt;
-  if (G0.t < G0.dur - 3) while (G0.nextAt < G0.dist + ZFAR) spawnPattern(G0, prog);
+  stepRunnerDebris(G0, dt);
+  stepRunnerRoad(G0, dt);
+  if (G0.rainbow > 0) while (G0.rainbowCoinAt < G0.dist + 24) {
+    coinLine(G0, Math.round(G0.px), G0.rainbowCoinAt, 1);
+    G0.objs[G0.objs.length - 1].h = 0.85;
+    G0.objs[G0.objs.length - 1].bonus = true;
+    G0.rainbowCoinAt += 3;
+  }
+  if (G0.t < G0.dur - 3) while (G0.nextAt < G0.dist + ZFAR) spawnPattern(G0);
 
+  G0.handTask = null;
   for (const o of G0.objs) {
     const z = o.at - G0.dist;
-    const cz = o.type === 'gate' ? sp * 3.8 : sp * 1.4;
-    if (o.cue && !o.cued && z < cz) { o.cued = true; cue(o); }
+    if (o.bonus && G0.rainbow <= 0) o.h = 0;
+    const cz = o.type === 'gate' ? sp * 3.8 : sp * 1.8;
+    if (!o.done && o.type === 'handTask' && G0.dist >= o.startAt && z > 0) {
+      G0.handTask = o; stepRunnerHandTask(G0, o, dt);
+    }
+    if (!o.done && o.type === 'reach' && z > 0 && z < sp * 0.9) {
+      // Latch a short deliberate, single-hand reach; both hands never earn a bonus.
+      if (runnerReachInput() === o.hand && Math.abs(G0.px - o.lane) < 0.55 && G0.jumpT <= 0 && !squat) o.charge += dt;
+      else if (o.charge < 0.12) o.charge = 0;
+    }
+    if (!o.done && o.type === 'hold' && G0.dist >= o.startAt && z > 0) {
+      o.total += dt; if (Math.abs(G0.px - o.lane) < 0.55) o.held += dt;
+    }
+    if (o.cue && !o.cued && !o.cleared && (['hold', 'handTask'].includes(o.type) ? o.startAt - G0.dist : z) < cz) { o.cued = true; cue(o); }
     if (o.type === 'ball') { if (z < 24) o.lx += (o.to - o.lx) * Math.min(1, dt * 3); o.roll = (o.roll || 0) + dt * 8; }
     if (o.type === 'coin' && G0.magnet > 0 && z < 14 && z > 0) o.mag = true;
     if (!o.done && z <= 0) { o.done = true; resolve(o); }
@@ -2846,7 +3174,7 @@ function recordActivity(G) {
 const SCORE_KEYS = { eggs: ['eggBest', 'eggStars'], coop: ['coopBest', 'coopStars'], toss: ['tossBest', 'tossStars'], tower: ['towerBest', 'towerStars'], faces: ['facesBest', 'facesStars'], music: ['musicBest', 'musicStars'], birds: ['birdBest', 'birdStars'], pac: ['pacBest', 'pacStars', 'pacRound'] };
 const RS = { n: 0, t: -1e9, kb: -1e9, done: -1e9, k: '' };
 function resetGame(k) {
-  (SCORE_KEYS[k] || []).forEach(x => { P[x] = 0; }); if (k === 'runner') { P.stars = [0, 0, 0, 0, 0]; P.world = 0; }
+  (SCORE_KEYS[k] || []).forEach(x => { P[x] = 0; }); if (k === 'runner') { P.stars = WORLDS.map(() => 0); P.world = 0; }
   if (P.act) P.act[k] = 0; persist(); RS.n = 0; RS.kb = -1e9; RS.done = performance.now(); RS.k = k;
   SFX.bad(); setTimeout(SFX.good, 250); speak(gameName(k) + ' – ' + t('scoreReset'), gameName(k) + ' starts fresh');
 }
@@ -2886,6 +3214,19 @@ function splashGag(k, u, now) {
     for (let i = 0; i < 4; i++) emoji('💨', x - u * (1.8 + i * 0.9), y + u * 0.4 - i % 2 * u * 0.3, u * (0.9 - i * 0.15));
     drawKart(x, y, u * 2.2, 1, Math.sin(now / 90) * 0.08, now); emoji('🌾', u * 3.5, y + u * 0.3, u * 1.4);
     if (Math.abs(x - u * 3.5) < u * 1.2) txt('BOING!', u * 3.5, y - u * 2, u * 1.1, '#ffeb3b', 'center', 900);
+    if (game) {
+      const wi = game.wi, beat = Math.min(3, Math.floor(splashT / 1.05)), phase = (splashT % 1.05) / 1.05;
+      const jump = [1, 3, 8, 9].includes(wi) && beat === 1, squat = [2, 4, 8, 9].includes(wi) && beat === 3;
+      const tp = u * 0.65, toolOn = wi >= 4 && !jump && !squat;
+      const floor = -u * 0.8, px = wi === 0 || wi >= 3 ? Math.sin(splashT * 2) * u : 0;
+      const J = defaultJoints({ lhUp: false, rhUp: false, sq: squat }, tp);
+      if (toolOn) {
+        const plan = runnerTaskPlan(wi, 0), steps = runnerTaskSteps(plan.tool, plan.dir), v = RUNNER_AIM[steps[Math.min(steps.length - 1, Math.floor((splashT % 3) / 3 * steps.length))]];
+        J.wrL = [(-0.5 + v.x) * tp, (-1.1 - v.y) * tp]; J.elL = [(-0.6 + v.x * 0.5) * tp, (-0.9 - v.y * 0.5) * tp];
+        emoji(RUNNER_TOOL[plan.tool], px + J.wrL[0], floor - 1.2 * tp + J.wrL[1], u * 0.6);
+      }
+      drawPuppet(J, px, floor - 1.2 * tp - (jump ? Math.sin(phase * Math.PI) * u : 0), tp, { shirt: '#29b6f6' }, now, floor);
+    }
   } else if (k === 'eggs' || k === 'coop') {
     drawHen(-u * 2.5, -u * 1.6, u * 1.6, Math.sin(now / 80) * 0.15, false); drawHen(u * 2.5, -u * 1.8, u * 1.4, Math.sin(now / 70 + 1) * 0.15, true);
     const tp = u * 0.9, ey = lerp(-u * 1.2, u * 0.2, Math.min(1, ph / 0.6));
@@ -2954,8 +3295,9 @@ function renderSplash(now) {
   const u = Math.min(H * 0.055, W * 0.04); g.save(); g.translate(W / 2, H * 0.5); splashGag(k, u, now); g.restore();
   // loading bar with a funny line
   const lines = (SPLASH_LINES[k] || SPLASH_LINES.runner)[lt ? 'lt' : 'en'], li = Math.min(lines.length - 1, Math.floor(splashT / (SPLASH_SEC / lines.length)));
-  const bw = Math.min(W * 0.6, 760 * F), bh = 28 * F, bx = W / 2 - bw / 2, by = H * 0.69, kk = Math.min(1, splashT / SPLASH_SEC);
-  txt(lines[li], W / 2, by - 34 * F, 36 * F, '#fff', 'center', 700);
+  const bw = Math.min(W * 0.6, 760 * F), bh = 28 * F, bx = W / 2 - bw / 2, by = H * (k === 'runner' ? 0.735 : 0.69), kk = Math.min(1, splashT / SPLASH_SEC);
+  if (k === 'runner') runnerLessonCard(game.wi, H * 0.57);
+  else txt(lines[li], W / 2, by - 34 * F, 36 * F, '#fff', 'center', 700);
   g.fillStyle = 'rgba(0,0,0,.35)'; rr(bx, by, bw, bh, bh / 2); g.fillStyle = '#ffeb3b'; rr(bx, by, Math.max(bh, bw * kk), bh, bh / 2);
   emoji(GAME_ICON[k] || '🏃', bx + Math.max(bh, bw * kk), by + bh / 2 - Math.abs(Math.sin(now / 120)) * 10 * F, 44 * F);
   // how to leave the game: big and clear before it starts
@@ -3111,6 +3453,22 @@ function drawDeco(type, x, y, u, k) {
     case 'lolly': g.fillStyle = '#fff'; g.fillRect(x - 0.025 * u, y - 0.8 * u, 0.05 * u, 0.8 * u);
       g.fillStyle = ['#ff4fa3', '#7c4dff', '#00c2a8', '#ff9800'][k % 4]; circ(x, y - 0.95 * u, 0.25 * u);
       g.strokeStyle = '#fff'; g.lineWidth = 0.04 * u; g.beginPath(); g.arc(x, y - 0.95 * u, 0.14 * u, 0, Math.PI * 1.5); g.stroke(); break;
+    case 'cactus': g.strokeStyle = '#348b55'; g.lineWidth = 0.14 * u; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y - 0.08 * u); g.lineTo(x, y - 1.05 * u);
+      g.moveTo(x, y - 0.45 * u); g.lineTo(x - 0.27 * u, y - 0.45 * u); g.lineTo(x - 0.27 * u, y - 0.78 * u);
+      g.moveTo(x, y - 0.65 * u); g.lineTo(x + 0.25 * u, y - 0.65 * u); g.lineTo(x + 0.25 * u, y - 0.9 * u); g.stroke(); g.lineCap = 'butt';
+      g.fillStyle = '#ff86b5'; circ(x, y - 1.1 * u, 0.08 * u); break;
+    case 'palm': g.fillStyle = '#96613b'; rr(x - 0.06 * u, y - 0.95 * u, 0.12 * u, 0.95 * u, 0.04 * u);
+      g.fillStyle = '#248854'; for (let i = 0; i < 5; i++) { const a = Math.PI + i * Math.PI / 4; g.beginPath(); g.moveTo(x, y - 0.95 * u); g.quadraticCurveTo(x + Math.cos(a) * 0.55 * u, y - 1.45 * u, x + Math.cos(a) * 0.6 * u, y - 0.8 * u); g.closePath(); g.fill(); }
+      g.fillStyle = '#785135'; circ(x - 0.08 * u, y - 0.9 * u, 0.08 * u); circ(x + 0.08 * u, y - 0.9 * u, 0.08 * u); break;
+    case 'coral': g.strokeStyle = ['#ff7898', '#ffbd62', '#bd8bff'][k % 3]; g.lineWidth = 0.1 * u; g.lineCap = 'round';
+      for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + i * 0.28 * u, y - 0.55 * u); g.lineTo(x + i * 0.3 * u, y - 0.95 * u); g.moveTo(x + i * 0.28 * u, y - 0.55 * u); g.lineTo(x + (i * 0.3 + 0.16) * u, y - 0.72 * u); g.stroke(); } g.lineCap = 'butt'; break;
+    case 'mushroom': g.fillStyle = '#fff0cf'; rr(x - 0.12 * u, y - 0.65 * u, 0.24 * u, 0.65 * u, 0.06 * u);
+      g.fillStyle = k % 2 ? '#e75d87' : '#b064df'; g.beginPath(); g.arc(x, y - 0.65 * u, 0.45 * u, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = '#fff4da'; circ(x - 0.2 * u, y - 0.78 * u, 0.06 * u); circ(x + 0.12 * u, y - 0.9 * u, 0.07 * u); break;
+    case 'crystal': for (let i = -1; i <= 1; i++) { const cx = x + i * 0.2 * u, h = (i === 0 ? 1.15 : 0.75) * u;
+      g.fillStyle = ['#b8a0ff', '#78e8ee', '#f0a3e9'][i + 1]; g.beginPath(); g.moveTo(cx - 0.13 * u, y); g.lineTo(cx - 0.13 * u, y - h * 0.7); g.lineTo(cx, y - h); g.lineTo(cx + 0.13 * u, y - h * 0.7); g.lineTo(cx + 0.13 * u, y); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(cx - 0.06 * u, y - h * 0.65, 0.035 * u, h * 0.5); } break;
     case 'planet': { const c = ['#ff7043', '#ab47bc', '#29b6f6', '#9ccc65'][k % 4]; g.fillStyle = c; circ(x, y - 0.6 * u, 0.28 * u);
       g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.035 * u; g.beginPath(); g.ellipse(x, y - 0.6 * u, 0.45 * u, 0.1 * u, -0.3, 0, Math.PI * 2); g.stroke(); break; }
   }
@@ -3134,6 +3492,7 @@ function drawBlock(style, x, y, u, hit) {
   g.globalAlpha = 1;
 }
 function drawObj(o, z, now) {
+  if (o.cleared || (o.broken && o.type !== 'block2')) return;
   const p = projP(z), y = projY(p), u = LW * p, w = game ? game.w : WORLDS[P.world];
   switch (o.type) {
     case 'coin': {
@@ -3144,7 +3503,7 @@ function drawObj(o, z, now) {
       g.fillStyle = '#ffd54f'; ell(x, cy, 0.11 * u * Math.max(0.15, sw), 0.11 * u); break;
     }
     case 'block': drawBlock(w.block, laneX(o.lane, p), y, u, o.hit); break;
-    case 'block2': o.lanes.forEach(l => drawBlock(w.block, laneX(l, p), y, u, o.hit)); break;
+    case 'block2': o.lanes.forEach(l => { if (!o.broken || l !== o.brokenLane) drawBlock(w.block, laneX(l, p), y, u, false); }); break;
     case 'log': {
       const x0 = W / 2 - 1.55 * u, x1 = W / 2 + 1.55 * u, hh = 0.24 * u;
       g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0, y - 0.03 * u, x1 - x0, 0.06 * u);
@@ -3164,12 +3523,22 @@ function drawObj(o, z, now) {
       ['#ff5252', '#ffeb3b', '#40c4ff', '#69f0ae'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, i * Math.PI / 2, (i + 1) * Math.PI / 2); g.fill(); });
       g.restore(); break;
     }
+    case 'handTask': case 'reach': case 'hold': case 'trail': {
+      if (o.taken || o.done) return;
+      const x = laneX(o.lane, p), cy = y - (['reach', 'handTask'].includes(o.type) ? 1.1 : 0.2) * u;
+      g.fillStyle = o.type === 'reach' ? 'rgba(100,225,255,.55)' : 'rgba(255,223,90,.65)';
+      ell(x, cy, 0.42 * u, 0.32 * u);
+      const icon = o.type === 'handTask' ? RUNNER_TOOL[o.tool] : o.type === 'reach' ? (o.bubble ? '🫧' : '💎') : '◇';
+      emoji(icon, x, cy, 0.45 * u);
+      if (o.type === 'reach') txt(o.hand === 'L' ? '← ✋' : '✋ →', x, cy - 0.4 * u, 0.25 * u, '#fff');
+      break;
+    }
     case 'power': {
       if (o.taken) return;
       const x = laneX(o.lane, p), cy = y - 0.45 * u + Math.sin(now / 250) * 0.05 * u;
       g.fillStyle = 'rgba(255,255,255,.35)'; circ(x, cy, 0.26 * u);
       g.strokeStyle = '#fff'; g.lineWidth = 0.03 * u; g.beginPath(); g.arc(x, cy, 0.26 * u, 0, Math.PI * 2); g.stroke();
-      emoji({ shield: '🛡️', magnet: '🧲', turbo: '⭐' }[o.kind], x, cy, 0.3 * u); break;
+      emoji(RUNNER_POWER[o.kind], x, cy, 0.3 * u); break;
     }
     case 'gate': {
       for (let l = 0; l < 3; l++) {
@@ -3184,7 +3553,7 @@ function drawObj(o, z, now) {
     }
   }
 }
-function drawKart(x, y, s, squash, rot, now) {
+function drawKart(x, y, s, squash, rot, now, driver = null) {
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s * squash);
   g.fillStyle = '#1b1b1b'; rr(-0.52, -0.26, 0.2, 0.26, 0.06); rr(0.32, -0.26, 0.2, 0.26, 0.06);
   g.fillStyle = '#444'; rr(-0.48, -0.2, 0.12, 0.14, 0.03); rr(0.36, -0.2, 0.12, 0.14, 0.03);
@@ -3192,25 +3561,123 @@ function drawKart(x, y, s, squash, rot, now) {
   g.fillStyle = '#e53935'; rr(-0.34, -0.42, 0.68, 0.16, 0.08);
   g.fillStyle = '#212121'; rr(-0.46, -0.52, 0.92, 0.07, 0.03); g.fillRect(-0.3, -0.47, 0.05, 0.1); g.fillRect(0.25, -0.47, 0.05, 0.1);
   g.fillStyle = '#ffeb3b'; rr(-0.12, -0.3, 0.24, 0.12, 0.04);
-  g.fillStyle = '#1565c0'; rr(-0.2, -0.62, 0.4, 0.22, 0.1);
-  g.fillStyle = '#ffeb3b'; circ(0, -0.75, 0.16);
-  g.fillStyle = '#e53935'; g.fillRect(-0.16, -0.78, 0.32, 0.05);
+  const d = driver || { lean: 0, duck: 0, bob: 0, pitch: 0, headLean: 0, headPitch: 0 };
+  // Pivot at the seat; duck by bending the driver, without shrinking the chassis.
+  g.save(); g.translate(0, -0.42 - d.bob * 0.5 + d.duck * 0.035 + d.pitch * 0.035); g.rotate(d.lean);
+  g.fillStyle = '#1565c0'; rr(-0.18, -0.20 + d.duck * 0.08, 0.36, 0.23 - d.duck * 0.07, 0.08);
+  g.strokeStyle = '#1565c0'; g.lineWidth = 0.065; g.lineCap = 'round';
+  [-1, 1].forEach(side => { const raised = (side < 0 ? d.armL : d.armR) || 0;
+    const handX = (side < 0 ? d.handLX : d.handRX) || 0, handY = (side < 0 ? d.handLY : d.handRY) || 0;
+    const hx = lerp(side * 0.2, side * 0.16 + handX * 0.28, raised) - d.lean * 0.1;
+    const hy = lerp(0.01, -0.14 - handY * 0.4, raised);
+    g.strokeStyle = '#1565c0'; g.beginPath(); g.moveTo(side * 0.16, -0.14 + d.duck * 0.07); g.quadraticCurveTo((side * 0.16 + hx) / 2 + side * 0.07, (-0.14 + hy) / 2 + 0.07, hx, hy); g.stroke();
+    g.fillStyle = '#ffcc80'; circ(hx, hy, 0.045); });
+  g.save(); g.translate(d.headLean * 0.15, -0.33 + d.duck * 0.21 + d.headPitch * 0.12); g.rotate(d.headLean - d.lean);
+  g.fillStyle = '#ffeb3b'; circ(0, 0, 0.16);
+  g.fillStyle = '#e53935'; g.fillRect(-0.16, -0.03, 0.32, 0.05);
+  g.restore(); g.restore();
   g.fillStyle = '#ff7043'; circ(-0.24, -0.29, 0.035); circ(0.24, -0.29, 0.035);
   g.restore();
 }
 function drawPlayer(now) {
   const G0 = game, x = laneX(G0.px, 1), s = LW * 0.78;
-  const jp = G0.jumpT > 0 ? Math.sin(Math.PI * (1 - G0.jumpT / 1.0)) : 0, jy = jp * 0.55 * LW;
-  const squash = G0.duckT > 0 ? 0.6 : 1, rot = G0.spin > 0 ? Math.sin(G0.spin * 25) * 0.35 : 0;
-  g.fillStyle = 'rgba(0,0,0,.3)'; ell(x, PY, s * 0.5 * (1 - jp * 0.4), s * 0.07);
+  const jp = runnerLift(G0), hit = runnerImpact(G0), jy = jp * 0.55 * LW + hit.bump * s;
+  const squash = 1, rot = hit.rock * 0.1;
+  g.fillStyle = 'rgba(0,0,0,.3)'; ell(x, PY, s * 0.5 * Math.max(0.25, 1 - jp * 0.4), s * 0.07);
   if (G0.turbo > 0) { for (let i = 0; i < 2; i++) { g.fillStyle = ['#ff9800', '#ffeb3b', '#ff4081'][Math.floor(now / 60 + i) % 3]; const fx = x + (i ? 0.2 : -0.2) * s; g.beginPath(); g.moveTo(fx - 0.06 * s, PY - jy - 0.12 * s); g.lineTo(fx, PY - jy + (0.15 + Math.random() * 0.12) * s); g.lineTo(fx + 0.06 * s, PY - jy - 0.12 * s); g.fill(); } }
-  if (G0.inv > 0 && G0.spin <= 0 && Math.floor(now / 90) % 2) g.globalAlpha = 0.5;
-  drawKart(x, PY - jy, s, squash, rot, now);
+  if (G0.megaAir) {
+    RAINBOW.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 7 * F; g.beginPath();
+      g.moveTo(x + (i - 2.5) * 7 * F, PY - jy - s * 0.1); g.quadraticCurveTo(x - s * 0.4, PY - jy * 0.3, x, PY + s * 0.1); g.stroke(); });
+  }
+  if (G0.ghost > 0) g.globalAlpha = 0.38;
+  else if (G0.inv > 0 && G0.spin <= 0 && Math.floor(now / 90) % 2) g.globalAlpha = 0.5;
+  drawKart(x, PY - jy, s, squash, rot, now, G0.driver);
   g.globalAlpha = 1;
+  if (hit.fade > 0) {
+    g.save(); g.globalAlpha = hit.fade;
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5 - Math.PI / 2, spread = s * (0.26 + hit.phase * 0.52);
+      emoji('⭐', x + Math.cos(a) * spread, PY - jy - s * 0.78 + Math.sin(a) * spread * 0.5 - hit.phase * s * 0.15, s * 0.13);
+    }
+    g.restore();
+  }
+  if (G0.ghost > 0) emoji('👻', x, PY - jy - s, s * 0.3);
+  if (G0.rescueT > 0) for (let i = 0; i < 3; i++) {
+    const bx = x + (i - 1) * s * 0.45, by = PY - jy - s * (1.05 + (i % 2) * 0.12);
+    g.strokeStyle = '#fff'; g.lineWidth = 2 * F; g.beginPath(); g.moveTo(x, PY - jy - s * 0.4); g.lineTo(bx, by); g.stroke();
+    emoji('🎈', bx, by, s * 0.55);
+  }
   if (G0.shield) { g.strokeStyle = 'rgba(100,220,255,.9)'; g.lineWidth = 6 * F; g.fillStyle = 'rgba(100,220,255,.18)'; g.beginPath(); g.ellipse(x, PY - jy - 0.38 * s, 0.62 * s, 0.55 * s, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
+}
+// Cartoon visitors share one canvas layer in every graphics mode. In 3D their
+// anchors and sizes are projected through the chase camera, including its lift.
+function runnerRoadPoint(lane, z, height = 0) {
+  const world = is3D() && TH.worlds && TH.worlds.runner;
+  if (world && world.roadPoint) return world.roadPoint(lane, z, height);
+  const p = projP(z); return { x: laneX(lane, p), y: projY(p) - height * LW * p / 2.4, u: LW * p };
+}
+function drawRunnerRoad() {
+  const G0 = game, m = G0.roadMoment;
+  if (m) {
+    const t0 = m.elapsed;
+    g.save(); g.globalAlpha = Math.min(1, t0 * 2, (9 - t0) * 2);
+    if (t0 < 4.7) {
+      const a = runnerRoadPoint(m.lane, Math.max(0, (4.5 - t0) * 7));
+      g.fillStyle = '#70dcf0aa'; ell(a.x, a.y, a.u * 0.43, a.u * 0.09);
+      g.strokeStyle = '#e0fcff'; g.lineWidth = Math.max(1, a.u * 0.015);
+      for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(a.x + Math.sin(i * 7) * a.u * 0.3, a.y - a.u * (0.04 + (i % 2) * 0.05), a.u * 0.045, 0, Math.PI * 2); g.stroke(); }
+    }
+    g.restore();
+  }
+  if (G0.bubbles > 0) {
+    const age = 2.8 - G0.bubbles, a = runnerRoadPoint(G0.px, 0, runnerLift(G0) * 1.5 + 1);
+    g.save(); g.globalAlpha = Math.min(1, G0.bubbles * 2);
+    for (let i = 0; i < 14; i++) {
+      const angle = i * 2.4, r = a.u * (0.035 + (i % 3) * 0.012);
+      const x = a.x + Math.sin(angle + age) * a.u * (0.18 + age * 0.13), y = a.y - age * a.u * 0.12 + Math.cos(angle) * a.u * 0.15;
+      g.fillStyle = 'rgba(186,242,255,.28)'; circ(x, y, r); g.strokeStyle = ['#fbd4ff', '#c9f9ff', '#fffad1'][i % 3]; g.lineWidth = Math.max(1, 2 * F); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#ffffffbb'; circ(x - r * 0.3, y - r * 0.3, r * 0.22);
+    } g.restore();
+  }
+}
+
+function drawRunnerBit(d) {
+  const p = projP(-Math.min(2.8, d.z)), u = LW * p / 2.4;
+  const x = W / 2 + d.x * u, y = projY(p) - d.y * u, size = d.size * u;
+  g.save(); g.globalAlpha = Math.min(1, (d.life - d.age) / 0.4);
+  g.translate(x, y); g.rotate(d.angle); g.fillStyle = d.color;
+  if (d.confetti) { g.fillRect(-size, -size * 0.3, size * 2, size * 0.6); }
+  else if (d.kind === 'log') {
+    rr(-size * d.stretch / 2, -size / 2, size * d.stretch, size, size * 0.2);
+    g.fillStyle = '#e6b97e'; ell(size * d.stretch / 2, 0, size * 0.22, size * 0.5);
+    g.strokeStyle = '#956031'; g.lineWidth = Math.max(1, size * 0.06); g.beginPath(); g.ellipse(size * d.stretch / 2, 0, size * 0.12, size * 0.3, 0, 0, Math.PI * 2); g.stroke();
+  } else if (['rock', 'asteroid', 'ice'].includes(d.kind)) {
+    g.beginPath(); g.moveTo(-size, size * 0.15); g.lineTo(-size * 0.35, -size * 0.8);
+    g.lineTo(size * 0.65, -size * 0.5); g.lineTo(size, size * 0.45); g.lineTo(-size * 0.2, size * 0.75); g.closePath(); g.fill();
+    g.fillStyle = '#ffffff55'; g.beginPath(); g.moveTo(-size * 0.35, -size * 0.8); g.lineTo(size * 0.65, -size * 0.5); g.lineTo(0, size * 0.15); g.closePath(); g.fill();
+  } else {
+    g.fillRect(-size * d.stretch / 2, -size / 2, size * d.stretch, size);
+    if (d.kind === 'hay' || d.kind === 'bar') { g.fillStyle = d.kind === 'bar' ? '#ffffff' : '#fff3b0'; g.fillRect(-size * 0.1, -size / 2, size * 0.15, size); }
+  }
+  g.restore();
 }
 function drawWorld(w, dist, now, objs) {
   drawSky(w, now); drawGround(w, dist);
+  if (game && game.kind === 'runner' && game.rainbow > 0) {
+    const rise = runnerRoadLift(game) * 0.55;
+    RAINBOW.forEach((c, i) => {
+      const xa = -1.5 + i * 0.5, xb = xa + 0.5, far = projP(28);
+      g.fillStyle = c; g.globalAlpha = 0.8; g.beginPath();
+      g.moveTo(laneX(xa + 1, 1), PY - rise * LW); g.lineTo(laneX(xb + 1, 1), PY - rise * LW);
+      g.lineTo(laneX(xb + 1, far), projY(far) - rise * LW * far); g.lineTo(laneX(xa + 1, far), projY(far) - rise * LW * far); g.fill();
+    }); g.globalAlpha = 1;
+  }
+  for (const o of objs || []) if (o.type === 'hold' && !o.done) {
+    const start = Math.max(0, o.startAt - dist), end = Math.min(ZFAR, o.at - dist);
+    if (end > start) { const p0 = projP(start), p1 = projP(end); g.fillStyle = 'rgba(255,223,80,.5)';
+      g.beginPath(); g.moveTo(laneX(o.lane - 0.35, p0), projY(p0)); g.lineTo(laneX(o.lane + 0.35, p0), projY(p0));
+      g.lineTo(laneX(o.lane + 0.35, p1), projY(p1)); g.lineTo(laneX(o.lane - 0.35, p1), projY(p1)); g.closePath(); g.fill(); }
+  }
   const items = [], k0 = Math.floor(dist / 5) - 1, k1 = Math.floor((dist + ZFAR) / 5);
   for (let k = k0; k <= k1; k++) {
     const z = k * 5 - dist; if (z < -3 || z > ZFAR) continue;
@@ -3218,12 +3685,37 @@ function drawWorld(w, dist, now, objs) {
     items.push({ z, f: () => { const p = projP(z); drawDeco(w.deco, W / 2 + side * off * LW * p, projY(p), LW * p * 0.9, k); } });
   }
   for (const o of objs || []) { const z = o.at - dist; if (z > -3 && z < ZFAR) items.push({ z, f: () => drawObj(o, z, now) }); }
+  if (game && game.kind === 'runner') for (const d of game.debris) items.push({ z: -d.z, f: () => drawRunnerBit(d) });
   items.sort((a, b) => b.z - a.z);
   for (const it of items) if (it.z >= 0) it.f();
   return items.filter(it => it.z < 0);
 }
 
 /* ---------------- HUD & screens ---------------- */
+function runnerLessonCard(wi, y, alpha = 1) {
+  const lesson = RUNNER_LESSONS[wi], size = Math.max(17, 32 * F), width = W * 0.88, lines = [];
+  g.font = `800 ${size}px system-ui,sans-serif`;
+  let line = ''; for (const word of (lesson.icon + ' ' + lesson[S.lang]).split(' ')) {
+    if (line && g.measureText(line + ' ' + word).width > width - 28) { lines.push(line); line = word; } else line += (line ? ' ' : '') + word;
+  } lines.push(line);
+  if (!trackOn() && wi >= 4) lines.push(t('runnerHandsKeys'));
+  const height = (lines.length + 0.6) * size * 1.25;
+  g.save(); g.globalAlpha = alpha; g.fillStyle = 'rgba(0,0,0,.7)'; rr((W - width) / 2, y, width, height, 14);
+  lines.forEach((text, i) => fitTxt(text, W / 2, y + size * (1 + i * 1.25), size, width - 28, '#fff4b0', 800)); g.restore();
+}
+function runnerHandHUD(now) {
+  const G0 = game, feedback = G0.handFeedback && G0.handFeedback.until > G0.t ? G0.handFeedback : null;
+  const o = G0.handTask && !G0.handTask.done ? G0.handTask : feedback && feedback.task;
+  if (!o) return;
+  const width = Math.min(W * 0.48, 310), height = Math.min(H * 0.13, 68);
+  const x = Math.max(8, W * 0.02), y = H * 0.2;
+  g.save(); g.fillStyle = 'rgba(12,22,47,.8)'; rr(x, y, width, height, 12);
+  const label = o.success ? t('runnerBonus') : o.done ? t('runnerTryHand') : t('runnerRaiseHand');
+  fitTxt((o.success ? '✨' : '✋') + ' ' + label, x + width / 2, y + height * 0.4, Math.min(18, height * 0.3), width - 16, '#fff4b0');
+  if (!trackOn() && !o.done) fitTxt(t('runnerHandsKeys'), x + width / 2, y + height * 0.76, Math.min(13, height * 0.22), width - 16, '#c8d9ee', 700);
+  g.restore();
+}
+
 function hud(now) {
   const G0 = game;
   emoji('🪙', 70 * F, 70 * F, 64 * F); txt(String(G0.coins), 120 * F, 72 * F, 70 * F, '#ffe082', 'left', 900);
@@ -3231,13 +3723,19 @@ function hud(now) {
   g.fillStyle = 'rgba(0,0,0,.4)'; rr(bx, 40 * F, bw, 28 * F, 14 * F);
   g.fillStyle = rem < 0.15 ? '#ff7043' : '#66bb6a'; rr(bx, 40 * F, Math.max(28 * F, bw * rem), 28 * F, 14 * F);
   for (let i = 0; i < 3; i++) emoji(i < G0.hearts ? '❤️' : '🤍', W - (70 + i * 80) * F, 70 * F, 58 * F);
-  let px = W - 70 * F;
-  if (G0.shield) { emoji('🛡️', px, 150 * F, 54 * F); px -= 80 * F; }
-  if (G0.magnet > 0) { emoji('🧲', px, 150 * F, 54 * F); px -= 80 * F; }
-  if (G0.turbo > 0) { emoji('⭐', px, 150 * F, 54 * F); }
+  const pf = Math.max(F, Math.min(W / 800, 0.65)), powerY = Math.max(150 * F, 130 * F + 32 * pf);
+  const active = Object.keys(RUNNER_POWER).filter(k => G0[k] > 0 || (k === 'mega' && G0.megaAir) || (k === 'balloon' && G0.rescueT > 0));
+  active.forEach((k, i) => {
+    const px = W - (60 + (i % 4) * 86) * pf, py = powerY + Math.floor(i / 4) * 83 * pf;
+    g.fillStyle = 'rgba(0,0,0,.55)'; rr(px - 36 * pf, py - 32 * pf, 72 * pf, 76 * pf, 14 * pf);
+    emoji(RUNNER_POWER[k], px, py - 3 * pf, 43 * pf);
+    const sec = k === 'mega' ? (G0.megaAir ? G0.jumpT : null) : k === 'balloon' ? (G0.rescueT || null) : typeof G0[k] === 'number' ? G0[k] : null;
+    txt(sec === null ? '✓' : Math.ceil(sec) + 's', px, py + 30 * pf, 22 * pf, '#fff', 'center', 800);
+  });
   if (G0.cue) {
     const a = Math.min(1, G0.cue.t * 2), cx = W / 2, cy = H * 0.2, r = 95 * F * (1 + 0.06 * Math.sin(now / 80));
     g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,.92)'; circ(cx, cy, r);
+    if (G0.cue.icon) { txt(G0.cue.icon, cx, cy, r * 0.65, '#1565c0'); }
     g.fillStyle = { jump: '#43a047', duck: '#1e88e5', left: '#fb8c00', right: '#fb8c00', watch: '#e53935' }[G0.cue.k];
     g.beginPath();
     const s = r * 0.6;
@@ -3245,9 +3743,9 @@ function hud(now) {
     else if (G0.cue.k === 'duck') { g.moveTo(cx, cy + s); g.lineTo(cx + s, cy - s * 0.5); g.lineTo(cx - s, cy - s * 0.5); }
     else if (G0.cue.k === 'left') { g.moveTo(cx - s, cy); g.lineTo(cx + s * 0.5, cy - s); g.lineTo(cx + s * 0.5, cy + s); }
     else if (G0.cue.k === 'right') { g.moveTo(cx + s, cy); g.lineTo(cx - s * 0.5, cy - s); g.lineTo(cx - s * 0.5, cy + s); }
-    else { g.fill(); txt('!', cx, cy + 4 * F, 140 * F, '#e53935'); }
+    else if (!G0.cue.icon) { g.fill(); txt('!', cx, cy + 4 * F, 140 * F, '#e53935'); }
     g.fill();
-    txt(t(G0.cue.k), cx, cy + r + 50 * F, 64 * F, '#fff');
+    fitTxt(t(G0.cue.k), cx, cy + r + Math.max(24, 50 * F), Math.max(20, 64 * F), W * 0.9, '#fff');
     g.globalAlpha = 1;
   }
   if (G0.quiz) {
@@ -3255,7 +3753,16 @@ function hud(now) {
     g.font = `900 ${86 * F}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#3e2723';
     g.fillText(G0.quiz.q, W / 2, H * 0.06 + 62 * F);
   }
-  if (G0.msgT > 0) { g.globalAlpha = Math.min(1, G0.msgT * 2); txt(G0.msg, W / 2, H * 0.33, 84 * F, '#fff59d'); g.globalAlpha = 1; }
+  if (G0.msgT > 0) {
+    g.globalAlpha = Math.min(1, G0.msgT * 2);
+    fitTxt(G0.msg, W / 2, H * 0.29, Math.max(28, 72 * F), W * 0.9, '#fff59d');
+    if (G0.powerHint) fitTxt(t(G0.powerHint), W / 2, H * 0.29 + Math.max(32, 65 * F), Math.max(16, 38 * F), W * 0.9, '#fff', 700);
+    g.globalAlpha = 1;
+  }
+  const lessonAlpha = introA(10); if (lessonAlpha > 0 && !G0.msgT && !G0.handTask) runnerLessonCard(G0.wi, H * 0.47, lessonAlpha);
+  const hold = G0.objs.find(o => o.type === 'hold' && !o.done && G0.dist >= o.startAt);
+  if (hold) { const bw = W * 0.34, y = H * 0.43; g.fillStyle = '#292538'; rr((W - bw) / 2, y, bw, 16, 8); g.fillStyle = '#ffdf50'; rr((W - bw) / 2, y, Math.max(8, bw * Math.min(1, (G0.dist - hold.startAt) / (hold.at - hold.startAt))), 16, 8); }
+  runnerHandHUD(now);
   G0.pops.forEach(p => { g.globalAlpha = Math.min(1, p.t * 2); txt(p.s, laneX(G0.px, 1), PY - LW * (0.9 + (1 - p.t) * 0.5), 64 * F, '#ffe082'); g.globalAlpha = 1; });
 }
 function stickFigure(lm, cx, cy, hgt, color, lw) {
@@ -3341,6 +3848,7 @@ function renderGame(now) {
   else if (G0.kind === 'pac') renderPac(now);
   else {
     if (!is3D()) { const near = drawWorld(G0.w, G0.dist, now, G0.objs); drawPlayer(now); near.forEach(it => it.f()); }
+    drawRunnerRoad();
     hud(now);
   }
   if (scene === 'count') {
@@ -5094,13 +5602,49 @@ function buildRunnerWorld(THREE, rd) {
   const bump = K.mesh(K.BOX, dark, kb); bump.scale.set(1.0, 0.16, 0.14); bump.position.set(0, 0.32, -1.32);
   const spoil = K.mesh(K.BOX, dark, kb); spoil.scale.set(1.4, 0.07, 0.32); spoil.position.set(0, 0.95, 0.78); [-0.5, 0.5].forEach(x => { const p = K.mesh(K.BOX, dark, kb); p.scale.set(0.06, 0.32, 0.06); p.position.set(x, 0.78, 0.78); });
   const wheels = [[-0.66, -0.55], [0.66, -0.55], [-0.68, 0.55], [0.68, 0.55]].map(([x, z], i) => { const w = K.grp(kb); w.position.set(x, 0.3, z); const t = K.mesh(K.CYL, dark, w); t.scale.set(0.3, i > 1 ? 0.3 : 0.22, 0.3); t.rotation.z = Math.PI / 2; const r = K.mesh(K.CYL, K.M(0xbdbdbd, { metalness: 0.7, roughness: 0.3 }), w); r.scale.set(0.15, (i > 1 ? 0.3 : 0.22) + 0.02, 0.15); r.rotation.z = Math.PI / 2; return w; });
-  const torso = K.mesh(K.CYL, K.M(0x1565c0), kb); torso.scale.set(0.3, 0.5, 0.26); torso.position.set(0, 0.85, 0.15);
-  const helm = K.mesh(K.SPH, K.M(0xffeb3b, { roughness: 0.25, metalness: 0.1 }), kb); helm.scale.setScalar(0.3); helm.position.set(0, 1.3, 0.12);
-  const hband = K.mesh(new THREE.TorusGeometry(1, 0.12, 8, 24), K.M(0xe53935), kb); hband.scale.setScalar(0.3); hband.position.set(0, 1.32, 0.12); hband.rotation.x = Math.PI / 2;
-  const visor = K.mesh(K.SPH, K.M(0x263238, { roughness: 0.1, metalness: 0.6 }), kb); visor.scale.set(0.2, 0.1, 0.1); visor.position.set(0, 1.3, -0.15);
+  const driver = K.grp(kb); driver.position.set(0, 0.62, 0.15);
+  const shirt = K.M(0x1565c0), skin = K.M(0xffcc80);
+  const torso = K.mesh(K.CYL, shirt, driver); torso.scale.set(0.3, 0.5, 0.26); torso.position.y = 0.23;
+  const head = K.grp(driver); head.position.set(0, 0.68, -0.03);
+  const helm = K.mesh(K.SPH, K.M(0xffeb3b, { roughness: 0.25, metalness: 0.1 }), head); helm.scale.setScalar(0.3);
+  const hband = K.mesh(new THREE.TorusGeometry(1, 0.12, 8, 24), K.M(0xe53935), head); hband.scale.setScalar(0.3); hband.position.y = 0.02; hband.rotation.x = Math.PI / 2;
+  const visor = K.mesh(K.SPH, K.M(0x263238, { roughness: 0.1, metalness: 0.6 }), head); visor.scale.set(0.2, 0.1, 0.1); visor.position.z = -0.27;
+  // Bent legs and a seat anchor the silhouette; articulated arms keep hands on the wheel.
+  const seat = K.mesh(K.BOX, dark, kb); seat.scale.set(0.65, 0.45, 0.16); seat.position.set(0, 0.72, 0.45);
+  [-1, 1].forEach(side => {
+    const thigh = K.mesh(K.CYL, shirt, kb), shin = K.mesh(K.CYL, dark, kb);
+    K.seg(thigh, [side * 0.16, 0.65, 0.13], [side * 0.23, 0.57, -0.3], 0.11);
+    K.seg(shin, [side * 0.23, 0.57, -0.3], [side * 0.23, 0.36, -0.58], 0.085);
+  });
+  const wheel = K.mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 24), dark, kb); wheel.position.set(0, 0.88, -0.46); wheel.rotation.x = -0.55;
+  const arms = [-1, 1].map(side => ({ side, upper: K.mesh(K.CYL, shirt, kb), lower: K.mesh(K.CYL, skin, kb), hand: K.mesh(K.SPH, skin, kb) }));
   [-0.3, 0.3].forEach(x => { const e = K.mesh(K.CYL, K.M(0x9e9e9e, { metalness: 0.8, roughness: 0.3 }), kb); e.scale.set(0.07, 0.25, 0.07); e.rotation.x = Math.PI / 2; e.position.set(x, 0.45, 0.88); });
   const shield = K.mesh(K.SPH, new THREE.MeshStandardMaterial({ color: 0x64dcff, transparent: true, opacity: 0.25, emissive: 0x0088aa, roughness: 0.1 }), kart); shield.scale.setScalar(1.45); shield.position.y = 0.8; shield.castShadow = false;
   const flames = [-0.3, 0.3].map(x => { const f = K.mesh(K.CONE, new THREE.MeshBasicMaterial({ color: 0xff9800 }), kb); f.rotation.x = Math.PI / 2; f.position.set(x, 0.45, 1.25); f.castShadow = false; return f; });
+  // Kart-only material copies let Ghost Kart fade without changing track materials.
+  const ghostMats = [];
+  kb.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); ghostMats.push(m.material); } });
+  let wasGhost = false;
+  const powerPlane = new THREE.PlaneGeometry(1, 1);
+  const iconMat = ch => new THREE.MeshBasicMaterial({ map: K.emoji(ch), transparent: true, side: THREE.DoubleSide, depthWrite: false });
+  const impactStars = Array.from({ length: 5 }, () => {
+    const m = K.mesh(powerPlane, iconMat('⭐'), kart); m.castShadow = false;
+    m.material.depthTest = false; m.renderOrder = 2; return m;
+  });
+  const rainbowRoad = K.grp(), rainbowTrail = K.grp(kart);
+  RAINBOW.forEach((c, i) => {
+    const m = K.mesh(new THREE.PlaneGeometry(LN / 2, 28), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }), rainbowRoad);
+    m.rotation.x = -Math.PI / 2; m.position.set(-LN * 1.5 + (i + 0.5) * LN / 2, 0, -13); m.castShadow = false;
+    const trail = K.mesh(K.CYL, new THREE.MeshBasicMaterial({ color: c }), rainbowTrail);
+    trail.rotation.x = Math.PI / 2; trail.scale.set(0.055, 3, 0.055); trail.position.set((i - 2.5) * 0.12, 0.2, 2.1); trail.castShadow = false;
+  });
+  const rescueBalloons = K.grp(kart);
+  [-1, 0, 1].forEach((x, i) => {
+    const y = 2.8 + (i % 2) * 0.5, b = K.mesh(K.SPH, K.M([0xff5252, 0xffeb3b, 0x40c4ff][i]), rescueBalloons);
+    b.scale.set(0.4, 0.55, 0.4); b.position.set(x * 0.85, y, 0);
+    const string = K.mesh(K.CYL, K.M(0xffffff), rescueBalloons);
+    K.seg(string, [0, 0.7, 0], [x * 0.85, y - 0.5, 0], 0.015);
+  });
   // ---- obstacles and pickups
   const STYLE = {
     hay: () => { const g0 = K.grp(), b = K.mesh(K.CYL, K.M(0xe8c252, { roughness: 0.95 }), g0); b.scale.set(0.75, 1.4, 0.75); b.rotation.z = Math.PI / 2; b.position.y = 0.75;
@@ -5119,25 +5663,53 @@ function buildRunnerWorld(THREE, rd) {
   const numTex = {}, NT = n => numTex[n] || (numTex[n] = K.tex(128, 64, (x, w, h) => { x.fillStyle = '#fffde7'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ff9800'; x.lineWidth = 8; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = '#3e2723'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), w / 2, h / 2 + 2); }));
   const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 0.2 : 0.45; i ? starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r) : starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
   const starG = new THREE.ExtrudeGeometry(starShape, { depth: 0.12, bevelEnabled: false }); starG.center();
+  const bonusMats = {};
+  function bonusMaterial(o) {
+    const key = o.type + (o.tool || '') + (o.hand || '') + !!o.bubble;
+    if (!bonusMats[key]) {
+      const map = K.tex(256, 256, (x, w) => {
+        x.fillStyle = o.type === 'reach' ? 'rgba(100,225,255,.7)' : 'rgba(255,223,90,.8)';
+        x.beginPath(); x.arc(w / 2, w / 2, w * 0.47, 0, Math.PI * 2); x.fill();
+        x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+        x.font = `${w * 0.38}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;
+        x.fillText(o.type === 'handTask' ? RUNNER_TOOL[o.tool] : o.type === 'reach' ? (o.bubble ? '🫧' : '💎') : '◇', w / 2, w * 0.62);
+        if (o.type === 'reach') { x.font = `${w * 0.24}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; x.fillText(o.hand === 'L' ? '← ✋' : '✋ →', w / 2, w * 0.22); }
+      });
+      bonusMats[key] = new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+    }
+    return bonusMats[key];
+  }
   function makeObj(o, w) {
     const g0 = K.grp();
-    if (o.type === 'block') g0.add(STYLE[w.block]());
-    else if (o.type === 'block2') o.lanes.forEach(l => { const b = STYLE[w.block](); g0.add(b); b.position.x = (l - 1) * LN; b.userData.lane = true; });
+    if (['handTask', 'reach', 'hold', 'trail'].includes(o.type)) {
+      const face = K.mesh(powerPlane, bonusMaterial(o), g0); face.scale.setScalar(1.6); face.position.y = ['reach', 'handTask'].includes(o.type) ? 2.8 : 0.7; face.castShadow = false; g0.userData.bonusFace = face;
+      if (o.type === 'hold') { const strip = K.mesh(K.BOX, K.M(0xffdf50, { transparent: true, opacity: 0.5 }), g0); strip.scale.set(LN * 0.7, 0.03, o.at - o.startAt); strip.position.set(0, 0.04, (o.at - o.startAt) / 2); }
+    }
+    else if (o.type === 'block') g0.add(STYLE[w.block]());
+    else if (o.type === 'block2') o.lanes.forEach(l => { const b = STYLE[w.block](); g0.add(b); b.position.x = (l - 1) * LN; b.userData.lane = l; });
     else if (o.type === 'log') { const l = K.mesh(K.CYL, K.M(0x8d5a33, { roughness: 0.95 }), g0); l.scale.set(0.38, LN * 3.3, 0.38); l.rotation.z = Math.PI / 2; l.position.y = 0.38;
       [-1, 1].forEach(s => { const c = K.mesh(K.CYL, K.M(0xd7a26b), g0); c.scale.set(0.36, 0.04, 0.36); c.rotation.z = Math.PI / 2; c.position.set(s * LN * 1.66, 0.38, 0); }); }
     else if (o.type === 'bar') { [-1, 1].forEach(s => { const p = K.mesh(K.CYL, K.M(0x616161, { metalness: 0.6, roughness: 0.4 }), g0); p.scale.set(0.09, 2.2, 0.09); p.position.set(s * LN * 1.65, 1.1, 0); });
       const bm = K.mesh(K.BOX, new THREE.MeshStandardMaterial({ map: barT, roughness: 0.5 }), g0); bm.scale.set(LN * 3.3, 0.36, 0.22); bm.position.y = 1.95; }
     else if (o.type === 'ball') { const b = K.mesh(K.SPH, new THREE.MeshStandardMaterial({ map: ballT, roughness: 0.3 }), g0); b.scale.setScalar(0.72); b.position.y = 0.72; g0.userData.ball = b; }
     else if (o.type === 'coin') { const c = K.mesh(K.CYL, coinM, g0); c.scale.set(0.38, 0.08, 0.38); c.rotation.x = Math.PI / 2; g0.userData.coin = c; }
-    else if (o.type === 'power') { const bub = K.mesh(K.SPH, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, roughness: 0.05 }), g0); bub.scale.setScalar(0.62); bub.castShadow = false;
+    else if (o.type === 'power') { const bub = K.mesh(K.SPH, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.05 }), g0); bub.scale.setScalar(0.62); bub.castShadow = false;
       let inner; if (o.kind === 'shield') { inner = K.mesh(new THREE.TorusGeometry(0.3, 0.09, 10, 24), K.M(0x40c4ff, { emissive: 0x0a4a66 }), g0); }
       else if (o.kind === 'magnet') { inner = K.mesh(new THREE.TorusGeometry(0.28, 0.1, 10, 24, Math.PI), K.M(0xe53935, { emissive: 0x440000 }), g0); inner.rotation.z = Math.PI; }
+      else if (o.kind !== 'turbo') { inner = K.mesh(powerPlane, iconMat(RUNNER_POWER[o.kind]), g0); inner.scale.setScalar(1.05); inner.castShadow = false; }
       else inner = K.mesh(starG, K.M(0xffeb3b, { emissive: 0x665500, metalness: 0.3 }), g0);
       g0.userData.inner = inner; }
     else if (o.type === 'gate') { for (let l = 0; l < 3; l++) { const p = K.mesh(K.CYL, K.M(0x5d4037), g0); p.scale.set(0.07, 2.4, 0.07); p.position.set((l - 1) * LN, 1.2, 0);
       const b = K.mesh(K.BOX, [K.M(0xfffde7), K.M(0xfffde7), K.M(0xfffde7), K.M(0xfffde7), new THREE.MeshStandardMaterial({ map: NT(o.vals[l]) }), K.M(0xfffde7)], g0); b.scale.set(1.6, 0.8, 0.12); b.position.set((l - 1) * LN, 2.6, 0); } }
     return g0;
   }
+  const bitRock = new THREE.DodecahedronGeometry(0.65, 0), bitWood = new THREE.CylinderGeometry(0.5, 0.5, 1, 7);
+  const bitPool = K.pool(() => {
+    const body = K.M(0xffffff, { roughness: 0.8, flatShading: true, transparent: true }).clone();
+    const cap = K.M(0xe6b97e, { roughness: 0.8, transparent: true }).clone();
+    const m = K.mesh(K.BOX, body); m.castShadow = false;
+    m.userData.bitBody = body; m.userData.bitCap = cap; m.userData.woodMats = [body, cap, cap]; return m;
+  });
   const objs = new Map();
   // ---- roadside decorations, built per world
   const DECO = {
@@ -5150,6 +5722,20 @@ function buildRunnerWorld(THREE, rd) {
     lolly: k => { const g0 = K.grp(), st = K.mesh(K.CYL, K.M(0xffffff), g0); st.scale.set(0.07, 2.2, 0.07); st.position.y = 1.1;
       const sw = K.tex(128, 128, (x, w) => { x.fillStyle = ['#ff4fa3', '#7c4dff', '#00c2a8', '#ff9800'][k % 4]; x.fillRect(0, 0, w, w); x.strokeStyle = '#fff'; x.lineWidth = 9; x.beginPath(); for (let a = 0; a < 18; a += 0.1) x.lineTo(w / 2 + Math.cos(a) * a * 3.3, w / 2 + Math.sin(a) * a * 3.3); x.stroke(); });
       const d = K.mesh(K.CYL, [new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }), new THREE.MeshStandardMaterial({ map: sw, roughness: 0.25 }), new THREE.MeshStandardMaterial({ map: sw, roughness: 0.25 })], g0); d.scale.set(0.75, 0.18, 0.75); d.rotation.x = Math.PI / 2; d.position.y = 2.6; return g0; },
+    cactus: () => { const g0 = K.grp(), m = K.M(0x348b55); const stem = K.mesh(K.CYL, m, g0); stem.scale.set(0.2, 2.8, 0.2); stem.position.y = 1.4;
+      [-1, 1].forEach(side => { const y = side < 0 ? 1.2 : 1.7; const arm = K.mesh(K.CYL, m, g0); K.seg(arm, [0, y, 0], [side * 0.7, y, 0], 0.16); const tip = K.mesh(K.CYL, m, g0); tip.scale.set(0.16, 0.8, 0.16); tip.position.set(side * 0.7, y + 0.4, 0); });
+      const flower = K.mesh(K.SPH, K.M(0xff86b5), g0); flower.scale.setScalar(0.22); flower.position.y = 2.85; return g0; },
+    palm: () => { const g0 = K.grp(), trunk = K.mesh(K.CYL, K.M(0x96613b), g0); trunk.scale.set(0.18, 2.7, 0.18); trunk.position.y = 1.35;
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, leaf = K.mesh(K.SPH, K.M(0x248854), g0); leaf.scale.set(1.25, 0.12, 0.32); leaf.rotation.set(0, -a, -0.25); leaf.position.set(Math.cos(a) * 0.8, 2.8, Math.sin(a) * 0.8); }
+      [-1, 1].forEach(side => { const nut = K.mesh(K.SPH, K.M(0x785135), g0); nut.scale.setScalar(0.22); nut.position.set(side * 0.22, 2.55, 0.2); }); return g0; },
+    coral: k => { const g0 = K.grp(), m = K.M([0xff7898, 0xffbd62, 0xbd8bff][k % 3], { roughness: 0.8 });
+      for (let i = -1; i <= 1; i++) { const branch = K.mesh(K.CYL, m, g0); K.seg(branch, [0, 0, 0], [i * 0.7, 1.4, 0], 0.14); const tip = K.mesh(K.CYL, m, g0); K.seg(tip, [i * 0.7, 1.4, 0], [i * 0.75, 2.5, 0], 0.12); const twig = K.mesh(K.CYL, m, g0); K.seg(twig, [i * 0.7, 1.4, 0], [i * 0.75 + 0.45, 1.95, 0.15], 0.1); } return g0; },
+    mushroom: k => { const g0 = K.grp(), stem = K.mesh(K.CYL, K.M(0xfff0cf), g0); stem.scale.set(0.28, 1.5, 0.28); stem.position.y = 0.75;
+      const cap = K.mesh(K.SPH, K.M(k % 2 ? 0xe75d87 : 0xb064df), g0); cap.scale.set(1.15, 0.55, 1.15); cap.position.y = 1.65;
+      for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5, dot = K.mesh(K.SPH, K.M(0xfff4da), g0); dot.scale.set(0.17, 0.07, 0.17); dot.position.set(Math.cos(a) * 0.65, 2.08, Math.sin(a) * 0.65); } return g0; },
+    crystal: () => { const g0 = K.grp(); for (let i = -1; i <= 1; i++) { const h = i === 0 ? 3 : 2, m = K.M([0xb8a0ff, 0x78e8ee, 0xf0a3e9][i + 1], { roughness: 0.2, metalness: 0.25, emissive: 0x182c3c, flatShading: true });
+      const body = K.mesh(new THREE.CylinderGeometry(0.32, 0.32, h * 0.75, 5), m, g0); body.position.set(i * 0.5, h * 0.375, 0);
+      const tip = K.mesh(new THREE.ConeGeometry(0.32, h * 0.25, 5), m, g0); tip.position.set(i * 0.5, h * 0.875, 0); } return g0; },
     planet: k => { const g0 = K.grp(), p = K.mesh(K.SPH, K.M([0xff7043, 0xab47bc, 0x29b6f6, 0x9ccc65][k % 4], { roughness: 0.5, emissive: 0x111111 }), g0); p.scale.setScalar(0.9); p.position.y = 2.2;
       const r = K.mesh(new THREE.TorusGeometry(1.4, 0.08, 6, 40), K.M(0xffffff, { emissive: 0x555555 }), g0); r.position.y = 2.2; r.rotation.set(1.2, 0, 0.4); return g0; }
   };
@@ -5169,7 +5755,12 @@ function buildRunnerWorld(THREE, rd) {
     decos.forEach(d => sc.remove(d)); decos = []; for (let i = 0; i < 26; i++) decos.push(DECO[w.deco](i));
     objs.forEach(m => sc.remove(m)); objs.clear();
   }
-  return { render(G0, now) {
+  const roadV = new THREE.Vector3(), roadTop = new THREE.Vector3();
+  return { roadPoint(lane, z, height = 0) {
+    roadV.set((lane - 1) * LN, height, -z).project(cam);
+    roadTop.set((lane - 1) * LN, height + LN, -z).project(cam);
+    return { x: (roadV.x + 1) * W / 2, y: (1 - roadV.y) * H / 2, u: Math.abs(roadTop.y - roadV.y) * H / 2 };
+  }, render(G0, now) {
     const t = now / 1000, w = G0 && G0.kind === 'runner' ? G0.w : WORLDS[P.world]; if (w !== curW) setWorld(w);
     const dist = G0 && G0.kind === 'runner' ? G0.dist : menuDist;
     roadT.offset.y = dist / 10; rumT.offset.y = dist / (160 / 60); grT.offset.y = dist / (320 / 50);
@@ -5182,23 +5773,68 @@ function buildRunnerWorld(THREE, rd) {
     if (G0 && G0.kind === 'runner') for (const o of G0.objs) {
       const z = -(o.at - dist); if (z > 8 || z < -130) continue;
       let m = objs.get(o); if (!m) { m = makeObj(o, w); objs.set(o, m); } seen.add(o);
-      m.visible = !o.taken; m.position.set(0, 0, z);
+      m.visible = !o.taken && !o.cleared && (!o.broken || o.type === 'block2') && !(o.done && ['handTask', 'reach', 'hold', 'trail'].includes(o.type)); m.position.set(0, 0, z);
+      if (o.type === 'block2') m.children.forEach(b => { b.visible = !o.broken || b.userData.lane !== o.brokenLane; });
+      if (['handTask', 'reach', 'hold', 'trail'].includes(o.type)) { m.position.x = (o.lane - 1) * LN; m.userData.bonusFace.quaternion.copy(cam.quaternion); }
       if (o.type === 'block') m.position.x = (o.lane - 1) * LN;
       if (o.type === 'ball') { m.position.x = (o.lx - 1) * LN; m.userData.ball.rotation.x = -(o.roll || 0); }
       if (o.type === 'coin') { let lx = o.lane; if (o.mag) lx = lerp(o.lane, G0.px, Math.min(1, (14 + z) / 14)); m.position.set((lx - 1) * LN, 0.6 + o.h * 2.0, z); m.userData.coin.rotation.z = t * 4 + o.at; }
-      if (o.type === 'power') { m.position.set((o.lane - 1) * LN, 1.0 + Math.sin(t * 4) * 0.15, z); m.userData.inner.rotation.y = t * 3; }
-      if (o.hit) { m.rotation.z = 0.5; m.rotation.x = -0.3; }
+      if (o.type === 'power') { m.position.set((o.lane - 1) * LN, 1.0 + Math.sin(t * 4) * 0.15, z); m.userData.inner.rotation.y = ['shield', 'magnet', 'turbo'].includes(o.kind) ? t * 3 : Math.sin(t * 3) * 0.2; }
+      if (o.hit && !o.broken) { m.rotation.z = 0.5; m.rotation.x = -0.3; }
     }
     objs.forEach((m, o) => { if (!seen.has(o)) { sc.remove(m); objs.delete(o); } });
+    let bitN = 0;
+    for (const d of G0 && G0.debris || []) {
+      const m = bitPool.at(bitN++), fade = Math.min(1, (d.life - d.age) / 0.4);
+      const body = m.userData.bitBody, cap = m.userData.bitCap;
+      body.color.set(d.color); body.roughness = d.kind === 'ice' ? 0.15 : 0.8;
+      m.material = !d.confetti && d.kind === 'log' ? m.userData.woodMats : body;
+      m.geometry = !d.confetti && ['rock', 'ice', 'asteroid'].includes(d.kind) ? bitRock : !d.confetti && d.kind === 'log' ? bitWood : K.BOX;
+      m.position.set(d.x, d.y, d.z); m.rotation.set(d.tilt, d.angle * 0.6, d.angle);
+      m.scale.set(d.size * (d.confetti ? 1.5 : 1), d.size * (d.confetti ? 0.2 : d.stretch), d.size * (d.confetti ? 0.5 : 1));
+      body.opacity = cap.opacity = fade;
+    }
+    bitPool.hide(bitN);
     // kart
-    const px = G0 && G0.kind === 'runner' ? G0.px : 1, jp = G0 && G0.jumpT > 0 ? Math.sin(Math.PI * (1 - G0.jumpT / 1.0)) : 0;
-    kart.position.set((px - 1) * LN, jp * 1.5, 0); kb.scale.y = G0 && G0.duckT > 0 ? 0.6 : 1;
-    kb.rotation.y = G0 && G0.spin > 0 ? Math.sin(G0.spin * 25) * 0.6 : 0; kb.rotation.z = G0 ? (G0.px - Math.round(G0.px)) * -0.3 : 0;
+    const px = G0 && G0.kind === 'runner' ? G0.px : 1, jp = G0 ? runnerLift(G0) : 0;
+    const hit = runnerImpact(G0);
+    kart.position.set((px - 1) * LN, jp * 1.5 + hit.bump, hit.kick * 0.22);
+    const d = G0 && G0.driver || { lean: 0, duck: 0, bob: 0, pitch: 0, headLean: 0, headPitch: 0 };
+    driver.position.y = 0.62 + d.bob - d.duck * 0.04;
+    driver.rotation.set(-d.pitch, 0, -d.lean);
+    head.rotation.set(d.pitch - d.headPitch, -d.lean * 0.4, d.lean - d.headLean);
+    wheel.rotation.z = -d.lean * 1.8;
+    driver.updateMatrix();
+    arms.forEach(a => {
+      const shoulder = new THREE.Vector3(a.side * 0.25, 0.36, 0).applyMatrix4(driver.matrix);
+      const raised = (a.side < 0 ? d.armL : d.armR) || 0;
+      const hx = (a.side < 0 ? d.handLX : d.handRX) || 0, hy = (a.side < 0 ? d.handLY : d.handRY) || 0;
+      const hand = [lerp(a.side * 0.21, shoulder.x + hx * 0.8, raised), lerp(0.88 + a.side * d.lean * 0.3, shoulder.y + hy * 0.8, raised), -0.46 + raised * 0.35];
+      const elbow = [shoulder.x + a.side * 0.06, (shoulder.y + hand[1]) * 0.5 - 0.1, (shoulder.z + hand[2]) * 0.5];
+      K.seg(a.upper, shoulder.toArray(), elbow, 0.075); K.seg(a.lower, elbow, hand, 0.06);
+      a.hand.position.set(...hand); a.hand.scale.setScalar(0.075);
+    });
+    kb.rotation.set(-hit.kick * 0.055, hit.rock * 0.12, -d.lean * 0.2 + hit.rock * 0.07);
+    impactStars.forEach((m, i) => {
+      m.visible = hit.fade > 0;
+      if (!m.visible) return;
+      const a = i * Math.PI * 2 / 5, spread = 0.55 + hit.phase * 0.8;
+      m.position.set(Math.cos(a) * spread, 1.7 + Math.sin(a) * spread * 0.35 + hit.phase * 0.25, 0.2);
+      m.scale.setScalar(0.24); m.quaternion.copy(cam.quaternion); m.material.opacity = hit.fade;
+    });
     kart.visible = !(G0 && G0.inv > 0 && G0.spin <= 0 && Math.floor(now / 90) % 2);
+    const ghostOn = !!(G0 && G0.ghost > 0);
+    if (ghostOn !== wasGhost) {
+      ghostMats.forEach(m => { m.transparent = ghostOn; m.opacity = ghostOn ? 0.3 : 1; m.depthWrite = !ghostOn; m.needsUpdate = true; }); wasGhost = ghostOn;
+    }
+    rainbowRoad.visible = !!(G0 && G0.rainbow > 0);
+    if (G0) rainbowRoad.position.y = runnerRoadLift(G0) * 1.5 + 0.03;
+    rainbowTrail.visible = !!(G0 && G0.megaAir); rescueBalloons.visible = !!(G0 && G0.rescueT > 0);
     wheels.forEach(wh => { wh.children.forEach(c => { c.rotation.x = -dist * 3; }); });
     shield.visible = !!(G0 && G0.shield); flames.forEach((f, i) => { f.visible = !!(G0 && G0.turbo > 0); f.scale.set(0.16, 0.5 + Math.random() * 0.4, 0.16); f.material.color.setHSL(0.08 + Math.random() * 0.06, 1, 0.55); });
     cam.aspect = W / H; cam.fov = W / H < 1.4 ? 62 : 52; cam.updateProjectionMatrix();
-    cam.position.set(kart.position.x * 0.35, 3.6, 7.6); cam.lookAt(kart.position.x * 0.25, 0.8, -12);
+    const followLift = Math.max(0, jp - 1) * 1.3;
+    cam.position.set(kart.position.x * 0.35, 3.6 + followLift, 7.6); cam.lookAt(kart.position.x * 0.25, 0.8 + followLift * 0.6, -12);
     rd.render(sc, cam);
   } };
 }
@@ -5742,7 +6378,7 @@ const HELP = {
     [['Ekranas ir kamera', 'Screen & camera'], [['F', 'visas ekranas', 'full screen'], ['C', 'kalibruoti', 'recalibrate'], ['A', 'kamera ir judesiai', 'camera & movement'], ['M', 'veidrodis', 'mirror'], ['B', 'mini skeletas', 'mini skeleton'], ['D', 'derinimas', 'debug view']]],
     [['Garsas ir AI', 'Sound & AI'], [['N', 'garsai', 'sounds'], ['G', 'fono muzika', 'background music'], ['V', 'balsas', 'voice prompts'], ['O', 'AI komentatorius', 'AI commentator'], ['Y', 'AI melodija', 'AI melody'], ['T', 'kalba', 'language']]],
     [['Nustatymai', 'Tuning'], [['+ −', 'greitis', 'speed'], ['[ ]', 'trukmė', 'round length'], [', .', 'šuolio jautrumas', 'jump sensitivity'], ['L', 'matematikos vartai', 'math gates'], ['S', 'laisvas vairavimas', 'free steering'], ['U', 'atrakinti pasaulius', 'unlock worlds']]],
-    [['Muzika (klaviatūra)', 'Music (keyboard)'], [['Q E', 'rankos', 'hands'], ['Z', 'koja', 'leg'], ['X', 'stilius', 'style']]]
+    [['Muzika (klaviatūra)', 'Music (keyboard)'], [['Q E', 'rankos (ir Kart Runner)', 'hands (also Kart Runner)'], ['Z', 'koja', 'leg'], ['X', 'stilius', 'style']]]
   ]
 };
 function renderHelp() {

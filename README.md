@@ -16,17 +16,57 @@
 | ![Wobbly Tower](assets/screens/tower.png) | **🧱 Wobbly Tower** — stand on one leg and a numbered wooden block drops onto the tower every second. Wobble and the tower sways; wobble too much and it tips into a giant strawberry jelly or chocolate pudding — SPLOSH! Put your foot down and the tower falls apart (−2). Twelve blocks is sky high: balloons carry the tower away. To leave this game: both hands up with **both feet on the floor** for 5 s (hands up on one leg is the balancing pose). *by Ieva* |
 | ![Monster Toss](assets/screens/toss.png) | **🍎 Monster Toss** — a furry monster throws things high into the air. Walk under the food and catch it with your head (apples, bananas, oranges, strawberries, watermelon, golden apples); dodge fireballs, rocks and old boots — they cost points, make you sad and leave soot on you. Raise both hands and the monster gets so happy it throws a huge burst at once: risky, but fruit counts double. *by Ieva* |
 | ![Coop Chaos](assets/screens/coop.png) | **🐔 Coop Chaos** — eggs roll down four shelves (two left, two right, high and low). Step to a side and raise or lower your hands to hold the basket at the right shelf. All the Egg Catch eggs are here, plus a blue "!" egg that turns the chicks into big cross hens that chase you — jump to shoo them. *by Gediminas* |
-| ![Kart Runner](assets/screens/runner.png) | **🏎 Kart Runner** — race through five worlds (meadow, forest, snow, candy city, space). Step left/right to change lanes, jump over logs, squat under bars. Collect coins and stars to unlock worlds; optional maths gates. *by Ieva* |
+| ![Kart Runner](assets/screens/runner.png) | **🏎 Kart Runner** — race through ten worlds (meadow, forest, snow, candy city, space, desert dunes, pirate bay, coral reef, mushroom valley, crystal cavern). [Preview Crystal Cavern](assets/screens/runner-worlds.png). Step left/right to change lanes with gentle steering momentum, jump over logs, squat under bars. The seated driver leans into turns, tucks forward to duck, and bobs on jumps and landings in 2D and 3D. Obstacle hits give the kart a brief jolt and the driver a playful recoil with stars, followed by a smooth recovery. Hit obstacles burst into randomized, bouncing pieces: splintered logs, rock shards, flying straw, ice chips and colorful scraps. [Preview obstacle breakage](assets/screens/runner-breakage.png). Collect coins and stars to unlock worlds; optional maths gates. Pickups include turbo, shield, magnet, Balloon Rescue, Rainbow Road, Mega Jump and Ghost Kart. *by Ieva* |
 | ![Egg Catch](assets/screens/eggs.png) | **🥚 Egg Catch** — a realistic meadow (photo backdrop and HDRI lighting, a real wicker basket and farm props); the farmer holds the basket overhead; walk under falling eggs and jump to lift the basket. Spotted eggs hatch into chicks that follow you; magic eggs grow/shrink the basket, slow time or start a disco. *by Ieva* |
 | ![Music Stage](assets/screens/music.png) | **🎵 Music Stage** — the body is the instrument. Standing position picks the chord, the left hand plays melody, the right hand bells, a raised leg shifts the key, standing on one leg changes style (pop, rock, disco, lullaby, chiptune), jumping fires the drums. The show opens with the curtains sweeping apart and applause. **Fingers play too:** the camera counts the fingers of each raised hand — left-hand fingers change the pitch (fist low … open palm high), right-hand fingers pick the instrument (fist 🥁 drum, 1 🪈 flute, 2 🎹 piano, 3 👾 8-bit, 4 🐝 buzzy, 5 🔔 bells), and both hands up wide apart play faster, close together slower. Keyboard: 0–5 pick the instrument. With AI on, the left hand plays melodies the AI composes live. *by Ieva* |
 | ![Shoo, Birds!](assets/screens/birds.png) | **🐦 Shoo, Birds!** — touch landing birds with your hands before they start pooping. 1 or 2 players, each with their own puppet and score. *by Ieva* |
 | ![Pac-Maze](assets/screens/pac.png) | **🍒 Pac-Maze** — find the exit of three mazes. Absolute directions: both hands up = up, raise a leg = down, left hand = left, right hand = right. *by Gediminas* |
+
+### Kart Runner movement progression
+
+Each world starts with an animated demonstration and two forgiving practice patterns. Later patterns revisit earlier skills, with shorter gaps and two repeats of the step → jump → step → squat rhythm per pattern once those movements have been introduced. Lane targets travel left → centre → right → centre, so staying in one lane cannot clear the sequence. Gaps are shorter, and pickups share obstacle sequences. Each move has time to land or stand before the next one. Speed stays similar across worlds; combinations add the challenge, with room to land and recover.
+
+| World | New challenge |
+|---|---|
+| Meadow Road | Step left/right into the open coin lane |
+| Forest Trail | Jump over logs |
+| Snow Peak | Squat under branches |
+| Candy City | Step, then jump |
+| Space Track | Raise either hand to collect overhead coins |
+| Desert Dunes | Raise either hand to collect a shield |
+| Pirate Bay | Raise either hand to open the treasure gate |
+| Coral Reef | Raise either hand to pop overhead bubbles |
+| Mushroom Valley | Combine steps, jumps and squats; raise either hand for treasure |
+| Crystal Cavern | Combine lane changes, jumps and squats with overhead bonuses |
+
+Overhead bonuses appear every other body pattern after practice. Just raise either hand above the shoulder while an object is available to collect it immediately. No cursor matching, direction, specific hand, or hold is required; both hands also work. Missing a bonus costs no hearts. A small side hint says when to raise a hand, while the object appears above the road in 2D and 3D.
+
+The seated driver follows hand direction and height in every world. In keyboard mode, press **Q** or **E** to collect an overhead object; no number keys are needed. Body movements and overhead pickups are spaced apart so reaching is not required during a jump or squat. Both-hands start and exit gestures stay the same.
+
+
+### Kart Runner road surprises
+
+After the two practice patterns, occasional bubble puddles appear alongside the normal obstacle sequences, with a short English/Lithuanian voice and text cue. Jump over a puddle or drive through it for a brief bubble beard. Puddles cost no hearts or coins and pause with the game. They appear in every graphics mode.
+
+![Kart Runner bubble puddle](assets/screens/runner-surprises.png)
+
+### Kart Runner powers
+
+Steer into a floating pickup to use its power. Icons show remaining seconds or a check mark for a saved power. Powers pause with the game and reset each round.
+
+- **Balloon Rescue:** saves you from one crash without losing a heart or coins, then floats you safely back onto the road.
+- **Rainbow Road (6 seconds):** ride above obstacles on a rainbow, steering to collect a bonus coin trail.
+- **Mega Jump:** saves a super jump for your next normal jump gesture or Space press. Soar over every obstacle for about 3 seconds with a rainbow trail.
+- **Ghost Kart (6 seconds):** become see-through and pass through obstacles. Keep steering to collect coins and answer maths gates.
+
+Turbo, shield and magnet pickups remain available. Maths gates still need the correct lane while a power is active.
 
 ### 📓 The story of Tears & Embers
 
 Ieva designed Tears & Embers herself, in her notebook with a green marker. On one page she drew faces sitting on a fallen log over a pit marked *LAVA*; on the other she wrote the words of the game in Lithuanian — *DEGA* (it burns), *GESINA* (puts it out), *VERKETS* (crying), *LAVA* — and signed it *IEVA*. The burning faces, the crying faces and the log over the lava all come from that page, and her sketch is pinned on the game's loading screen.
 
 <img src="assets/story/tears-embers-notebook.jpg" alt="Ieva designing Tears & Embers in her notebook" width="420">
+
 
 ## Ages instead of scores
 
@@ -85,7 +125,7 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 | <kbd>N</kbd> / <kbd>G</kbd> / <kbd>V</kbd> | Sound / background music / voice prompts |
 | <kbd>P</kbd> / <kbd>F</kbd> / <kbd>H</kbd> | Pause / full screen / help |
 | <kbd>+</kbd> <kbd>−</kbd> · <kbd>[</kbd> <kbd>]</kbd> · <kbd>,</kbd> <kbd>.</kbd> | Speed · round length · jump sensitivity |
-| <kbd>Q</kbd> <kbd>E</kbd> <kbd>Z</kbd> <kbd>X</kbd> | Music Stage in keyboard mode: hands, leg, style |
+| <kbd>Q</kbd> <kbd>E</kbd> <kbd>Z</kbd> <kbd>X</kbd> | Music Stage: hands, leg, style. Kart Runner: Q/E = raise either hand to collect overhead objects |
 
 ## Project layout
 
