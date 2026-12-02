@@ -225,6 +225,21 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 .kf .pw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 22px 22px; margin-top: auto; }
 .pw div { background: rgba(255,255,255,.07); border-radius: 14px; padding: 10px; font-size: 13.5px; color: var(--mute); }
 .pw b { display: block; color: #fff; font: 600 16px Fredoka, sans-serif; }
+/* Mega Flight Simulator spotlight */
+#flight { background: radial-gradient(900px 520px at 10% 0%, rgba(128,216,255,.20), transparent 60%), radial-gradient(800px 500px at 100% 100%, rgba(105,214,195,.16), transparent 60%); overflow: hidden; }
+#flight .birds { position: absolute; top: 18px; left: 0; right: 0; height: 40px; pointer-events: none; font-size: 22px; opacity: .6; }
+#flight .birds span { position: absolute; animation: glide 18s linear infinite var(--d, 0s); }
+@keyframes glide { from { transform: translateX(-10vw) translateY(0); } 50% { transform: translateX(50vw) translateY(14px); } to { transform: translateX(110vw) translateY(0); } }
+#flight .thanks { background: linear-gradient(120deg, #80d8ff, #69d6c3 50%, #ffd23f); box-shadow: 0 20px 60px rgba(128,216,255,.22); }
+#flight .kart-top .shot { box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 3px #69d6c3; transform: rotate(1deg); }
+#flight .kart-top .shot:hover { transform: rotate(0) scale(1.02); }
+#flight .stamp { background: #1e88e5; transform: rotate(-6deg); }
+#flight .facts { --c: #69d6c3; }
+#flight .worlds { grid-template-columns: repeat(6, 1fr); }
+#flight .wt::before { content: attr(data-n); }
+#flight .wt figcaption small { color: #b2ebf2; }
+@media (max-width: 1080px) { #flight .worlds { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { #flight .worlds { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1080px) { .kart-top { grid-template-columns: 1fr; } .worlds { grid-template-columns: repeat(3, 1fr); } .kfeat { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .thanks { grid-template-columns: 1fr; text-align: center; padding: 22px 18px; } .worlds { grid-template-columns: 1fr 1fr; } .kfeat { grid-template-columns: 1fr; } }
 
@@ -286,14 +301,14 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   .floaty { font-size: 38px; }
 }
 @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .story { grid-template-columns: 1fr; } .story .photo { max-width: 230px; margin: 0 auto; } .card.featured { padding: 16px; } .wrap { padding: 0 18px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } #flight .birds { display: none; } .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
 <div id="sky"></div>
 <nav id="nav"><div class="wrap">
   <a class="logo" href="#"><span class="run">🏃</span> Wall Runner</a>
-  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#kart">Kart 2.0 🏁</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
+  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#flight">Flight 🕊️</a><a href="#kart">Kart 2.0 🏁</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
   <a class="btn sm" href="play/">▶ Play</a>
 </div></nav>
 
@@ -335,11 +350,16 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   </div>
 
   <div class="grid" id="grid">
-    <article class="card reveal" style="--c:#69d6c3" data-tags="balance catch move pavel">
-      <div class="shot" style="display:grid;place-items:center;background:linear-gradient(145deg,#76bb7e,#58b9c9);font-size:clamp(50px,9vw,100px)">🌲 🕊️ 🐸</div><span class="badge">🕊️</span>
-      <div class="body"><div class="meta"><span class="new">NEW</span><span class="tag">Flight · 1 player</span><span class="by">✏️ by Pavel</span></div><h3>Mega Flight Simulator</h3>
-        <p>Fly as a stork through a block-built 3D forest, marsh and stream valley, with the camera following behind you. Follow the stork’s shadow and landing circle to catch frogs and fish, earn XP and unlock seventeen areas up to 350 XP. Choose any unlocked world, then use the minimap to explore its newly generated landscape. Discover hiding frogs, swimming fish and rising air currents; rival storks race you to the rarer frogs, and optional goals earn bonus XP.</p>
-        <ul class="moves"><li>🌍 <b>Choose</b> an unlocked world</li><li>🪽 <b>Flap faster</b> to climb and gain speed</li><li>↔ <b>Lean</b> to bank and turn</li><li>↕ <b>Lean forward or back</b> to change speed</li><li>⬇ <b>Arms close to your body</b> to dive</li><li>🦵 <b>Lift a leg</b> to slow down and land</li></ul><a class="btn" href="play/">▶ Play</a></div>
+    <article class="card featured reveal" style="--c:#69d6c3" data-tags="balance catch move pavel">
+      <div class="shot zoom"><img src="assets/screens/flight.png" alt="The stork glides low over forest ponds; the landing circle turns green near a frog"></div><span class="badge">🕊️</span>
+      <div class="body">
+        <div class="meta"><span class="new">NEW</span><span class="tag">Flight · 1 player</span><span class="by">✏️ by Pavel</span></div>
+        <h3>Mega Flight Simulator</h3>
+        <p>Flap your arms and fly as a stork over a block-built forest, marsh and stream valley. Glide low and lift a leg to land by a frog or fish, earn XP and unlock seventeen worlds — every flight builds a brand-new landscape. <a href="#flight" style="color:var(--sun);font-weight:800">See the worlds ↓</a></p>
+        <div class="facts"><div><b>17</b><span>worlds to unlock</span></div><div><b>350</b><span>XP for all</span></div><div><b>🐸</b><span>frogs &amp; fish</span></div><div><b>∞</b><span>new landscape</span></div></div>
+        <ul class="moves" style="margin-top:0"><li>🪽 <b>Flap</b> to climb</li><li>↔ <b>Lean</b> to turn</li><li>⬇ <b>Arms in</b> to dive</li><li>🦵 <b>Lift a leg</b> to land</li></ul>
+        <a class="btn" href="play/" style="align-self:flex-start;margin-top:22px">▶ Play Mega Flight Simulator</a>
+      </div>
     </article>
     <article class="card featured reveal" style="--c:#ff7043" data-tags="balance catch two ieva">
       <div class="shot zoom"><img src="assets/screens/faces.png" alt="A child on a fallen log over a lava canyon holding up a crying face, with burning faces falling around"></div><span class="badge">🔥</span>
@@ -419,6 +439,47 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
         <p>Guide Pac through three mazes to the exit, collecting dots and fruit. Directions are absolute — up is always up — so it works for kids who don’t think in “turn left” yet.</p>
         <ul class="moves"><li>🙌 <b>Both hands</b> → up</li><li>🦵 <b>Leg</b> → down</li><li>🫲 <b>Left</b> · <b>right</b> 🫱</li></ul></div>
     </article>
+  </div>
+</div></section>
+
+<section id="flight" class="alt"><div class="birds" aria-hidden="true"><span style="top:0">🕊️</span><span style="top:14px;--d:-7s">🕊️</span><span style="top:4px;--d:-13s">🐦</span></div><div class="wrap">
+  <h2 class="reveal">Mega Flight Simulator <span class="em">🕊️</span></h2>
+  <p class="sub reveal">Arms out, you’re a stork. Flap to climb, lean to turn, and land next to a frog for lunch.</p>
+
+  <div class="thanks reveal" id="thanks2">
+    <span class="party" aria-hidden="true">🪽</span>
+    <div><h3>Pavel’s back — with a whole new game!</h3>
+      <p>Pull request #2 brings Wall Runner’s eleventh game: an endless, generated landscape to fly over, seventeen worlds to unlock and a stork who really wants frogs. Thank you again, Pavel! 🐸</p></div>
+    <a class="btn sm" href="https://github.com/gadominas/WallRunner/pull/2">See PR #2 ↗</a>
+  </div>
+
+  <div class="kart-top">
+    <div class="shot zoom reveal"><img src="assets/screens/flight.png" alt="The stork glides low over forest ponds full of frogs; the landing circle is green and says Close enough to land"><span class="stamp">17 worlds!</span></div>
+    <div class="reveal" style="--dl:.1s">
+      <h3>Your arms are the wings</h3>
+      <p>Stand still for a second while the camera learns your pose, then flap: faster flapping means more speed, and the push fades when you glide. The stork’s shadow and landing circle show where you’ll touch down — when the circle turns green, a frog or fish is close enough to catch. Landing assist helps little pilots the last bit of the way.</p>
+      <div class="facts"><div><b>17</b><span>worlds</span></div><div><b>350</b><span>XP for all</span></div><div><b>4</b><span>bonus goals</span></div><div><b>∞</b><span>landscape</span></div></div>
+      <ul class="moves" style="margin-top:0"><li>🪽 <b>Flap</b> to climb</li><li>↔ <b>Lean</b> to turn</li><li>↕ <b>Lean forward / back</b> for speed</li><li>⬇ <b>Arms in</b> to dive</li><li>🦵 <b>Lift a leg</b> to land</li></ul>
+    </div>
+  </div>
+
+  <div class="worlds">
+      <figure class="wt zoom reveal" data-n="1" style="--dl:0.00s"><img src="assets/screens/flight/world01.jpg" alt="Mega Flight world 1: Forest ponds" loading="lazy"><figcaption>Forest ponds<small>🐸 frogs in every pond</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="3" style="--dl:0.06s"><img src="assets/screens/flight/world03.jpg" alt="Mega Flight world 3: Stream valley" loading="lazy"><figcaption>Stream valley<small>🐟 fish swim in streams</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="5" style="--dl:0.12s"><img src="assets/screens/flight/world05.jpg" alt="Mega Flight world 5: Sunset wetlands" loading="lazy"><figcaption>Sunset wetlands<small>🌅 reeds at sunset</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="10" style="--dl:0.18s"><img src="assets/screens/flight/world10.jpg" alt="Mega Flight world 10: Golden river" loading="lazy"><figcaption>Golden river<small>💨 golden leaves and wind</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="11" style="--dl:0.24s"><img src="assets/screens/flight/world11.jpg" alt="Mega Flight world 11: Northern lakes" loading="lazy"><figcaption>Northern lakes<small>❄️ snow and lake islands</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="13" style="--dl:0.30s"><img src="assets/screens/flight/world13.jpg" alt="Mega Flight world 13: Lavender meadows" loading="lazy"><figcaption>Lavender meadows<small>🕊️ rival storks race you</small></figcaption></figure>
+  </div>
+  <p class="wnote reveal">Catch prey to earn XP; new worlds open at 5, 12, 20 … 350 XP. Keyboard: <kbd>↑</kbd>/<kbd>Space</kbd> flaps, <kbd>←</kbd><kbd>→</kbd> turn, <kbd>↓</kbd> dives, <kbd>W</kbd>/<kbd>S</kbd> lean forward/back. Leave with the Menu button or <kbd>Esc</kbd>.</p>
+
+  <div class="kfeat">
+    <article class="kf reveal"><div class="shot zoom"><img src="assets/screens/flight-worlds-pick.png" alt="Pick a flight world: 3 of 17, Stream valley, unlocked" loading="lazy"></div>
+      <div class="b"><h3>🌍 Pick any world</h3><p>Raise a hand to browse the worlds you’ve unlocked and both hands to fly. The newest one opens by itself the moment you earn it mid-flight.</p></div></article>
+    <article class="kf reveal" style="--dl:.1s"><div class="shot zoom"><img src="assets/screens/flight/goals.jpg" alt="Autumn forest: the stork glides towards a frog while the goal panel tracks Catch 3 creatures" loading="lazy"></div>
+      <div class="b"><h3>⭐ Goals &amp; surprises</h3><p>Bonus goals — catch three, glide for ten seconds, skim a lake and a river — plus warm air currents, hiding frogs and rival storks who go after the rare ones.</p></div></article>
+    <article class="kf reveal" style="--dl:.2s"><div class="shot zoom"><img src="assets/screens/flight-2d.png" alt="The same flight in 2D: a top-down map with frogs in ponds, trees and the stork's landing circle" loading="lazy"></div>
+      <div class="b"><h3>🗺️ 3D or 2D</h3><p>Good 3D and Ultra follow the stork with a chase camera; phones and slower laptops get a bright top-down map with the very same frogs.</p></div></article>
   </div>
 </div></section>
 
@@ -602,7 +663,7 @@ function burst(x, y, n = 12) { if (!motion) return; for (let i = 0; i < n; i++) 
 addEventListener('click', e => { if (e.target.closest('#lb')) return; burst(e.clientX, e.clientY, e.target.closest('.btn') ? 18 : 7); });
 document.querySelectorAll('a.btn[href="play/"]').forEach(a => a.addEventListener('click', e => { if (!motion || e.metaKey || e.ctrlKey) return; e.preventDefault(); setTimeout(() => { location.href = a.href; }, 420); }));
 // confetti over Pavel's thank-you banner
-{ const th = document.getElementById('thanks'); if (motion) for (let i = 0; i < 16; i++) { const c = document.createElement('span'); c.className = 'conf'; c.setAttribute('aria-hidden', 'true'); c.textContent = ['🎊', '⭐', '🏁', '✨'][i % 4]; c.style.cssText = `left:${4 + i * 6}%;--t:${3 + Math.random() * 3}s;--d:-${Math.random() * 5}s`; th.appendChild(c); } }
+['thanks', 'thanks2'].forEach((id, n) => { const th = document.getElementById(id); if (motion) for (let i = 0; i < 16; i++) { const c = document.createElement('span'); c.className = 'conf'; c.setAttribute('aria-hidden', 'true'); c.textContent = (n ? ['🪶', '🐸', '✨', '🎊'] : ['🎊', '⭐', '🏁', '✨'])[i % 4]; c.style.cssText = `left:${4 + i * 6}%;--t:${3 + Math.random() * 3}s;--d:-${Math.random() * 5}s`; th.appendChild(c); } });
 // lightbox
 const lb = document.getElementById('lb'), li = lb.querySelector('img');
 document.querySelectorAll('.zoom').forEach(z => z.addEventListener('click', () => { const i = z.querySelector('img'); li.src = i.src; li.alt = i.alt; lb.classList.add('on'); }));

@@ -48,6 +48,7 @@ framework, bundler, or server requirement for a routine feature or fix.
   leave a usable fallback wherever the current implementation provides one.
 - Sound effects and music are synthesized with Web Audio. Preserve separate sound,
   background music, and voice settings and browser user-gesture audio startup.
+  The menu makes up a new random tune (`makeMenuSong()`) every time it opens.
 
 ## Common UX expectations
 
@@ -61,13 +62,14 @@ framework, bundler, or server requirement for a routine feature or fix.
   repeats every 1.1 seconds. Raising both hands must not also change selection.
 - Hold both hands up for 1.5 seconds to start from the menu, with visible progress.
   Continue/resume/results actions also use the shared hands event; keep their
-  scene-specific delays. Kart Runner has a world-selection step.
+  scene-specific delays. Kart Runner and Mega Flight Simulator have a world-selection step.
 - Results screens offer both hands = play the same game again (Kart Runner moves on
   to a newly unlocked world) and one hand = menu, armed only after both hands were
   down once; Enter/Esc and taps do the same, and 60 s idle returns to the menu.
 - To exit a game, hold both hands up plus one leg lifted for 5 seconds. **Wobbly
   Tower is the exception: both hands up with both feet down**, because balancing
-  on one leg is its main action. Preserve the countdown ring and short jitter
+  on one leg is its main action. **Mega Flight Simulator has no exit pose**
+  (arms up and a raised leg are flight controls); it shows a Menu button instead. Preserve the countdown ring and short jitter
   grace period (0.35 seconds). `Esc` remains the keyboard route back.
 - Calibrate for the first camera-controlled game, then reuse the saved calibration
   across games. `C` recalibrates for a new player or camera placement. Gestures are
@@ -118,10 +120,11 @@ framework, bundler, or server requirement for a routine feature or fix.
 
 Keep the current newest-first order and credits consistent across menu, website,
 and documentation. The menu always opens on the newest game (`GAMES[0]`, currently
-How Many?).
+Mega Flight Simulator).
 
 | ID | Game | Core interaction / exception | Author |
 | --- | --- | --- | --- |
+| `flight` | Mega Flight Simulator | Flap arms to climb, lean to turn and change speed, arms in to dive, lift a leg to land by frogs/fish; world-selection step; 17 worlds unlocked by XP (`P.flightXP`), generated landscape per flight; exit via Menu button or `Esc` (no exit pose) | Pavel |
 | `zoo` | How Many? | Count the parading animals and show the number with fingers (hand tracking); 1 player vs. Professor Owl or 2 players race; 🖐/`D` hand debug window | Gediminas |
 | `faces` | Tears & Embers | Carry crying faces to extinguish fire over lava; 1–2 players share lava and score | Ieva |
 | `tower` | Wobbly Tower | Balance on one leg to stack blocks; foot down collapses the tower; special exit pose above | Ieva |
