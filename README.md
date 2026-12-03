@@ -26,6 +26,10 @@
 
 ### 🕊️ Mega Flight Simulator — Pavel's second game
 
+[![Watch the 2-minute Mega Flight Simulator video](assets/video/mega-flight-demo-poster.jpg)](https://gadominas.github.io/WallRunner/#flight-video)
+
+▶ **[Watch the 2-minute how-to-play video](https://gadominas.github.io/WallRunner/#flight-video)** on the game site (with captions).
+
 Wall Runner's eleventh game arrived as [pull request #2](https://github.com/gadominas/WallRunner/pull/2), again by Pavel. Thank you, Pavel!
 
 ![Six of the seventeen flight worlds](assets/screens/flight-worlds.png)

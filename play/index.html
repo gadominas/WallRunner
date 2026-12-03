@@ -21,6 +21,7 @@
   #ai h2{margin:0 0 12px;color:#ffeb3b;font-size:26px}
   #ai label{display:block;margin:8px 0;font-size:14px;color:#b0bec5}
   #ai input[type=text],#ai input[type=password],#ai select,#ai textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:9px;border:1px solid #37474f;background:#0f1729;color:#fff;font-size:15px}
+  #ai select{-webkit-appearance:none;appearance:none;padding-right:40px;background:#0f1729 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23cfd8dc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/14px 9px;cursor:pointer}
   #ai textarea{resize:vertical;font-family:inherit}
   #ai .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 14px}
   #ai .row{display:flex;gap:10px;align-items:center;color:#fff;font-size:16px}
@@ -7429,9 +7430,9 @@ function render(now) {
 }
 
 // test hook (harmless in normal play)
-window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL, EX,
+window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get menuLevel() { return menuLevel; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL, EX,
   feed: lm => { T.ready = true; kbOnly = false; if (scene === 'loading') toMenu(); handlePoses(lm ? [lm] : [], performance.now()); },
-  HT, fingers, countFingers, flight: { tile: flightTile, prey: flightHasPrey }, menuMusic: { make: makeMenuSong, now: () => menuSong, ac: () => ac && ac.state },
+  HT, fingers, countFingers, flight: { tile: flightTile, prey: flightHasPrey, menuBtn: () => flightMenuBtn(), get dims() { return { W, H, F }; } }, menuMusic: { make: makeMenuSong, now: () => menuSong, ac: () => ac && ac.state },
   GFX, gfxLevel, gfxSet, TH,
   feedAll: list => { T.ready = true; kbOnly = false; handlePoses(list, performance.now()); } };
 requestAnimationFrame(frame);

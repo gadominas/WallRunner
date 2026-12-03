@@ -235,6 +235,17 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 #flight .kart-top .shot:hover { transform: rotate(0) scale(1.02); }
 #flight .stamp { background: #1e88e5; transform: rotate(-6deg); }
 #flight .facts { --c: #69d6c3; }
+#flight .demo { position: relative; margin: 0 auto 46px; max-width: 1040px; }
+#flight .demo .frame { position: relative; border-radius: var(--r); overflow: hidden; background: #000; box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 0 4px #69d6c3; aspect-ratio: 16 / 9; }
+#flight .demo video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+#flight .demo .stamp { position: absolute; right: -10px; top: -16px; z-index: 2; background: #ff5252; color: #fff; font: 700 17px Fredoka, sans-serif; padding: 6px 16px; border-radius: 999px; transform: rotate(6deg); box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
+@media (max-width: 640px) { #flight .demo .stamp { right: 6px; top: -14px; font-size: 14px; } }
+#flight .demo .bigplay { position: absolute; inset: 0; margin: auto; width: 116px; height: 116px; border: 0; border-radius: 50%; background: #ffd23f; color: #24123f; font-size: 50px; padding-left: 10px; cursor: pointer; box-shadow: 0 0 0 10px rgba(255,210,63,.35), 0 14px 40px rgba(0,0,0,.5); transition: transform .2s; z-index: 1; }
+#flight .demo .bigplay:hover, #flight .demo .bigplay:focus-visible { transform: scale(1.1); }
+#flight .demo.playing .bigplay { display: none; }
+@media (max-width: 640px) { #flight .demo .bigplay { width: 76px; height: 76px; font-size: 32px; padding-left: 6px; } }
+#flight .demo figcaption { text-align: center; color: var(--mute); font-size: 15px; margin-top: 12px; }
+#flight .demo figcaption b { color: #fff; }
 #flight .worlds { grid-template-columns: repeat(6, 1fr); }
 #flight .wt::before { content: attr(data-n); }
 #flight .wt figcaption small { color: #b2ebf2; }
@@ -355,7 +366,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <div class="body">
         <div class="meta"><span class="new">NEW</span><span class="tag">Flight · 1 player</span><span class="by">✏️ by Pavel</span></div>
         <h3>Mega Flight Simulator</h3>
-        <p>Flap your arms and fly as a stork over a block-built forest, marsh and stream valley. Glide low and lift a leg to land by a frog or fish, earn XP and unlock seventeen worlds — every flight builds a brand-new landscape. <a href="#flight" style="color:var(--sun);font-weight:800">See the worlds ↓</a></p>
+        <p>Flap your arms and fly as a stork over a block-built forest, marsh and stream valley. Glide low and lift a leg to land by a frog or fish, earn XP and unlock seventeen worlds — every flight builds a brand-new landscape. <a href="#flight-video" style="color:var(--sun);font-weight:800">▶ Watch the video</a> · <a href="#flight" style="color:var(--sun);font-weight:800">See the worlds ↓</a></p>
         <div class="facts"><div><b>17</b><span>worlds to unlock</span></div><div><b>350</b><span>XP for all</span></div><div><b>🐸</b><span>frogs &amp; fish</span></div><div><b>∞</b><span>new landscape</span></div></div>
         <ul class="moves" style="margin-top:0"><li>🪽 <b>Flap</b> to climb</li><li>↔ <b>Lean</b> to turn</li><li>⬇ <b>Arms in</b> to dive</li><li>🦵 <b>Lift a leg</b> to land</li></ul>
         <a class="btn" href="play/" style="align-self:flex-start;margin-top:22px">▶ Play Mega Flight Simulator</a>
@@ -452,6 +463,16 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <p>Pull request #2 brings Wall Runner’s eleventh game: an endless, generated landscape to fly over, seventeen worlds to unlock and a stork who really wants frogs. Thank you again, Pavel! 🐸</p></div>
     <a class="btn sm" href="https://github.com/gadominas/WallRunner/pull/2">See PR #2 ↗</a>
   </div>
+
+  <figure class="demo reveal" id="flight-video">
+    <div class="frame"><video controls playsinline preload="none" poster="assets/video/mega-flight-demo-poster.jpg" aria-label="Mega Flight Simulator demo video: how to play">
+      <source src="assets/video/mega-flight-demo.mp4" type="video/mp4">
+      <track kind="captions" src="assets/video/mega-flight-demo.en.vtt" srclang="en" label="English">
+      <a href="assets/video/mega-flight-demo.mp4">Download the demo video (MP4)</a>
+    </video><button class="bigplay" type="button" aria-label="Play the Mega Flight Simulator video">▶</button></div>
+    <span class="stamp">▶ 2-min video</span>
+    <figcaption><b>Watch how to fly:</b> flap, lean, dive and lift a leg to land — with captions (CC).</figcaption>
+  </figure>
 
   <div class="kart-top">
     <div class="shot zoom reveal"><img src="assets/screens/flight.png" alt="The stork glides low over forest ponds full of frogs; the landing circle is green and says Close enough to land"><span class="stamp">17 worlds!</span></div>
@@ -669,6 +690,12 @@ const lb = document.getElementById('lb'), li = lb.querySelector('img');
 document.querySelectorAll('.zoom').forEach(z => z.addEventListener('click', () => { const i = z.querySelector('img'); li.src = i.src; li.alt = i.alt; lb.classList.add('on'); }));
 lb.addEventListener('click', () => lb.classList.remove('on'));
 addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+</script>
+<script>
+/* Mega Flight demo video: big play button, hidden while the video plays */
+(() => { const f = document.getElementById('flight-video'); if (!f) return; const v = f.querySelector('video'), b = f.querySelector('.bigplay');
+  b.addEventListener('click', () => { v.play(); });
+  v.addEventListener('play', () => f.classList.add('playing')); v.addEventListener('pause', () => { if (!v.seeking) f.classList.remove('playing'); }); v.addEventListener('ended', () => f.classList.remove('playing')); })();
 </script>
 </body>
 </html>
