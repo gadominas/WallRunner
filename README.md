@@ -10,6 +10,8 @@
 
 ![Game menu with floating 3D islands](assets/screens/menu.png)
 
+▶ **Every game has a short how-to-play video for kids** (with captions) right on its card on the [game site](https://gadominas.github.io/WallRunner/#games).
+
 | | |
 |---|---|
 | ![Mega Flight Simulator](assets/screens/flight.png) | **🕊️ Mega Flight Simulator** — be a stork! Flap your arms to climb, lean to turn, pull your arms in to dive and lift a leg to land. Glide low and land next to a frog (or a fish in the stream valley) to catch it, earn XP and unlock seventeen worlds. Every flight generates a new landscape; Good 3D and Ultra follow the stork with a chase camera, 2D shows a top-down map. Leave with the Menu button or Esc. More below. *by Pavel* |

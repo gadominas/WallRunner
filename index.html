@@ -123,7 +123,7 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 .shot.vid video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
 .shot.vid .bigplay { position: absolute; inset: 0; margin: auto; width: 96px; height: 96px; border: 0; border-radius: 50%; background: #ffd23f; color: #24123f; font-size: 40px; padding-left: 8px; cursor: pointer; box-shadow: 0 0 0 10px rgba(255,210,63,.35), 0 14px 40px rgba(0,0,0,.5); transition: transform .2s; z-index: 1; }
 .shot.vid:hover .bigplay, .shot.vid .bigplay:focus-visible { transform: scale(1.1); }
-.shot.vid .vlen { position: absolute; right: 12px; bottom: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(10,5,30,.75); font: 700 14px Fredoka, sans-serif; color: #fff; pointer-events: none; }
+.shot.vid .vlen { position: absolute; left: 12px; bottom: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(10,5,30,.75); font: 700 14px Fredoka, sans-serif; color: #fff; pointer-events: none; }
 .shot.vid.playing .bigplay, .shot.vid.playing .vlen, .shot.vid.played .vlen { display: none; }
 .card:has(.shot.vid.playing) .badge { opacity: 0; pointer-events: none; }
 @media (max-width: 640px) { .shot.vid .bigplay { width: 68px; height: 68px; font-size: 28px; padding-left: 6px; } }
@@ -374,7 +374,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <div class="shot vid" id="flight-card-video"><video playsinline preload="none" poster="assets/video/mega-flight-demo-poster.jpg" aria-label="Mega Flight Simulator video: how to play">
         <source src="assets/video/mega-flight-demo.mp4" type="video/mp4">
         <track kind="captions" src="assets/video/mega-flight-demo.en.vtt" srclang="en" label="English">
-      </video><button class="bigplay" type="button" aria-label="Play the Mega Flight Simulator video">▶</button><span class="vlen">▶ 2-min video</span></div><span class="badge">🕊️</span>
+      </video><button class="bigplay" type="button" aria-label="Play the Mega Flight Simulator video">▶</button><span class="vlen">▶ 1:55 video</span></div><span class="badge">🕊️</span>
       <div class="body">
         <div class="meta"><span class="new">NEW</span><span class="tag">Flight · 1 player</span><span class="by">✏️ by Pavel</span></div>
         <h3>Mega Flight Simulator</h3>
@@ -385,7 +385,10 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       </div>
     </article>
     <article class="card featured reveal" style="--c:#ff7043" data-tags="balance catch two ieva">
-      <div class="shot zoom"><img src="assets/screens/faces.png" alt="A child on a fallen log over a lava canyon holding up a crying face, with burning faces falling around"></div><span class="badge">🔥</span>
+      <div class="shot vid" id="faces-card-video"><video playsinline preload="none" poster="assets/video/tears-and-embers-demo-poster.jpg" aria-label="Tears &amp; Embers video: how to play">
+        <source src="assets/video/tears-and-embers-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/tears-and-embers-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Tears &amp; Embers video">▶</button><span class="vlen">▶ 1:46 video</span></div><span class="badge">🔥</span>
       <div class="body">
         <div class="meta"><span class="tag">Balance · 1–2 players</span><span class="by">✏️ by Ieva</span></div>
         <h3>Tears &amp; Embers</h3>
@@ -401,63 +404,90 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
     </article>
 
     <article class="card reveal" style="--c:#7cb342" data-tags="count two gediminas">
-      <div class="shot zoom"><img src="assets/screens/zoo.png" alt="Animals in top hats parading across a meadow while two score panels wait for the answer" loading="lazy"></div><span class="badge">🦒</span>
+      <div class="shot vid" id="zoo-card-video"><video playsinline preload="none" poster="assets/video/how-many-demo-poster.jpg" aria-label="How Many? video: how to play">
+        <source src="assets/video/how-many-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/how-many-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the How Many? video">▶</button><span class="vlen">▶ 1:48 video</span></div><span class="badge">🦒</span>
       <div class="body"><div class="meta"><span class="tag">Counting · 1–2 players</span><span class="by">✏️ by Gediminas</span></div><h3>How Many?</h3>
         <p>Funny animals parade across a meadow — some in top hats, some hiding behind a bush, one sneezes. Then the question: how many ducks? How many hats? Show the number <b>with your fingers</b> — the first right answer wins. Pick 1 player and race Professor Owl, who gets quicker as you get better, or 2 players and race each other. A hand debug window shows the tracked fingers live. The AI invents tricky rounds and cheers.</p>
         <ul class="moves"><li>👀 <b>Count</b> the animals</li><li>🖐️ <b>Show fingers</b> 1–10</li><li>👫 <b>Race</b> a friend or the Owl</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ff5a78" data-tags="balance ieva">
-      <div class="shot zoom"><img src="assets/screens/tower.png" alt="Wooden block tower toppling into a chocolate pudding in a kitchen" loading="lazy"></div><span class="badge">🧱</span>
+      <div class="shot vid" id="tower-card-video"><video playsinline preload="none" poster="assets/video/wobbly-tower-demo-poster.jpg" aria-label="Wobbly Tower video: how to play">
+        <source src="assets/video/wobbly-tower-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/wobbly-tower-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Wobbly Tower video">▶</button><span class="vlen">▶ 1:28 video</span></div><span class="badge">🧱</span>
       <div class="body"><div class="meta"><span class="tag">Balance</span><span class="by">✏️ by Ieva</span></div><h3>Wobbly Tower</h3>
         <p>Stand on one leg and a numbered block drops onto the tower every second. Wobble too much and it tips into a giant strawberry jelly or a chocolate pudding — SPLOSH! Twelve blocks and balloons carry it into the sky.</p>
         <ul class="moves"><li>🦵 <b>One leg</b> builds</li><li>🧘 <b>Stay still</b></li><li>🦶 <b>Foot down</b> = it falls apart</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#c6ff00" data-tags="catch move ieva">
-      <div class="shot zoom"><img src="assets/screens/toss.png" alt="A furry purple monster throwing fruit and a fireball at a child in a playroom" loading="lazy"></div><span class="badge">👹</span>
+      <div class="shot vid" id="toss-card-video"><video playsinline preload="none" poster="assets/video/monster-toss-demo-poster.jpg" aria-label="Monster Toss video: how to play">
+        <source src="assets/video/monster-toss-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/monster-toss-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Monster Toss video">▶</button><span class="vlen">▶ 1:25 video</span></div><span class="badge">👹</span>
       <div class="body"><div class="meta"><span class="tag">Catch</span><span class="by">✏️ by Ieva</span></div><h3>Monster Toss</h3>
         <p>A big furry monster throws things high into the air. Catch the fruit with your head and dodge the fireballs, rocks and smelly old boots. Both hands up and the happy monster throws a huge burst.</p>
         <ul class="moves"><li>↔ <b>Walk</b> under the food</li><li>🍎 <b>Head</b> catches</li><li>🙌 <b>Hands up</b> → burst</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ffb74d" data-tags="catch gediminas">
-      <div class="shot zoom"><img src="assets/screens/coop.png" alt="Flat barn with four egg shelves and a farmer holding a basket up" loading="lazy"></div><span class="badge">🥚</span>
+      <div class="shot vid" id="coop-card-video"><video playsinline preload="none" poster="assets/video/coop-chaos-demo-poster.jpg" aria-label="Coop Chaos video: how to play">
+        <source src="assets/video/coop-chaos-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/coop-chaos-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Coop Chaos video">▶</button><span class="vlen">▶ 1:21 video</span></div><span class="badge">🥚</span>
       <div class="body"><div class="meta"><span class="tag">Farm</span><span class="by">✏️ by Gediminas</span></div><h3>Coop Chaos</h3>
         <p>Eggs roll down four shelves — two on each side, high and low. Pick a side and hold the basket up or down. The blue “!” egg grows the chicks into big hens that chase you around the barn.</p>
         <ul class="moves"><li>↔ <b>Step</b> to a side</li><li>🙌 <b>Up</b> / 👇 <b>down</b> shelf</li><li>⤴ <b>Jump</b> shoos hens</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#69f0ae" data-tags="move ieva pavel">
-      <div class="shot zoom"><img src="assets/screens/runner.png" alt="Kart runner game in 3D" loading="lazy"></div><span class="badge">🏎️</span>
+      <div class="shot vid" id="runner-card-video"><video playsinline preload="none" poster="assets/video/kart-runner-demo-poster.jpg" aria-label="Kart Runner video: how to play">
+        <source src="assets/video/kart-runner-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/kart-runner-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Kart Runner video">▶</button><span class="vlen">▶ 1:48 video</span></div><span class="badge">🏎️</span>
       <div class="body"><div class="meta"><span class="tag">Kart runner</span><span class="by">✏️ by Ieva · 🛠️ Pavel</span><span class="new">2.0</span></div><h3>Kart Runner</h3>
         <p>Race a kart through ten worlds, from a meadow road to a crystal cavern. Dodge hay bales and logs, grab Rainbow Road, Ghost Kart and Mega Jump powers, and collect stars to unlock the next world. Optional maths gates for school kids. <a href="#kart">What’s new in 2.0 ↓</a></p>
         <ul class="moves"><li>↔ <b>Step</b> to change lanes</li><li>⤴ <b>Jump</b> over logs</li><li>⤵ <b>Squat</b> under bars</li><li>✋ <b>Raise a hand</b> for bonuses</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ffd23f" data-tags="catch move ieva">
-      <div class="shot zoom"><img src="assets/screens/eggs.png" alt="Egg catching game on a farm" loading="lazy"></div><span class="badge">🐔</span>
+      <div class="shot vid" id="eggs-card-video"><video playsinline preload="none" poster="assets/video/egg-catch-demo-poster.jpg" aria-label="Egg Catch video: how to play">
+        <source src="assets/video/egg-catch-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/egg-catch-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Egg Catch video">▶</button><span class="vlen">▶ 1:17 video</span></div><span class="badge">🐔</span>
       <div class="body"><div class="meta"><span class="tag">Farm</span><span class="by">✏️ by Ieva</span></div><h3>Egg Catch</h3>
         <p>A sunny meadow with real photo scenery. Hens drop eggs; the farmer holds a wicker basket over the head. Spotted eggs hatch into chicks that follow you; magic eggs grow the basket, slow time or start a disco.</p>
         <ul class="moves"><li>↔ <b>Walk</b> under eggs</li><li>⤴ <b>Jump</b> lifts the basket</li><li>💩 Skip the stinky ones</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ff80ab" data-tags="music ieva">
-      <div class="shot zoom"><img src="assets/screens/music.png" alt="Music stage with note ribbon and spotlights" loading="lazy"></div><span class="badge">🎵</span>
+      <div class="shot vid" id="music-card-video"><video playsinline preload="none" poster="assets/video/music-stage-demo-poster.jpg" aria-label="Music Stage video: how to play">
+        <source src="assets/video/music-stage-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/music-stage-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Music Stage video">▶</button><span class="vlen">▶ 1:46 video</span></div><span class="badge">🎵</span>
       <div class="body"><div class="meta"><span class="tag">Music</span><span class="by">✏️ by Ieva</span></div><h3>Music Stage</h3>
         <p>The curtains open, the crowd claps — and the body is the instrument. Where you stand picks the chord, hands play melody and bells, jumps fire the drums. Fingers change the pitch and the instrument.</p>
         <ul class="moves"><li>🙋 <b>Hands</b> play</li><li>🖐️ <b>Fingers</b> = pitch &amp; sound</li><li>🦩 <b>One leg</b> = new style</li><li>🥁 <b>Jump</b> = drums</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#80d8ff" data-tags="two move ieva">
-      <div class="shot zoom"><img src="assets/screens/birds.png" alt="Bird scaring game in a park" loading="lazy"></div><span class="badge">🐦</span>
+      <div class="shot vid" id="birds-card-video"><video playsinline preload="none" poster="assets/video/shoo-birds-demo-poster.jpg" aria-label="Shoo, Birds! video: how to play">
+        <source src="assets/video/shoo-birds-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/shoo-birds-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Shoo, Birds! video">▶</button><span class="vlen">▶ 1:30 video</span></div><span class="badge">🐦</span>
       <div class="body"><div class="meta"><span class="tag">1 or 2 players</span><span class="by">✏️ by Ieva</span></div><h3>Shoo, Birds!</h3>
         <p>Birds land on the wire, the fence and the hedge — and if they sit too long, they start pooping. Touch them with your hands to scare them away. Two players get their own puppets and scores.</p>
         <ul class="moves"><li>✋ <b>Reach</b> a bird</li><li>👫 <b>Two players</b> compete</li><li>💩 Too slow = messy</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#448aff" data-tags="move gediminas">
-      <div class="shot zoom"><img src="assets/screens/pac.png" alt="Flat maze with Pac, fruit and the exit door" loading="lazy"></div><span class="badge">👻</span>
+      <div class="shot vid" id="pac-card-video"><video playsinline preload="none" poster="assets/video/pac-maze-demo-poster.jpg" aria-label="Pac-Maze video: how to play">
+        <source src="assets/video/pac-maze-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/pac-maze-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Pac-Maze video">▶</button><span class="vlen">▶ 1:24 video</span></div><span class="badge">👻</span>
       <div class="body"><div class="meta"><span class="tag">Maze</span><span class="by">✏️ by Gediminas</span></div><h3>Pac-Maze</h3>
         <p>Guide Pac through three mazes to the exit, collecting dots and fruit. Directions are absolute — up is always up — so it works for kids who don’t think in “turn left” yet.</p>
         <ul class="moves"><li>🙌 <b>Both hands</b> → up</li><li>🦵 <b>Leg</b> → down</li><li>🫲 <b>Left</b> · <b>right</b> 🫱</li></ul></div>

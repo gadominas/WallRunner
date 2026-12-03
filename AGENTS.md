@@ -16,6 +16,8 @@ installation, or application server.
 - `assets/eggs/`, `assets/ultra/`: models, textures, and HDR lighting; preserve the
   relative glTF dependencies and the corresponding `CREDITS.md` files.
 - `assets/screens/`: gameplay and graphics comparison images.
+- `assets/video/`: a short how-to-play video per game (720p MP4, poster, English captions), played in
+  place on the landing page's game cards. Re-record a game's video when its controls change.
 - `assets/story/tears-embers-notebook.jpg`: Ieva's original game design.
 - `README.md`: current player/setup documentation.
 - `docs/WallRunner-session-and-design.md`: historical design and session notes.
