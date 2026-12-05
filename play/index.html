@@ -525,10 +525,10 @@ addEventListener('keydown', e => {
   if (game && game.kind === 'coop' && scene === 'play') { if (k === 'ArrowLeft') game.side = 0; else if (k === 'ArrowRight') game.side = 1; else if (k === 'ArrowUp') game.up = true; else if (k === 'ArrowDown') game.up = false; }
   if (k === 'ArrowLeft') { IN.kbLeft = true; IN.lane = Math.max(0, IN.lane - 1); IN.steer = IN.lane; emit('left'); e.preventDefault(); }
   else if (k === 'ArrowRight') { IN.kbRight = true; IN.lane = Math.min(2, IN.lane + 1); IN.steer = IN.lane; emit('right'); e.preventDefault(); }
-  else if (k === 'ArrowUp' || k === ' ') { if (k === 'ArrowUp') IN.kbUp = true; if (!(k === 'ArrowUp' && game && game.kind === 'coop')) emit('jump'); e.preventDefault(); }
+  else if (k === 'ArrowUp' || k === ' ') { if (k === 'ArrowUp') IN.kbUp = true; if (!(k === 'ArrowUp' && game && (game.kind === 'coop' || (game.kind === 'flight' && game.character === 'bee'))) && !e.repeat) emit('jump'); e.preventDefault(); }
   else if (k === 'ArrowDown') { IN.kbSquat = true; e.preventDefault(); }
   else if (k === 'Enter') emit('hands');
-  else if (k === 'Escape') { if (scene === 'menu' && (menuLevel === 'worlds' || menuLevel === 'flightworlds')) menuLevel = 'games'; else if (scene === 'calib' && P.calib && !kbOnly) calLeave(); else if (scene !== 'calib' || kbOnly) toMenu(); }
+  else if (k === 'Escape') { if (scene === 'menu' && (menuLevel === 'worlds' || menuLevel === 'flightworlds' || menuLevel === 'flightcharacter' || menuLevel === 'beemission')) menuLevel = 'games'; else if (scene === 'calib' && P.calib && !kbOnly) calLeave(); else if (scene !== 'calib' || kbOnly) toMenu(); }
   else {
     switch (k.toLowerCase()) {
       case 'h': showHelp = !showHelp; break;
@@ -578,7 +578,9 @@ addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene ==
   if (scene === 'calib') { const sb = calSkipBtn(); if (sb && e.clientX >= sb.x && e.clientX <= sb.x + sb.w && e.clientY >= sb.y && e.clientY <= sb.y + sb.h) { calLeave(); return; } }
   if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 60 * F), e.clientY - 60 * F) < 45 * F) openSettings();
   if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 150 * F), e.clientY - 60 * F) < 45 * F) { openAI(); return; }
-  if (scene === 'menu' && menuLevel === 'flightworlds') { if (e.clientY < H*.19 && e.clientX < W*.28) { menuLevel='games'; SFX.move(); } else if (e.clientY > H*.2 && e.clientY < H*.88) { if(e.clientX<W*.28) emit('left'); else if(e.clientX>W*.72) emit('right'); else emit('hands'); } return; }
+  if (scene === 'menu' && menuLevel === 'flightcharacter') { if (e.clientY < H*.19 && e.clientX < W*.28) menuLevel='games'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'stork':'bee'; if ((P.flightCharacter==='bee'?'bee':'stork')===choice) emit('hands'); else { P.flightCharacter=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
+  if (scene === 'menu' && menuLevel === 'beemission') { if(e.clientY<H*.19 && e.clientX<W*.28) menuLevel='flightcharacter'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'nectar':'race'; if ((P.beeMission==='race'?'race':'nectar')===choice) emit('hands'); else { P.beeMission=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
+  if (scene === 'menu' && menuLevel === 'flightworlds') { if (e.clientY < H*.19 && e.clientX < W*.28) { menuLevel=P.flightCharacter==='bee'?'beemission':'flightcharacter'; SFX.move(); } else if (e.clientY > H*.2 && e.clientY < H*.88) { if(e.clientX<W*.28) emit('left'); else if(e.clientX>W*.72) emit('right'); else emit('hands'); } return; }
   if (scene === 'menu' && menuLevel === 'games' && MOBILE) { mobileTap(e.clientX, e.clientY); return; }
   if (scene === 'menu' && menuLevel === 'games' && e.clientY > H * 0.25 && e.clientY < H * 0.85) { if (e.clientX < W * 0.3) emit('left'); else if (e.clientX > W * 0.7) emit('right'); else emit('hands'); } });
 
@@ -713,7 +715,7 @@ function fixSpan() {
 }
 function toMenu() { if (game) recordActivity(game); calThen = null; scene = 'menu'; game = null; IN.ev = []; setFilter(false); P.world = Math.min(P.world, WORLDS.length - 1); }
 function pickWorld(d) { const n = Math.max(0, Math.min(WORLDS.length - 1, P.world + d)); if (n !== P.world) { P.world = n; SFX.move(); persist(); } }
-function enterFlightWorlds() { flightCursor=flightSelection(); menuLevel='flightworlds'; SFX.good(); }
+function enterFlightWorlds() { flightCursor=flightSelection(); menuLevel='flightcharacter'; SFX.good(); }
 function pickFlightWorld(d) { const n=Math.max(0,Math.min(FLIGHT_LEVELS.length-1,flightCursor+d)); if(n!==flightCursor) { flightCursor=n; SFX.move(); } }
 function tryStartFlight() {
   if(flightCursor>flightUnlockedLevel()) { SFX.bad(); const msg=S.lang==='lt'?'Reikia '+FLIGHT_UNLOCK[flightCursor]+' XP':'Need '+FLIGHT_UNLOCK[flightCursor]+' XP'; toast(msg); return; }
@@ -1950,10 +1952,11 @@ function flightLevel() { return typeof game!=='undefined' && game && game.kind==
 const flightHash = (x, y, n = 0) => { const seed=typeof game!=='undefined' && game && game.kind==='flight' ? game.worldSeed || 0 : 0; const v=Math.sin(x*127.1+y*311.7+n*91.3+seed*19.17)*43758.5453; return v-Math.floor(v); };
 function flightTile(x, y) {
   const level=flightLevel(), h=n=>flightHash(x,y,n+level*151), region=flightHash(Math.floor(x/4),Math.floor(y/4),300+level*151);
-  const shape=h(6), pond=h(3) > .38+region*.28;
+  const shape=h(6), pond=h(3) > .38+region*.28, bee=typeof game!=='undefined' && game && game.kind==='flight' && game.character==='bee';
+  const treeCount=bee ? (region<.27 ? Math.floor(h(15)*2) : region>.7 ? 5+Math.floor(h(15)*2) : 2+Math.floor(h(15)*3)) : 2+Math.floor((1-region)*5);
   return { x:x*180+30+h(1)*120, y:y*180+30+h(2)*120, pond,
     rx:shape>.77 ? 67+h(7)*45 : 20+h(7)*40, ry:shape>.77 ? 50+h(8)*38 : 17+h(8)*32,
-    angle:h(9)*Math.PI, shape:Math.floor(h(14)*6), treeCount:2+Math.floor((1-region)*5), tree:h(4), seed:h(5) };
+    angle:h(9)*Math.PI, shape:Math.floor(h(14)*6), treeCount, bush:region>.22 && h(16)>.22, tree:h(4), seed:h(5) };
 }
 function flightPondContains(a,x,y,pad=0) { const dx=x-a.x,dy=y-a.y,c=Math.cos(a.angle),si=Math.sin(a.angle),u=dx*c+dy*si,v=-dx*si+dy*c; return (u*u/(a.rx+pad)**2+v*v/(a.ry+pad)**2)<1; }
 /* Later areas still have water, but fewer ponds contain prey. */
@@ -1980,7 +1983,7 @@ function flightRoad(x,y) {
   }
   return null;
 }
-function newFlight(world=flightSelection()) { return { kind: 'flight', world, worldSeed: Math.random()*100000, t: 0, x: 90, y: 90, heading: 0, bank: 0, pitch: 0, pitchZero: 0, pitchSamples: 0, wingL: 0, wingR: 0, speed: 0, thrust: 0, strokeArmed: true, tuckT: 0, catchReady: true, alt: 0, vy: 0, landed: true, flap: 0, flapWait: 0, landT: 0, landBounce: 0, catchFx: null, assistTarget: null, inputFeedback: null, msg: '', msgT: 0, glideTime: 0, goalSaveT: 0, windOn: false, caught: {}, rival: null, rivalWait: 10, score: 0, started: false, mv: {} }; }
+function newFlight(world=flightSelection()) { return { kind: 'flight', character: P.flightCharacter === 'bee' ? 'bee' : 'stork', beeMission: P.beeMission === 'race' ? 'race' : 'nectar', flowers: {}, world, worldSeed: Math.random()*100000, t: 0, x: 90, y: 90, heading: 0, bank: 0, pitch: 0, pitchZero: 0, pitchSamples: 0, wingL: 0, wingR: 0, speed: 0, thrust: 0, strokeArmed: true, tuckT: 0, catchReady: true, alt: 0, vy: 0, landed: true, flap: 0, flapWait: 0, landT: 0, landBounce: 0, catchFx: null, assistTarget: null, inputFeedback: null, msg: '', msgT: 0, glideTime: 0, goalSaveT: 0, windOn: false, caught: {}, rival: null, rivalWait: 10, score: 0, started: false, mv: {} }; }
 /* Repeating families keep areas distinctive without adding downloads or changing controls. */
 const FLIGHT_ISLAND_WORLDS=[5,10,11,14,16];
 function flightIsland(a) { const c=Math.cos(a.angle),si=Math.sin(a.angle),x=-a.rx*.52,y=a.ry*.25; return {x:x*c-y*si,y:x*si+y*c}; }
@@ -2088,9 +2091,85 @@ function flightRivalStep(G,dt) {
     if(r.miss) { showMsg(S.lang==='lt'?'😄 Nepataikė! Varlė dar čia!':'😄 Missed! The frog is still here!',3); SFX.boing(); }
     else showMsg(S.lang==='lt'?'🕊️ Kitas gandras pagavo varlę!':'🕊️ The other stork caught the frog!',3); }
 }
+function flightFlower(x,y,n) {
+  if (game.character!=='bee') return {x:x*180+flightHash(x,y,90+n)*180,y:y*180+flightHash(x,y,93+n)*180,key:x+','+y+','+n};
+  const meadow=((x%3+3)%3===1 && (y%3+3)%3===1), count=2+Math.floor(flightHash(x,y,310)*4);
+  const angle=n*Math.PI*2/count+flightHash(x,y,311)*Math.PI*2, radius=n===0?0:24+flightHash(x,y,320+n)*20;
+  return {x:x*180+90+Math.cos(angle)*radius,y:y*180+90+Math.sin(angle)*radius,key:x+','+y+','+n,active:meadow && n<count};
+}
+function flightFlowerValid(f,x,y) {
+  if (f.active===false) return false;
+  const a=flightTile(x,y), river=flightRiver(x,y), road=flightRoad(x,y);
+  return !(a.pond && flightPondContains(a,f.x,f.y,8)) && !(river && flightSegmentDistance(f.x,f.y,river.x0,river.z0,river.x1,river.z1)<river.width*.65) && !(road && flightSegmentDistance(f.x,f.y,road.x0,road.z0,road.x1,road.z1)<road.width*.65);
+}
+function flightNearestFlower(G,limit=250,onlyFresh=true,accept=null) {
+  let best=null, dist=limit; const tx=Math.floor(G.x/180),ty=Math.floor(G.y/180), r=Math.ceil(limit/180);
+  for(let x=tx-r;x<=tx+r;x++) for(let y=ty-r;y<=ty+r;y++) {
+   if(G.character==='bee' && ((x%3+3)%3!==1 || (y%3+3)%3!==1)) continue;
+   for(let n=0;n<(G.character==='bee'?5:2);n++) {
+    const f=flightFlower(x,y,n), d=Math.hypot(G.x-f.x,G.y-f.y);
+    if(d<dist && (!onlyFresh || !G.flowers[f.key]) && (!accept || accept(f,d)) && flightFlowerValid(f,x,y)) { best={...f,d}; dist=d; }
+   }
+  }
+  return best;
+}
+const BEE_LANDING_RANGE=55;
+function beeStartRace(G) {
+  G.beeRings=Array.from({length:5},(_,i)=>({x:G.x+Math.sin(G.heading)*(220+i*380)+Math.cos(G.heading)*Math.sin(i*1.6)*120,y:G.y-Math.cos(G.heading)*(220+i*380)+Math.sin(G.heading)*Math.sin(i*1.6)*120}));
+  G.beeRaceStart={x:G.x,y:G.y}; G.beeRingIndex=0; G.beeMissBonus=0; G.beeMissed=false; G.beeRaceRivals=Array.from({length:10},(_,i)=>({x:G.x+Math.cos(G.heading)*(i%5-2)*12-Math.sin(G.heading)*Math.floor(i/5)*14,y:G.y+Math.sin(G.heading)*(i%5-2)*12+Math.cos(G.heading)*Math.floor(i/5)*14,index:0,speed:48+i*4.5,style:i,phase:i*1.7,stage:'approach',heading:G.heading})); G.beeRaceDone=false;
+}
+function beeRaceRadius(G) {
+  const level=Math.max(0,Math.min(FLIGHT_LEVELS.length-1,G.world||0));
+  const base=65-37*level/(FLIGHT_LEVELS.length-1);
+  const ring=G.beeRings[G.beeRingIndex];
+  const ahead=ring ? G.beeRaceRivals.filter(r=>r.index>G.beeRingIndex || (r.index===G.beeRingIndex && Math.hypot(r.x-ring.x,r.y-ring.y)+20<Math.hypot(G.x-ring.x,G.y-ring.y))).length : 0;
+  return base+Math.min(20,ahead*2)+(G.beeMissBonus||0);
+}
+
+// Each bee follows the course independently. Some deliberately overshoot a ring,
+// circle back, and must still reach its centre before the next ring counts.
+function beeRaceRivalStep(G,r,dt) {
+  const ring=G.beeRings[r.index]; if(!ring) return;
+  const prev=r.index ? G.beeRings[r.index-1] : G.beeRaceStart;
+  const vx=ring.x-prev.x, vy=ring.y-prev.y, length=Math.hypot(vx,vy)||1, fx=vx/length, fy=vy/length, sx=-fy, sy=fx;
+  const misses=(r.style===2 || r.style===5 || r.style===8) && (r.index+r.style)%2===0;
+  const side=r.style%2 ? 1 : -1;
+  let tx=ring.x, ty=ring.y;
+  if(misses && r.stage==='approach') { tx+=sx*side*55+fx*30; ty+=sy*side*55+fy*30; }
+  else if(r.stage==='circle') { tx+=sx*side*65-fx*45; ty+=sy*side*65-fy*45; }
+  const dx=tx-r.x, dy=ty-r.y, dist=Math.hypot(dx,dy);
+  if(dist<3) {
+    if(misses && r.stage==='approach') r.stage='circle';
+    else if(r.stage==='circle') r.stage='return';
+    else { r.index++; r.stage='approach'; }
+    return;
+  }
+  const wobble=[.035,.16,.11,.25,.07,.19,.3,.1,.22,.14][r.style];
+  // Fade lateral wandering near waypoints so every bee can complete the course.
+  const sway=wobble*Math.min(1,dist/45)*(Math.sin(G.t*(1.4+r.style*.12)+r.phase)+.4*Math.sin(G.t*3.1+r.phase));
+  const angle=Math.atan2(dy,dx)+sway, speed=r.speed*(1+.1*Math.sin(G.t*.8+r.phase));
+  const step=Math.min(dist,speed*dt), oldX=r.x, oldY=r.y;
+  r.x+=Math.cos(angle)*step; r.y+=Math.sin(angle)*step;
+  r.heading=Math.atan2(r.x-oldX,-(r.y-oldY));
+}
+
+function beeRivalStep(G,dt) {
+  G.beeRivalWait=(G.beeRivalWait??5)-dt;
+  if(!G.beeRival && G.beeRivalWait<=0) {
+    const f=flightNearestFlower(G,300,true); if(!f) { G.beeRivalWait=4; return; }
+    G.beeRival={x:f.x+100,y:f.y+80,target:f,linger:0}; G.beeRivalWait=12;
+    showMsg(S.lang==='lt'?'🐝 Kita kamanė skrenda prie žiedo!':'🐝 Another bee is heading for a flower!',2);
+  }
+  const r=G.beeRival; if(!r) return;
+  if(G.flowers[r.target.key]) { G.beeRival=null; return; }
+  const dx=r.target.x-r.x,dy=r.target.y-r.y,d=Math.hypot(dx,dy),step=Math.min(d,19*dt);
+  if(d>1) { r.x+=dx/d*step; r.y+=dy/d*step; }
+  else { r.linger+=dt; if(r.linger>2) { G.flowers[r.target.key]=true; G.beeRival=null; showMsg(S.lang==='lt'?'🐝 Kita kamanė surinko nektarą!':'🐝 Another bee collected that flower!',2); } }
+}
+const FLIGHT_TURN_RATE = 1.55; // Both flyers turn proportionally to the same smoothed body lean.
 function flightStep(dt, now, evs) {
   const G = game, tracked = trackOn() && T.present, lm = T.lm;
-  G.t += dt; G.msgT=Math.max(0,G.msgT-dt); if(G.catchFx) { G.catchFx.t-=dt; if(G.catchFx.t<=0) G.catchFx=null; } G.landBounce=Math.max(0,G.landBounce-dt); G.assistTarget=null; G.flapWait = Math.max(0, G.flapWait - dt); G.flap = Math.max(0, G.flap - dt);
+  G.t += dt; G.msgT=Math.max(0,G.msgT-dt); G.beeRewardT=Math.max(0,(G.beeRewardT||0)-dt); if(G.catchFx) { G.catchFx.t-=dt; if(G.catchFx.t<=0) G.catchFx=null; } G.landBounce=Math.max(0,G.landBounce-dt); G.assistTarget=null; G.flapWait = Math.max(0, G.flapWait - dt); G.flap = Math.max(0, G.flap - dt);
   const visible = i => lm && lm[i] && (lm[i].visibility === undefined || lm[i].visibility > .35);
   const poseOK = tracked && [11,12,15,16,23,24].every(visible), torso = Math.max(.05, C.torso);
   const spread = poseOK && Math.abs(lm[15].x - lm[16].x) > Math.max(0.12, torso * 1.15);
@@ -2121,11 +2200,84 @@ function flightStep(dt, now, evs) {
   const cameraFlap=downstroke && G.strokeArmed;
   const keyFlap = !trackOn() && (IN.kbUp || evs.includes('jump'));
   G.thrust *= Math.exp(-dt/1.5);
-  if ((cameraFlap || keyFlap) && G.flapWait <= 0) { G.flapWait = .25; G.flap = .35; G.vy = Math.min(32, G.vy + 22); G.thrust=Math.min(48,G.thrust+12); G.landed = false; G.catchReady = true; if(cameraFlap) G.strokeArmed=false; }
+  if (G.character!=='bee' && (cameraFlap || keyFlap) && G.flapWait <= 0) { G.flapWait = .25; G.flap = .35; G.vy = Math.min(32, G.vy + 22); G.thrust=Math.min(48,G.thrust+12); G.landed = false; G.catchReady = true; if(cameraFlap) G.strokeArmed=false; }
   const landing = tracked && IN.legUp;
   G.landT = landing ? G.landT + dt : 0;
   G.inputFeedback = { tracked, poseOK, flap:tracked && G.flap>0, lean:tracked ? steer : 0,
     pitch:tracked ? G.pitch : 0, dive:tracked && G.tuckT>.3, landing:!!landing };
+  if (G.character==='bee') {
+    // A low stroke can briefly resemble the stop pose; require both hands to
+    // stay close to the body before stopping. Bent and unsynchronised arms work.
+    const downPose=poseOK && !spread && [15,16].every((w,i)=>lm[w].y>lm[11+i].y+torso*.65 && Math.abs(lm[w].x-lm[23+i].x)<torso*.8);
+    G.beeDownT=downPose ? (G.beeDownT||0)+dt : 0;
+    const armsDown=G.beeDownT>=.35;
+    const left=Math.abs(IN.lhVel), right=Math.abs(IN.rhVel);
+    const movement=poseOK ? Math.max(left,right)*.7+Math.min(left,right)*.3 : 0;
+    // Average effort over time: isolated tracking spikes cannot produce full speed.
+    const effort=armsDown ? 0 : Math.max(0,Math.min(1,(movement-.35)/4.2));
+    const targetPower=!tracked ? (IN.kbUp ? 1 : 0) : effort;
+    const response=targetPower>(G.beePower||0) ? 1.4 : 3.5;
+    G.beePower=(G.beePower||0)+(targetPower-(G.beePower||0))*(1-Math.exp(-response*dt));
+    if(armsDown) G.beePower=0;
+    G.beeGo=G.beePower>.02 ? 1 : 0;
+    const squat=tracked ? IN.squat : IN.kbSquat;
+    const takeoff=evs.includes('jump');
+    if(G.beePerched && takeoff) { G.beePerched=null; G.beeCollected=false; G.beeGo=0; G.speed=0; SFX.jump(); }
+    G.heading+=G.bank*dt*FLIGHT_TURN_RATE;
+    const power=!G.beePerched && !squat && G.beeGo>0 ? (G.beePower||0) : 0;
+    // The wings keep the bee aloft automatically; player flaps tilt the net
+    // force forward. Linear air drag gives a stable, bounded cruising speed.
+    const responseSpeed=power*150>G.speed ? 1.3 : 4;
+    G.speed+=(power*150-G.speed)*(1-Math.exp(-responseSpeed*dt));
+    if (tracked ? armsDown : !IN.kbUp) G.speed=0;
+    if(G.speed<1) G.speed=0;
+    G.beeFlying=!G.beePerched;
+    const oldX=G.x,oldY=G.y; G.x+=Math.sin(G.heading)*G.speed*dt; G.y-=Math.cos(G.heading)*G.speed*dt;
+    // Help only while actively flying towards a fresh flower in a narrow cone.
+    // The correction always points forward, never back towards a passed flower.
+    if (G.beeMission==='nectar' && power>0 && G.speed>0) {
+      const fx=Math.sin(G.heading), fy=-Math.cos(G.heading);
+      const flower=flightNearestFlower(G,160,true,(f,d)=>d>1 && ((f.x-G.x)*fx+(f.y-G.y)*fy)/d>.7);
+      if (flower) {
+        const step=Math.min(flower.d, G.speed*dt*.3*(1-flower.d/160));
+        G.x+=(flower.x-G.x)/flower.d*step; G.y+=(flower.y-G.y)/flower.d*step;
+      }
+    }
+    // A damped lift controller represents the bee's rapid wing adjustments.
+    // Small lift changes from thrust and banking give visible flight feedback.
+    const hoverHeight=G.beePerched ? 4 : 12+power*3-Math.abs(G.bank)*1.5;
+    G.beeLiftV=(G.beeLiftV||0)+(hoverHeight-G.alt)*18*dt;
+    G.beeLiftV*=Math.exp(-7*dt);
+    G.alt=Math.max(3,Math.min(18,G.alt+G.beeLiftV*dt)); G.landed=false;
+    if(squat && !G.beePerched && G.beeMission==='nectar') {
+      const nearest=flightNearestFlower(G,BEE_LANDING_RANGE,true) || flightNearestFlower(G,BEE_LANDING_RANGE,false);
+      if(nearest) {
+        G.x=nearest.x; G.y=nearest.y; G.speed=0; G.beeGo=0; G.beeFlying=false; G.beePerched=nearest.key; G.beeCollected=!G.flowers[nearest.key]; G.beeRewardT=G.beeCollected?3:0;
+        if(!G.flowers[nearest.key]) { G.flowers[nearest.key]=true; G.score++; G.catchFx={x:nearest.x,y:nearest.y,t:1.1};
+          flightAwardXP(1,S.lang==='lt'?'🌼 Apdulkinai! Auga vaisiai ir sėklos! +1 XP':'🌼 Pollinated! Fruit and seeds can grow! +1 XP'); SFX.good(); }
+      }
+    }
+    if(G.beeMission==='race') {
+      if(!G.beeRings) beeStartRace(G);
+      if(!G.beeRaceDone) {
+        const ring=G.beeRings[G.beeRingIndex];
+        for(const rival of G.beeRaceRivals) beeRaceRivalStep(G,rival,dt);
+        const radius=beeRaceRadius(G), prev=G.beeRingIndex ? G.beeRings[G.beeRingIndex-1] : G.beeRaceStart;
+        const fx=ring.x-prev.x, fy=ring.y-prev.y;
+        const before=(oldX-ring.x)*fx+(oldY-ring.y)*fy, after=(G.x-ring.x)*fx+(G.y-ring.y)*fy;
+        if(flightSegmentDistance(ring.x,ring.y,oldX,oldY,G.x,G.y)<radius) { G.beeRingIndex++; G.beeMissBonus=0; G.beeMissed=false; SFX.good(); if(G.beeRingIndex===G.beeRings.length) {
+          G.beeRaceDone=true; G.beeRaceRestart=4;
+          const place=1+G.beeRaceRivals.filter(r=>r.index===G.beeRings.length).length;
+          flightAwardXP(3,(S.lang==='lt'?'🏁 Vieta: ':'🏁 Place: ')+place+'/11 · +3 XP');
+        } } else if(before<0 && after>=0 && !G.beeMissed) { G.beeMissed=true; G.beeMissBonus=Math.min(36,(G.beeMissBonus||0)+18); }
+        else if(after < -radius*Math.hypot(fx,fy)) G.beeMissed=false;
+      } else if((G.beeRaceRestart-=dt)<=0) beeStartRace(G);
+      const r=G.beeRings[Math.min(G.beeRingIndex,4)]; G.beeTarget={...r,d:Math.hypot(r.x-G.x,r.y-G.y)};
+    } else { beeRivalStep(G,dt); G.beeTarget=flightNearestFlower(G,1100,true); }
+
+    G.inputFeedback={tracked,poseOK,flap:tracked && power>0,lean:tracked?steer:0,pitch:0,dive:false,landing:tracked && squat};
+    return;
+  }
   let moved=0;
   if (!G.landed) {
     const oldX=G.x,oldY=G.y;
@@ -2136,7 +2288,7 @@ function flightStep(dt, now, evs) {
     G.windOn=!!inWind;
     G.alt = Math.max(0, Math.min(100, G.alt + G.vy * dt));
     if (G.alt >= 100 && G.vy > 0) G.vy = 0;
-    G.heading += G.bank * dt * 1.55;
+    G.heading += G.bank * dt * FLIGHT_TURN_RATE;
     const near=flightNearest(G,150), approaching=near && G.alt<40;
     const diving=G.tuckT>.3 || (!tracked && IN.kbSquat);
     const targetSpeed=landing ? 10 : approaching && (diving || G.vy<0) ? 18 : Math.max(20,42+Math.min(20,G.alt*.25)+G.pitch*20+G.thrust+(diving?15:0));
@@ -2165,7 +2317,7 @@ function drawFlightMenuBtn() { const b=flightMenuBtn(); g.fillStyle='rgba(0,0,0,
 function drawFlightFeedback(G) {
   const f=G.inputFeedback, lt=S.lang==='lt', b=flightMenuBtn(); if(!f) return;
   const w=Math.min(W*.38,220*F), h=160*F, x=W-w-Math.max(12,16*F), y=b.y+b.h+10*F;
-  const active=['flap','lean','dive','landing'], rows=lt ? ['Plasnoji','Krypsti','Neri žemyn','Tūpi'] : ['Flapping','Leaning','Diving','Landing'];
+  const active=G.character==='bee'?['flap','lean','landing']:['flap','lean','dive','landing'], rows=G.character==='bee' ? (lt ? ['Plasnoji','Suki','Tūpi'] : ['Flapping','Turning','Landing']) : (lt ? ['Plasnoji','Krypsti','Neri žemyn','Tūpi'] : ['Flapping','Leaning','Diving','Landing']);
   g.save(); g.fillStyle='rgba(12,45,38,.78)'; rr(x,y,w,h,14*F);
   fitTxt(f.poseOK ? (lt?'📷 Kamera':'📷 Camera') : (lt?'📷 Parodyk rankas ir kūną':'📷 Show arms and body'), x+w/2,y+20*F,20*F,w-12*F,'#fff',900);
   active.forEach((key,i)=>{ const on=(key==='landing' ? f.landing : !!f.poseOK && (key==='lean' ? Math.abs(f.lean)>.08 || Math.abs(f.pitch)>.15 : f[key]));
@@ -2186,16 +2338,18 @@ function drawFlightMap(G) {
     if(road) { g.strokeStyle='rgba(151,111,68,.65)'; g.lineWidth=Math.max(1,road.width*scale); g.beginPath(); g.moveTo(cx+(road.x0-G.x)*scale,cy+(road.z0-G.y)*scale); g.lineTo(cx+(road.x1-G.x)*scale,cy+(road.z1-G.y)*scale); g.stroke(); }
     if(a.pond) { g.fillStyle=FLIGHT_LEVELS[flightLevel()].water; g.beginPath(); g.ellipse(px,py,Math.max(1,a.rx*scale),Math.max(1,a.ry*scale),a.angle,0,Math.PI*2); g.fill(); }
     const revealed=![1,4,7].includes(flightLevel()) || Math.hypot(a.x-G.x,a.y-G.y)<200 || (G.rival && G.rival.key===key);
-    if(a.pond && revealed && flightHasPrey(a,ix,iy) && !G.caught[key]) { g.fillStyle=G.rival && G.rival.key===key?'#ff634a':'#ffe66e'; circ(px,py,Math.max(2,3*F)); }
-    const fish=flightStreamFish(ix,iy); if(fish && !G.caught[fish.key]) { const p=flightFishPosition(fish,G.t); g.fillStyle='#ffe66e'; circ(cx+(p.x-G.x)*scale,cy+(p.y-G.y)*scale,Math.max(2,3*F)); }
+    if(G.character!=='bee' && a.pond && revealed && flightHasPrey(a,ix,iy) && !G.caught[key]) { g.fillStyle=G.rival && G.rival.key===key?'#ff634a':'#ffe66e'; circ(px,py,Math.max(2,3*F)); }
+    const fish=flightStreamFish(ix,iy); if(G.character!=='bee' && fish && !G.caught[fish.key]) { const p=flightFishPosition(fish,G.t); g.fillStyle='#ffe66e'; circ(cx+(p.x-G.x)*scale,cy+(p.y-G.y)*scale,Math.max(2,3*F)); }
+    if(G.character==='bee' && G.beeMission!=='race') for(let n=0;n<5;n++) { const f=flightFlower(ix,iy,n); if(!G.flowers[f.key] && flightFlowerValid(f,ix,iy)) { g.fillStyle='#ffdf55'; circ(cx+(f.x-G.x)*scale,cy+(f.y-G.y)*scale,Math.max(2,3*F)); } }
     const wind=flightWind(ix,iy); if(wind) { g.strokeStyle='#c2fbff'; g.lineWidth=1.5; g.beginPath(); g.arc(cx+(wind.x-G.x)*scale,cy+(wind.y-G.y)*scale,Math.max(3,wind.r*scale),0,Math.PI*2); g.stroke(); }
   }
+  if(G.character==='bee' && G.beeMission==='race' && G.beeTarget) { g.fillStyle='#ffe45c'; circ(cx+(G.beeTarget.x-G.x)*scale,cy+(G.beeTarget.y-G.y)*scale,Math.max(3,4*F)); }
   if(G.rival) { g.fillStyle='#ff634a'; circ(cx+(G.rival.x-G.x)*scale,cy+(G.rival.y-G.y)*scale,Math.max(3,5*F)); }
   g.save(); g.translate(cx,cy); g.rotate(G.heading); g.fillStyle='#fff'; g.strokeStyle='#263238'; g.lineWidth=2; g.beginPath(); g.moveTo(0,-8); g.lineTo(6,7); g.lineTo(0,4); g.lineTo(-6,7); g.closePath(); g.fill(); g.stroke(); g.restore();
-  g.restore(); g.save(); g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=2; g.beginPath(); g.roundRect(x,y,size,size,12*F); g.stroke(); const labelH=Math.max(18,25*F), labelW=Math.min(size-10,Math.max(48,74*F)), labelFont=Math.max(10,15*F); g.fillStyle='rgba(0,0,0,.68)'; rr(x+5,y+5,labelW,labelH,6*F); fitTxt(S.lang==='lt'?'ŽEMĖLAPIS':'MAP',x+5+labelW/2,y+5+labelH/2,labelFont,labelW-6,'#fff',900); g.fillStyle='rgba(0,0,0,.68)'; rr(x+5,y+size-labelH-5,size-10,labelH,6*F); fitTxt(S.lang==='lt'?'🟡 grobis  🔴 gandras':'🟡 prey  🔴 rival',cx,y+size-5-labelH/2,labelFont,size-16,'#fff',800); g.restore();
+  g.restore(); g.save(); g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=2; g.beginPath(); g.roundRect(x,y,size,size,12*F); g.stroke(); const labelH=Math.max(18,25*F), labelW=Math.min(size-10,Math.max(48,74*F)), labelFont=Math.max(10,15*F); g.fillStyle='rgba(0,0,0,.68)'; rr(x+5,y+5,labelW,labelH,6*F); fitTxt(S.lang==='lt'?'ŽEMĖLAPIS':'MAP',x+5+labelW/2,y+5+labelH/2,labelFont,labelW-6,'#fff',900); g.fillStyle='rgba(0,0,0,.68)'; rr(x+5,y+size-labelH-5,size-10,labelH,6*F); fitTxt(G.character==='bee' ? (G.beeMission==='race' ? (S.lang==='lt'?'🟡 trasa':'🟡 race') : (S.lang==='lt'?'🟡 žiedai':'🟡 flowers')) : (S.lang==='lt'?'🟡 grobis  🔴 gandras':'🟡 prey  🔴 rival'),cx,y+size-5-labelH/2,labelFont,size-16,'#fff',800); g.restore();
 }
 function renderFlight(now) {
-  const G = game, L = FLIGHT_LEVELS[flightLevel()], scale = Math.min(W / 650, H / 520) * (1 - G.alt * 0.002), cx = W / 2, cy = H * 0.56;
+  const G = game, L = FLIGHT_LEVELS[flightLevel()], scale = Math.min(W / 650, H / 520) * (1 - G.alt * 0.002) * (G.character==='bee' ? 3 : 1), cx = W / 2, cy = H * 0.56;
   if (!is3D()) {
   g.fillStyle = L.ground; g.fillRect(0, 0, W, H);
   g.save(); g.translate(cx, cy); g.scale(scale, scale); g.rotate(-G.heading);
@@ -2209,22 +2363,28 @@ function renderFlight(now) {
     const road = flightRoad(x,y);
     if (road) { g.strokeStyle='#b89a6a'; g.lineWidth=road.width; g.beginPath(); g.moveTo(road.x0-G.x,road.z0-G.y); g.lineTo(road.x1-G.x,road.z1-G.y); g.stroke(); }
     g.fillStyle = a.seed > 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(32,90,30,.07)'; circ(dx, dy, 85);
-    if (a.pond) { g.fillStyle = 'rgba(30,90,80,.22)'; g.beginPath(); g.ellipse(dx + 3, dy + 6, a.rx, a.ry, a.angle, 0, Math.PI * 2); g.fill(); g.fillStyle = L.water; g.beginPath(); g.ellipse(dx, dy, a.rx, a.ry, a.angle, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(dx - 12, dy - 9, 20, 4, -.2, 0, Math.PI * 2); g.fill(); if(FLIGHT_ISLAND_WORLDS.includes(flightLevel()) && a.rx>60) { const island=flightIsland(a); g.fillStyle=L.ground; g.beginPath(); g.ellipse(dx+island.x,dy+island.y,a.rx*.24,a.ry*.25,a.angle,0,Math.PI*2); g.fill(); } if (flightHasPrey(a,x,y) && !G.caught[key] && (![1,4,7].includes(flightLevel()) || Math.hypot(dx,dy)<200 || (G.rival && G.rival.key===key))) { if (Math.hypot(dx,dy)<200 || (G.rival && G.rival.key===key)) { g.strokeStyle=G.rival && G.rival.key===key ? '#ff7043' : 'rgba(255,235,80,.85)'; g.lineWidth=3; g.beginPath(); g.arc(dx,dy,70,0,Math.PI*2); g.stroke(); } g.fillStyle = '#fff'; emoji(L.prey, dx, dy-Math.abs(Math.sin(G.t*2+a.seed*6))*8, 40); } }
+    if(G.character==='bee') { g.strokeStyle='rgba(40,100,31,.38)'; g.lineWidth=1; for(let n=0;n<16;n++) { const px=x*180+flightHash(x,y,210+n)*180, py=y*180+flightHash(x,y,240+n)*180; if(!flightFlowerValid({x:px,y:py},x,y)) continue; g.beginPath(); g.moveTo(px-G.x,py-G.y); g.lineTo(px-G.x-1.5,py-G.y-3); g.moveTo(px-G.x,py-G.y); g.lineTo(px-G.x+2,py-G.y-4); g.stroke(); } }
+    if (a.pond) { g.fillStyle = 'rgba(30,90,80,.22)'; g.beginPath(); g.ellipse(dx + 3, dy + 6, a.rx, a.ry, a.angle, 0, Math.PI * 2); g.fill(); g.fillStyle = L.water; g.beginPath(); g.ellipse(dx, dy, a.rx, a.ry, a.angle, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(dx - 12, dy - 9, 20, 4, -.2, 0, Math.PI * 2); g.fill(); if(FLIGHT_ISLAND_WORLDS.includes(flightLevel()) && a.rx>60) { const island=flightIsland(a); g.fillStyle=L.ground; g.beginPath(); g.ellipse(dx+island.x,dy+island.y,a.rx*.24,a.ry*.25,a.angle,0,Math.PI*2); g.fill(); } if (G.character!=='bee' && flightHasPrey(a,x,y) && !G.caught[key] && (![1,4,7].includes(flightLevel()) || Math.hypot(dx,dy)<200 || (G.rival && G.rival.key===key))) { if (Math.hypot(dx,dy)<200 || (G.rival && G.rival.key===key)) { g.strokeStyle=G.rival && G.rival.key===key ? '#ff7043' : 'rgba(255,235,80,.85)'; g.lineWidth=3; g.beginPath(); g.arc(dx,dy,70,0,Math.PI*2); g.stroke(); } g.fillStyle = '#fff'; emoji(L.prey, dx, dy-Math.abs(Math.sin(G.t*2+a.seed*6))*8, 40); } }
     else { g.fillStyle = '#fff'; for (let n=0; n<a.treeCount; n++) { const px=x*180+flightHash(x,y,10+n)*180-G.x, py=y*180+flightHash(x,y,20+n)*180-G.y; emoji((a.tree+n*.2)%1 > .7 ? '🌲' : (a.tree+n*.2)%1 > .15 ? '🌳' : '🪵', px, py, 40 + flightHash(x,y,30+n)*30); } }
-    if (!a.pond && a.seed > .35) { const sway=Math.max(0,1-Math.hypot(dx+30,dy+20)/130)*Math.sin(G.t*8)*10; g.fillStyle='#fff'; emoji('🌼',dx+30+sway,dy+20,24); emoji('🌸',dx-15-sway,dy+30,20); if([8,12,16].includes(flightLevel())) { emoji('🌼',dx-35+sway,dy-24,22); emoji('🌸',dx+36-sway,dy-30,20); } }
-    if (a.seed > .83) { const react=Math.max(0,1-Math.hypot(dx+65,dy-35)/140); g.fillStyle = '#fff'; emoji('🐝', dx + 65 + Math.sin(G.t*3+x)*(9+react*20), dy - 35 - react*20 + Math.cos(G.t*2+y)*8, 24); }
+    for(let n=0;n<(G.character==='bee'?5:2);n++) { const f=flightFlower(x,y,n); if (!flightFlowerValid(f,x,y)) continue; g.fillStyle='#fff'; emoji(G.flowers[f.key]?'🍎':n?'🌸':'🌼',f.x-G.x,f.y-G.y,G.character==='bee'?10:32); }
+    if (G.character==='bee' && !a.pond && a.bush) { g.fillStyle='#fff'; emoji('🌿',x*180+flightHash(x,y,75)*180-G.x,y*180+flightHash(x,y,76)*180-G.y,24); }
+    if (G.character!=='bee' && a.seed > .83) { const react=Math.max(0,1-Math.hypot(dx+65,dy-35)/140); g.fillStyle = '#fff'; emoji('🐝', dx + 65 + Math.sin(G.t*3+x)*(9+react*20), dy - 35 - react*20 + Math.cos(G.t*2+y)*8, 24); }
   }
+  if(G.character==='bee' && G.beePerched) { g.strokeStyle='#80ff9b'; g.lineWidth=3; g.beginPath(); g.arc(0,0,10+Math.sin(G.t*5),0,Math.PI*2); g.stroke(); }
+  if(G.character==='bee' && G.beeTarget && !G.beePerched && !(G.beeMission==='race' && G.beeRaceDone)) { const f=G.beeTarget, next=G.beeMission==='race' && G.beeRings[G.beeRingIndex+1]; g.lineWidth=2; if(next) { g.strokeStyle='#aeb5b7'; g.beginPath(); g.arc(next.x-G.x,next.y-G.y,beeRaceRadius(G),0,Math.PI*2); g.stroke(); } g.strokeStyle=G.beeMission==='race'?'#ffe05c':f.d<BEE_LANDING_RANGE?'#7bff91':'#ffe05c'; g.beginPath(); g.arc(f.x-G.x,f.y-G.y,G.beeMission==='race'?beeRaceRadius(G):8,0,Math.PI*2); g.stroke(); }
+  if(G.character==='bee') { const rivals=G.beeMission==='race'?(G.beeRaceRivals||[]):[G.beeRival]; for(const r of rivals) if(r) { g.fillStyle='#fff'; emoji('🐝',r.x-G.x,r.y-G.y,8); } }
   if(G.catchFx) { const f=G.catchFx,k=1-f.t/1.1; g.strokeStyle='rgba(190,245,255,'+(1-k)+')'; g.lineWidth=5; g.beginPath(); g.arc(f.x-G.x,f.y-G.y,15+k*65,0,Math.PI*2); g.stroke(); g.fillStyle='#fff'; for(let i=0;i<6;i++) { const a=i*Math.PI/3; circ(f.x-G.x+Math.cos(a)*(18+k*55),f.y-G.y+Math.sin(a)*(18+k*55),4*(1-k)+1); } }
-  if (!G.landed) {
+  if (!G.landed && G.character!=='bee') {
     const near=flightNearest(G,100); g.lineWidth=3; g.strokeStyle=near?'#80ffb2':'rgba(255,255,255,.7)'; g.beginPath(); g.arc(0,0,100,0,Math.PI*2); g.stroke();
     if (G.assistTarget) { g.strokeStyle='#80ffb2'; g.lineWidth=3; g.setLineDash([10,8]); g.beginPath(); g.moveTo(0,0); g.lineTo(G.assistTarget.x-G.x,G.assistTarget.y-G.y); g.stroke(); g.setLineDash([]); }
   }
   if (G.rival) { const r=G.rival; g.save(); g.translate(r.x-G.x,r.y-G.y); g.rotate(r.heading); g.fillStyle='#fff'; emoji('🕊️',0,0,55); g.fillStyle='#ff9800'; circ(0,-35,7); g.restore(); }
   g.restore();
-  g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(cx, cy, (35+G.alt*.12) * scale, (13+G.alt*.04) * scale, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(cx, cy, (G.character==='bee'?2:35+G.alt*.12) * scale, (G.character==='bee'?1:13+G.alt*.04) * scale, 0, 0, 7); g.fill();
   g.save(); g.translate(cx, cy - G.alt * .18 * scale); g.rotate(G.bank * .35); if (G.landBounce>0) g.scale(1,1-.16*Math.sin((.55-G.landBounce)/.55*Math.PI)); const u = Math.max(22, 38 * scale); const wing = G.flap ? Math.sin(G.flap / .35 * Math.PI) : .15, wingL = trackOn() && T.present ? G.wingL : wing, wingR = trackOn() && T.present ? G.wingR : wing;
+  if(G.character==='bee') { g.fillStyle='#fff'; const bs=Math.max(7,4*scale), beat=G.beeFlying ? Math.abs(Math.sin(G.t*35)) : .3; g.fillStyle='rgba(225,250,255,.85)'; g.beginPath(); g.ellipse(-bs*.32,-bs*.16,bs*.35,bs*(.08+.18*beat),-.5,0,7); g.ellipse(bs*.32,-bs*.16,bs*.35,bs*(.08+.18*beat),.5,0,7); g.fill(); emoji('🐝',0,0,bs); g.restore(); } else {
   g.fillStyle = '#fff'; g.strokeStyle = '#263238'; g.lineWidth = 3 * scale; g.beginPath(); g.moveTo(-u*.15, 0); g.quadraticCurveTo(-u*1.1, -u*(.6 + wingL), -u*1.7, u*.15); g.lineTo(-u*.45, u*.32); g.lineTo(u*.45, u*.32); g.lineTo(u*1.7, u*.15); g.quadraticCurveTo(u*1.1, -u*(.6 + wingR), u*.15, 0); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#263238'; g.beginPath(); g.ellipse(0, u*.1, u*.25, u*.48, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, -u*.18, u*.18, u*.45, 0, 0, 7); g.fill(); g.fillStyle = '#e65100'; g.beginPath(); g.moveTo(-u*.12, -u*.55); g.lineTo(0, -u*.95); g.lineTo(u*.12, -u*.55); g.fill(); g.restore();
+  g.fillStyle = '#263238'; g.beginPath(); g.ellipse(0, u*.1, u*.25, u*.48, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, -u*.18, u*.18, u*.45, 0, 0, 7); g.fill(); g.fillStyle = '#e65100'; g.beginPath(); g.moveTo(-u*.12, -u*.55); g.lineTo(0, -u*.95); g.lineTo(u*.12, -u*.55); g.fill(); g.restore(); }
   }
   flightAtmosphere(G,flightLevel());
   if (!G.landed && G.speed>72) { const strength=Math.min(1,(G.speed-72)/35); g.save(); g.globalAlpha=.35*strength; g.strokeStyle='#fff'; g.lineWidth=Math.max(1,3*F); g.lineCap='round';
@@ -2232,25 +2392,45 @@ function renderFlight(now) {
   const xp=Math.max(0,Number(P.flightXP)||0), level=flightLevel(), unlocked=flightUnlockedLevel(), next=FLIGHT_UNLOCK[unlocked+1] ?? null, base=FLIGHT_UNLOCK[unlocked];
   const hx=16*F, hy=16*F, hw=Math.min(W*.54,620*F), hh=170*F, pad=14*F;
   g.fillStyle='rgba(12,45,38,.84)'; rr(hx,hy,hw,hh,18*F);
-  fitTxt('🕊️ '+L[S.lang]+'  ·  '+(level+1)+' / '+FLIGHT_LEVELS.length, hx+hw/2,hy+25*F,24*F,hw-pad*2,'#fff',900);
+  fitTxt((G.character==='bee'?'🐝 ':'🕊️ ')+L[S.lang]+'  ·  '+(level+1)+' / '+FLIGHT_LEVELS.length, hx+hw/2,hy+25*F,24*F,hw-pad*2,'#fff',900);
   const metrics=(S.lang==='lt'?'Greitis: ':'Speed: ')+Math.round(G.landed?0:G.speed)+(S.lang==='lt'?' vnt./s':' units/s')+'   ·   '+(S.lang==='lt'?'Aukštis: ':'Altitude: ')+Math.round(G.alt);
   fitTxt(metrics,hx+hw/2,hy+60*F,22*F,hw-pad*2,'#fff',800);
   const progress=next===null ? 1 : Math.max(0,Math.min(1,(xp-base)/(next-base))), bx=hx+pad, by=hy+99*F, bw=hw-pad*2, bh=15*F;
   g.fillStyle='rgba(255,255,255,.25)'; rr(bx,by,bw,bh,bh/2); if(progress>0) { g.fillStyle='#ffdc4a'; rr(bx,by,bw*progress,bh,Math.min(bh/2,bw*progress/2)); }
   const progressLabel=next===null ? (S.lang==='lt'?'Visi lygiai atrakinti':'All levels unlocked')+' · '+xp+' XP' : xp+' / '+next+' XP · '+(next-xp)+(S.lang==='lt'?' XP iki kito lygio':' XP to next level');
   fitTxt(progressLabel,hx+hw/2,hy+137*F,21*F,hw-pad*2,'#ffe082',800);
-  const goal=flightGoalText(G), gw=Math.min(W*.48,620*F), gx=16*F, gy=hy+hh+8*F;
+  const goal=G.character==='bee' ? (G.beeMission==='race' ? (S.lang==='lt'?'🏁 Žiedai: ':'🏁 Rings: ')+(G.beeRingIndex||0)+'/5' : (S.lang==='lt'?'🌼 Nektaras: ':'🌼 Nectar: ')+G.score) : flightGoalText(G), gw=Math.min(W*.48,620*F), gx=16*F, gy=hy+hh+8*F;
   g.fillStyle='rgba(12,45,38,.78)'; rr(gx,gy,gw,44*F,12*F); fitTxt(goal,gx+gw/2,gy+22*F,20*F,gw-16*F,'#fff5b1',800);
-  if(G.msgT>0 && !showHelp) { g.save(); g.globalAlpha=Math.min(1,G.msgT*2); fitTxt(G.msg,W/2,H*.25,34*F,W*.8,'#fff59d',900); g.restore(); }
+  if(G.character==='bee' && G.beePerched && !showHelp) {
+    const lt=S.lang==='lt', fresh=G.beeCollected, x=W*.2, y=H*.28, w=W*.6, h=Math.max(62,86*F);
+    g.save(); g.fillStyle='rgba(12,45,38,.92)'; rr(x,y,w,h,18*F);
+    g.strokeStyle=fresh?'#ffe45c':'#a7d7a7'; g.lineWidth=Math.max(2,3*F); g.beginPath(); g.roundRect(x,y,w,h,18*F); g.stroke();
+    const title=fresh ? (lt?'🌼 NEKTARAS SURINKTAS!':'🌼 NECTAR COLLECTED!') : (lt?'🌼 Šis žiedas jau aplankytas':'🌼 This flower was already visited');
+    const next=trackOn() ? (lt?'⬆ Šok, kad pakiltum':'⬆ Jump to take off') : (lt?'⬆ Tarpas – pakilk':'⬆ Space – take off');
+    fitTxt(title,W/2,y+h*.34,Math.max(20,30*F),w-24*F,fresh?'#ffeb79':'#fff',900);
+    fitTxt(next,W/2,y+h*.74,Math.max(16,23*F),w-24*F,'#fff',800); g.restore();
+  }
+  if(G.character==='bee' && G.beeRewardT>0 && !showHelp) {
+    const k=1-G.beeRewardT/3; g.save(); g.globalAlpha=Math.min(1,G.beeRewardT*2); const radius=(38+50*k)*F;
+    for(let i=0;i<8;i++) { const a=i*Math.PI/4+G.t; g.fillStyle=i%2?'#fff9b0':'#ffce32'; circ(W/2+Math.cos(a)*radius,H*.48+Math.sin(a)*radius*.55,Math.max(2,5*F*(1-k*.6))); }
+    fitTxt('✨ +1 XP ✨',W/2,H*.49-k*25*F,Math.max(24,38*F),W*.5,'#ffec70',900); g.restore();
+  }
+  if(G.msgT>0 && !showHelp && !(G.character==='bee' && G.beePerched)) { g.save(); g.globalAlpha=Math.min(1,G.msgT*2); fitTxt(G.msg,W/2,H*.25,34*F,W*.8,'#fff59d',900); g.restore(); }
   if (trackOn() && G.pitchSamples<1 && scene==='play') { const msg=S.lang==='lt'?'🧍 Sekundę stovėk tiesiai':'🧍 Stand straight for a second'; fitTxt(msg,W/2,H*.14,30*F,W*.8,'#fff59d',900); }
   if (!setOpen && !showHelp) { drawFlightMenuBtn(); drawFlightMap(G); }
   if (G.rival && !showHelp) { const msg=S.lang==='lt'?'🕊️ Kitas gandras skrenda prie varlės!':'🕊️ Another stork is flying to a frog!'; fitTxt(msg,W/2,H*.105,25*F,W*.65,'#ffe082',900); }
   if (trackOn() && T.present && scene==='play' && !setOpen && !showHelp) drawFlightFeedback(G);
-  const near=flightNearest(G,145);
+  if(G.character==='bee' && G.beeTarget && !G.beePerched && !showHelp) {
+    const f=G.beeTarget, angle=Math.atan2(f.x-G.x,-(f.y-G.y))-G.heading, ready=G.beeMission!=='race' && f.d<BEE_LANDING_RANGE;
+    const label=G.beeMission==='race' ? (S.lang==='lt'?'🏁 Skrisk pro žiedą!':'🏁 Fly through the ring!') : ready ? (S.lang==='lt'?'🌼 Pritūpk – tūpk ant žiedo!':'🌼 Squat to land on the flower!') : (S.lang==='lt'?'🌼 Skrisk link žiedo':'🌼 Fly toward the flower');
+    if(G.beeMission!=='race' || introA(6)>0) { g.save(); if(G.beeMission==='race') g.globalAlpha=introA(6); g.fillStyle='rgba(12,45,38,.85)'; rr(W*.24,H*.18,W*.52,48*F,15*F); fitTxt(label,W*.5,H*.18+24*F,24*F,W*.48,'#fff59d',900); g.restore(); }
+    g.save(); g.translate(W*.5,H*.34); g.rotate(angle); g.fillStyle=ready?'#8cff9d':'#ffe45c'; g.strokeStyle='#354a20'; g.lineWidth=3*F; g.beginPath(); g.moveTo(0,-29*F); g.lineTo(17*F,10*F); g.lineTo(0,4*F); g.lineTo(-17*F,10*F); g.closePath(); g.fill(); g.stroke(); g.restore();
+  }
+  const near=G.character==='bee' ? null : flightNearest(G,145);
   if (near && G.alt<45 && !G.landed && !showHelp) { const ready=near.d<100, label=G.assistTarget ? (S.lang==='lt'?'🎯 Tūpimo pagalba įjungta':'🎯 Landing assist active') : ready ? (S.lang==='lt'?'✅ Gali tūpti prie grobio!':'✅ Close enough to land!') : (S.lang==='lt'?'🐸 Artėk prie grobio':'🐸 Move closer to the prey');
     g.fillStyle='rgba(12,45,38,.78)'; rr(W*.2,H*.16,W*.6,48*F,15*F); fitTxt(label,W/2,H*.16+24*F,25*F,W*.56,'#fff59d',900); }
   if (introA(20) > 0 && !showHelp) { g.globalAlpha = introA(20); const lt = S.lang === 'lt';
-    const lines = trackOn() ? (lt ? ['🪽 Plasnok greičiau – skrisk greičiau · ↔ pasuk', '⬇ Rankas prie kūno – staigiai žemyn · 🦵 koja – tūpk', '↕ Pasilenk pirmyn / atgal – greitis ir aukštis'] : ['🪽 Flap faster to fly faster · ↔ lean to turn', '⬇ Arms by your sides – dive · 🦵 lift a leg to land', '↕ Lean forward / back – speed and height']) : (lt ? ['↑ / tarpas – kilk · ← → – suk', '↓ – staigiai žemyn · W / S – pirmyn / atgal · H – pagalba'] : ['↑ / Space – climb · ← → – turn', '↓ – dive · W / S – lean forward / back · H – help']);
+    const lines = G.character==='bee' && G.beeMission==='race' ? (trackOn() ? (lt ? ['🐝 Plasnok abiem rankomis · pasviręs suk', '🏁 Skrisk pro žiedus'] : ['🐝 Flap both arms · lean to turn', '🏁 Fly through the rings']) : (lt ? ['🐝 ↑ – skrisk · ← → – suk', '🏁 Skrisk pro žiedus'] : ['🐝 ↑ – fly · ← → – turn', '🏁 Fly through the rings'])) : G.character==='bee' ? (trackOn() ? (lt ? ['🐝 Plasnok abiem rankomis · pasviręs suk net sustojęs', '🌼 Sek rodyklę · pritūpk žaliame rate · šok pakilti'] : ['🐝 Flap both arms · lean to turn', '🌼 Fly to a flower · squat to land · jump to take off']) : (lt ? ['🐝 ↑ – skrisk · atleisk ↑ – sustok · ← → – suk', '🌼 ↓ – tūpk prie žiedo · tarpas – pakilk'] : ['🐝 ↑ – fly · release ↑ – stop · ← → – turn', '🌼 ↓ – land · Space – take off'])) : trackOn() ? (lt ? ['🪽 Plasnok greičiau – skrisk greičiau · ↔ pasuk', '⬇ Rankas prie kūno – staigiai žemyn · 🦵 koja – tūpk', '↕ Pasilenk pirmyn / atgal – greitis ir aukštis'] : ['🪽 Flap faster to fly faster · ↔ lean to turn', '⬇ Arms by your sides – dive · 🦵 lift a leg to land', '↕ Lean forward / back – speed and height']) : (lt ? ['↑ / tarpas – kilk · ← → – suk', '↓ – staigiai žemyn · W / S – pirmyn / atgal · H – pagalba'] : ['↑ / Space – climb · ← → – turn', '↓ – dive · W / S – lean forward / back · H – help']);
     g.fillStyle='rgba(12,45,38,.78)'; rr(W*.05,H*.77,W*.9,130*F,16*F);
     lines.forEach((line,i)=>fitTxt(line,W/2,H*.77+(24+i*37)*F,28*F,W*.86,'#fff',900)); g.globalAlpha=1;
   }
@@ -3857,7 +4037,7 @@ const AGES = [{ m: 0, i: '🪨', en: 'Stone Age', lt: 'Akmens amžius' }, { m: 5
 const actSec = k => (P.act && P.act[k]) || 0, ageName = a => a[S.lang] || a.en;
 function ageOf(sec) { let i = 0; AGES.forEach((a, k) => { if (sec >= a.m * 60) i = k; }); const a = AGES[i], nx = AGES[i + 1]; return { i, a, nx, k: nx ? (sec - a.m * 60) / ((nx.m - a.m) * 60) : 1 }; }
 const fmtMin = s => s >= 1 && s < 60 ? Math.round(s) + ' s' : Math.floor(s / 60) + ' min';
-const ageLine = k => `${ageOf(actSec(k)).a.i} ${fmtMin(actSec(k))}`;
+const ageLine = k => fmtMin(actSec(k));
 let lastAct = null;
 /* add this round's active time to the game's total (also when leaving early) */
 function recordActivity(G) {
@@ -4064,8 +4244,12 @@ function update(dt, now) {
           else if (e === 'right') { P.game = GAMES[(gi + 1) % GAMES.length]; SFX.move(); persist(); RS.n = 0; }
           else if (e === 'jump' && trackOn()) menuJump();
           else if (e === 'hands') { if (P.game === 'runner') { menuLevel = 'worlds'; SFX.good(); } else if(P.game==='flight') enterFlightWorlds(); else startGame(P.game); }
+        } else if (menuLevel==='flightcharacter') {
+          if(e==='left' || e==='right') { P.flightCharacter=e==='left'?'stork':'bee'; persist(); SFX.move(); } else if(e==='hands') { menuLevel=P.flightCharacter==='bee'?'beemission':'flightworlds'; SFX.good(); }
+        } else if (menuLevel==='beemission') {
+          if(e==='left' || e==='right') { P.beeMission=e==='left'?'nectar':'race'; persist(); SFX.move(); } else if(e==='hands') { menuLevel='flightworlds'; SFX.good(); }
         } else if (menuLevel==='flightworlds') {
-          if(e==='left') { if(flightCursor===0) { menuLevel='games'; SFX.move(); } else pickFlightWorld(-1); }
+          if(e==='left') { if(flightCursor===0) { menuLevel=P.flightCharacter==='bee'?'beemission':'flightcharacter'; SFX.move(); } else pickFlightWorld(-1); }
           else if(e==='right') pickFlightWorld(1); else if(e==='hands') tryStartFlight();
         } else {
           if (e === 'left') { if (P.world === 0) { menuLevel = 'games'; SFX.move(); } else pickWorld(-1); }
@@ -4079,7 +4263,7 @@ function update(dt, now) {
       if (n < lastBeep && n >= 1 && n <= 3) { lastBeep = n; SFX.beep(); }
       if (countT <= 0) {
         scene = 'play'; SFX.go(); playT = 0;
-        if (!game.started) { game.started = true; const ik = game.kind === 'flight' ? 'introFlight' : game.kind === 'faces' ? 'introFaces' : game.kind === 'tower' ? 'introTower' : game.kind === 'toss' ? 'introToss' : game.kind === 'coop' ? 'introCoop' : game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : game.kind === 'zoo' ? 'introZoo' : 'intro' + game.wi; showMsg(t(ik), 3); say(ik); }
+        if (!game.started) { game.started = true; const ik = game.kind === 'flight' ? 'introFlight' : game.kind === 'faces' ? 'introFaces' : game.kind === 'tower' ? 'introTower' : game.kind === 'toss' ? 'introToss' : game.kind === 'coop' ? 'introCoop' : game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : game.kind === 'zoo' ? 'introZoo' : 'intro' + game.wi; if(game.kind==='flight' && game.character==='bee') showMsg(game.beeMission==='race' ? (S.lang==='lt'?'🏁 Skrisk pro žiedus greičiau už varžovę!':'🏁 Fly through the rings before the other bee!') : (S.lang==='lt'?'🐝 Pritūpk prie žiedo, šok, kad pakiltum!':'🐝 Squat by a flower, jump to take off!'),3); else { showMsg(t(ik), 3); say(ik); } }
       }
       break;
     }
@@ -4119,7 +4303,22 @@ function txt(s, x, y, size, color = '#fff', align = 'center', weight = 800) {
   g.lineWidth = Math.max(3, size / 7); g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(s, x, y);
   g.fillStyle = color; g.fillText(s, x, y);
 }
-function emoji(s, x, y, size) { g.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+// Small, local SVGs keep menu controls and progress badges consistent across devices.
+const MENU_ICON_PATHS = {
+  '🪙': '<circle cx="24" cy="24" r="20" fill="#ffca28" stroke="#9b6300" stroke-width="3"/><circle cx="24" cy="24" r="14" fill="none" stroke="#fff0a0" stroke-width="2"/><path d="M24 13v22m-6-17h9a5 5 0 010 10h-7a4 4 0 000 8h10" fill="none" stroke="#a66b00" stroke-width="3" stroke-linecap="round"/>',
+  '⚙️': '<path d="M20 3h8l2 5 5 2 5-2 5 7-4 4v6l4 4-5 7-5-2-5 2-2 5h-8l-2-5-5-2-5 2-5-7 4-4v-6l-4-4 5-7 5 2 5-2z" fill="#d5e5f7" stroke="#71849e" stroke-width="2"/><circle cx="24" cy="22" r="7" fill="#657a98"/><circle cx="24" cy="22" r="3" fill="#eaf5ff"/>',
+  '🎙️': '<rect x="15" y="4" width="18" height="27" rx="9" fill="#d6e8fa" stroke="#71849e" stroke-width="2"/><path d="M11 23a13 13 0 0026 0M24 36v7m-8 0h16M17 13h14M17 19h14M18 25h12" fill="none" stroke="#8aa1bb" stroke-width="3" stroke-linecap="round"/>',
+  '✏️': '<path d="M8 34L31 7l9 8-23 27-11 2z" fill="#ffcc4d" stroke="#70451e" stroke-width="2"/><path d="M30 8l4-4 9 8-4 4z" fill="#ed8aa3" stroke="#70451e" stroke-width="2"/><path d="M8 34l9 8-11 2z" fill="#e3b988"/><path d="M6 44l4-1-3-3z" fill="#31343b"/>',
+  '👑': '<path d="M5 13l9 8 10-13 10 13 9-8-4 24H9z" fill="#ffd43b" stroke="#a76a00" stroke-width="3" stroke-linejoin="round"/><path d="M10 31h28" stroke="#fff09b" stroke-width="3"/><circle cx="24" cy="25" r="3" fill="#f06469"/>',
+  '🪨': '<path d="M5 33l5-19L23 7l15 5 5 19-9 10H13z" fill="#a8a8ac" stroke="#65656c" stroke-width="3"/><path d="M10 25l12-10 10 8-5 13" fill="none" stroke="#d5d5d9" stroke-width="3"/>',
+  '🥉': '<path d="M15 4l9 12L33 4h8L30 21H18L7 4z" fill="#5b9dd6"/><circle cx="24" cy="29" r="14" fill="#c7824c" stroke="#85502e" stroke-width="3"/><path d="M20 24q4-4 8 0-1 4-4 5 5 1 4 5-4 4-8 0" fill="none" stroke="#ffe0ac" stroke-width="3"/>',
+  '⚔️': '<path d="M9 5l27 27-5 5L4 10zM39 5L12 32l5 5L44 10z" fill="#d9e3ed" stroke="#66788d" stroke-width="2"/><path d="M7 29l12 12M29 41l12-12M10 40l5-5m18 0l5 5" stroke="#b77c31" stroke-width="4" stroke-linecap="round"/>',
+  '🏰': '<path d="M6 40V12h7v6h6v-6h10v6h6v-6h7v28z" fill="#b5bed1" stroke="#65758e" stroke-width="3"/><path d="M19 40V30a5 5 0 0110 0v10" fill="#4c5870"/><path d="M12 24h4m16 0h4" stroke="#65758e" stroke-width="3"/>',
+  '🚀': '<path d="M24 4c9 5 13 16 11 29H13C11 20 15 9 24 4z" fill="#e7edf5" stroke="#71849e" stroke-width="2"/><circle cx="24" cy="20" r="5" fill="#65c8eb"/><path d="M13 25L7 32v7l8-5m20-9l6 7v7l-8-5M19 35l5 10 5-10" fill="#ff815d" stroke="#c84f3a" stroke-width="2"/>'
+};
+const MENU_ICONS = Object.fromEntries(Object.entries(MENU_ICON_PATHS).map(([key, body]) => { const image = new Image(); image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">' + body + '</svg>'); return [key, image]; }));
+function emoji(s, x, y, size) { const icon = MENU_ICONS[s]; if (icon) { if (icon.complete && icon.naturalWidth) g.drawImage(icon, x - size / 2, y - size / 2, size, size); return; } g.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function iconText(icon, s, x, y, size, color, weight = 800) { g.font = `${weight} ${size}px system-ui, "Segoe UI", Roboto, sans-serif`; const width = g.measureText(s).width, gap = size * 0.25, left = x - (size + gap + width) / 2; emoji(icon, left + size / 2, y, size); txt(s, left + size + gap, y, size, color, 'left', weight); }
 const projP = z => 1 / (1 + z / ZS);
 const projY = p => HY + (PY - HY) * p;
 const laneX = (l, p) => W / 2 + (l - 1) * LW * p;
@@ -4526,6 +4725,26 @@ function renderCalib(now) {
 /* a grown-up can skip and reuse the last calibration (Esc or this button) */
 function calSkipBtn() { if (!P.calib || CAL.phase === 'done') return null; const h = Math.max(36, 64 * F), w = h * 3.4; return { x: Math.max(10, 24 * F), y: Math.max(10, 24 * F), w, h }; }
 /* World picker uses the same held-hand menu events as the game list; arrows and the card are also tappable. */
+function renderFlightCharacter() {
+  const lt=S.lang==='lt', bee=P.flightCharacter==='bee', u=Math.min(W/1000,H/700);
+  g.fillStyle='#278b7d'; g.fillRect(0,0,W,H);
+  fitTxt(lt?'Kuo nori skristi?':'Who will you fly as?',W/2,H*.14,Math.max(28,55*u),W*.85,'#fff',900);
+  for(const [i,icon,name] of [[0,'🕊️',lt?'Gandras':'Stork'],[1,'🐝',lt?'Kamanė':'Bumblebee']]) {
+    const x=W*(.25+i*.5), chosen=bee===!!i; g.fillStyle=chosen?'#f8cb45':'rgba(0,0,0,.3)'; rr(x-W*.19,H*.27,W*.38,H*.42,22*u);
+    emoji(icon,x,H*.43,Math.min(H*.2,130*u)); fitTxt(name,x,H*.61,Math.max(22,40*u),W*.34,chosen?'#173d31':'#fff',900);
+  }
+  fitTxt(lt?'◀ ▶ arba viena ranka – rinktis · abi rankos / Enter – toliau':'◀ ▶ or one hand – choose · both hands / Enter – continue',W/2,H*.82,Math.max(16,26*u),W*.9,'#fff',900);
+}
+function renderBeeMission() {
+  const lt=S.lang==='lt', race=P.beeMission==='race', u=Math.min(W/1000,H/700);
+  g.fillStyle='#278b7d'; g.fillRect(0,0,W,H);
+  fitTxt(lt?'Pasirink kamanės užduotį':'Choose a bumblebee mission',W/2,H*.14,Math.max(28,50*u),W*.85,'#fff',900);
+  for(const [i,icon,name,desc] of [[0,'🌼',lt?'Nektaras':'Nectar',lt?'Rink nektarą iš žiedų':'Collect nectar from flowers'],[1,'🏁',lt?'Lenktynės':'Race',lt?'Skrisk pro žiedus':'Fly through the rings']]) {
+    const x=W*(.25+i*.5), chosen=race===!!i; g.fillStyle=chosen?'#f8cb45':'rgba(0,0,0,.3)'; rr(x-W*.19,H*.27,W*.38,H*.42,22*u);
+    emoji(icon,x,H*.4,Math.min(H*.16,110*u)); fitTxt(name,x,H*.55,Math.max(22,40*u),W*.34,chosen?'#173d31':'#fff',900); fitTxt(desc,x,H*.64,Math.max(15,22*u),W*.34,chosen?'#173d31':'#fff',800);
+  }
+  fitTxt(lt?'◀ ▶ / ranka – rinktis · abi rankos / Enter – toliau':'◀ ▶ / one hand – choose · both hands / Enter – continue',W/2,H*.82,Math.max(16,26*u),W*.9,'#fff',900);
+}
 function renderFlightWorldSelect(now) {
   const L=FLIGHT_LEVELS[flightCursor], unlocked=flightUnlockedLevel(), lock=flightCursor>unlocked, lt=S.lang==='lt';
   const u=Math.min(W/1000,H/700), titleSize=Math.max(24,52*u), textSize=Math.max(17,30*u), cardW=Math.min(W*.66,560*u), cardH=Math.min(H*.43,300*u), x=(W-cardW)/2, y=H*.25;
@@ -4546,6 +4765,8 @@ function renderFlightWorldSelect(now) {
 }
 function renderMenu(now) {
   if (menuLevel === 'games') { if (MOBILE) renderGameSelectMobile(); else if (use3D()) renderGameSelect3D(now); else renderGameSelect(now); return; }
+  if(menuLevel==='flightcharacter') { renderFlightCharacter(); return; }
+  if(menuLevel==='beemission') { renderBeeMission(); return; }
   if(menuLevel==='flightworlds') { renderFlightWorldSelect(now); return; }
   const w = WORLDS[P.world];
   if (!is3D()) drawWorld(w, menuDist, now, null);
@@ -5478,7 +5699,16 @@ function initThree(THREE) {
     const bird = grp(b, 0, 1.8, 0); add(sph(0.32), Mt(0xffffff), 0, 0, 0, bird).scale.set(1.4, .7, .7);
     const wings = [-1, 1].map(side => { const wing = add(box(.9, .09, .35), Mt(0xffffff), 0, 0, side * .5, bird); return wing; });
     const beak = add(cone(.08, .5, 6), Mt(0xe65100), .65, .05, 0, bird); beak.rotation.z = -Math.PI / 2;
-    I.anim = t => { bird.position.y = 1.8 + Math.sin(t * 2) * .15; wings.forEach((w, i) => { w.rotation.x = (i ? 1 : -1) * Math.sin(t * 5) * .5; }); }; }
+    const bees = [0, 1, 2].map(i => {
+      const bee = grp(b), body = add(sph(.22, 12, 8), Mt(0xffc928), 0, 0, 0, bee); body.scale.set(1.25, .85, .85);
+      add(sph(.185, 12, 8), Mt(0x302525), -.06, 0, 0, bee).scale.set(.38, 1.03, 1.03);
+      add(sph(.14, 12, 8), Mt(0x302525), .21, .03, 0, bee);
+      const bw = [-1, 1].map(side => { const wing = add(sph(.14, 10, 6), Mt(0xe4f7ff), -.06, .16, side*.16, bee); wing.scale.set(1, .22, 1.5); return wing; });
+      return { bee, bw, i };
+    });
+    I.anim = t => { bird.position.y = 1.8 + Math.sin(t * 2) * .15; wings.forEach((w, i) => { w.rotation.x = (i ? 1 : -1) * Math.sin(t * 5) * .5; });
+      bees.forEach(({bee,bw,i}) => { const a=t*(.65+i*.12)+i*2.1; bee.position.set(Math.cos(a)*(1.2+i*.2), .95+i*.22+Math.sin(t*2.5+i)*.12, Math.sin(a)*(.75+i*.15)); bee.rotation.y=-a-Math.PI/2; bee.rotation.z=Math.sin(t*3+i)*.12; bw.forEach((w,k)=>{ w.rotation.x=(k?1:-1)*Math.sin(t*18+i)*.45; }); });
+    }; }
   // how many?: a duck, a pig and a chick parade round a bush, a number sign keeps changing
   { const I = island(0x7cb342), b = I.body; isl.zoo = I;
     [[0, 0.9, -0.3, 0.55], [-0.45, 0.75, -0.1, 0.4], [0.45, 0.75, -0.15, 0.42]].forEach(([x, y, z, r]) => add(sph(r), Mt(0x2e7d32), x, y, z, b));
@@ -6342,13 +6572,18 @@ function puppet3(K, o = {}) {
 /* A streamed voxel landscape uses the same tile coordinates and catch positions as the 2D game.
    Objects are recycled around the player, so exploring has a fixed memory and draw cost. */
 function buildFlightWorld(THREE, rd) {
-  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(57, 1, .1, 180);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(57, 1, .01, 180);
   sc.background = new THREE.Color(0x9bdcf5); sc.fog = new THREE.Fog(0x9bdcf5, 42, 105);
   sc.add(new THREE.HemisphereLight(0xe8f8ff, 0x607442, 2));
   const sun = new THREE.DirectionalLight(0xfff0cf, 2.2); sun.position.set(-15, 30, 12); sc.add(sun);
   const box = new THREE.BoxGeometry(1, 1, 1), sphere = new THREE.SphereGeometry(1, 10, 7);
   const mat = color => new THREE.MeshStandardMaterial({ color, roughness: .9, flatShading: true });
-  const grass=FLIGHT_LEVELS.map(l=>mat(l.ground)), water=FLIGHT_LEVELS.map(l=>mat(l.water));
+  // A tiny locally generated texture keeps grass visible without downloading assets.
+  const grassCanvas=document.createElement('canvas'); grassCanvas.width=grassCanvas.height=128;
+  const gc=grassCanvas.getContext('2d'); gc.fillStyle='#f2f5e7'; gc.fillRect(0,0,128,128);
+  for(let i=0;i<1100;i++) { const rand=n=>{const v=Math.sin(n*127.1+17.3)*43758.5453; return v-Math.floor(v);}, x=Math.floor(rand(i*2)*128), y=Math.floor(rand(i*2+1)*128), v=rand(i+2300)*100; gc.fillStyle=v<50?'rgba(53,99,36,.12)':'rgba(255,255,215,.15)'; gc.fillRect(x,y,1+(i%3),2+(i%4)); }
+  const grassTexture=new THREE.CanvasTexture(grassCanvas); grassTexture.colorSpace=THREE.SRGBColorSpace;
+  const grass=FLIGHT_LEVELS.map(l=>new THREE.MeshStandardMaterial({color:l.ground,map:grassTexture,roughness:.95,flatShading:true})), water=FLIGHT_LEVELS.map(l=>mat(l.water));
   const roadMat = mat(0xb69b73), flowerStem = mat(0x4d9d3e), flowerPetal = mat(0xffe98a), flowerPink = mat(0xf28bb3);
   const bark = mat(0x815439), leaves = [mat(0x387c48), mat(0x579b4b), mat(0x326b53)], reed = mat(0xb4a34c);
   const white = mat(0xfaf8ed), black = mat(0x283338), red = mat(0xe65d38), frog = mat(0x70c751), eye = mat(0x172b22), yellow = mat(0xffd642);
@@ -6358,8 +6593,12 @@ function buildFlightWorld(THREE, rd) {
   const forest = new THREE.Group(); sc.add(forest);
   const trunks = new THREE.InstancedMesh(box, bark, side*side*treeCount), crowns = new THREE.InstancedMesh(box, leaves[0], side*side*treeCount), tops = new THREE.InstancedMesh(box, leaves[1], side*side*treeCount);
   const pines = new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,6), leaves[2], side*side*treeCount), branches = new THREE.InstancedMesh(box, bark, side*side*treeCount);
-  const stems = new THREE.InstancedMesh(box, flowerStem, side*side*4), petals = new THREE.InstancedMesh(box, flowerPetal, side*side*4), pinks = new THREE.InstancedMesh(box, flowerPink, side*side*4);
-  forest.add(trunks, crowns, tops, pines, branches, stems, petals, pinks); const treeMatrix = new THREE.Object3D();
+  const bushes = new THREE.InstancedMesh(sphere, leaves[1], side*side);
+  const bladeGeo=new THREE.BufferGeometry(); bladeGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.45,-.5,0,.45,-.5,0,0,.5,0, 0,-.5,-.45,0,-.5,.45,0,.5,0],3)); bladeGeo.computeVertexNormals();
+  const bladeMat=mat(0x619c43); bladeMat.side=THREE.DoubleSide;
+  const grassTufts=new THREE.InstancedMesh(bladeGeo,bladeMat,side*side*24);
+  const stems = new THREE.InstancedMesh(box, flowerStem, side*side*5), petals = new THREE.InstancedMesh(box, flowerPetal, side*side*5), pinks = new THREE.InstancedMesh(box, flowerPink, side*side*5);
+  forest.add(trunks, crowns, tops, pines, branches, bushes, grassTufts, stems, petals, pinks); const treeMatrix = new THREE.Object3D();
   const treePart = (mesh, i, x, y, z, sx, sy, sz) => { treeMatrix.position.set(x,y,z); treeMatrix.scale.set(sx,sy,sz); treeMatrix.updateMatrix(); mesh.setMatrixAt(i, treeMatrix.matrix); };
   for (let i = 0; i < side * side; i++) {
     const root = new THREE.Group(); sc.add(root);
@@ -6386,6 +6625,11 @@ function buildFlightWorld(THREE, rd) {
     part(bee, box, white, [-.19,.15,0], [.25,.06,.22]); part(bee, box, white, [.19,.15,0], [.25,.06,.22]);
     tiles.push({root,ground,pond,islet,river,road,lily,marker,frogRoot,fishRoot,streamFish,streamRing,windRing,reeds,bee,flowers:[],reacting:false,key:'',a:null});
   }
+  const flowerRing=part(sc,new THREE.RingGeometry(.34,.42,32),new THREE.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}),[0,.13,0],[1,1,1]); flowerRing.rotation.x=-Math.PI/2;
+  const raceRing=part(sc,new THREE.TorusGeometry(1.25,.09,8,32),new THREE.MeshBasicMaterial({color:0xffe34f}),[0,1.2,0],[1,1,1]);
+  const nextRaceRing=part(sc,new THREE.TorusGeometry(1.25,.09,8,32),new THREE.MeshBasicMaterial({color:0xaeb5b7}),[0,1.2,0],[1,1,1]);
+  const rivalBee3=new THREE.Group(); part(rivalBee3,sphere,yellow,[0,0,0],[.65,.48,.9]); part(rivalBee3,box,black,[0,0,0],[1.2,.9,.18]); [-1,1].forEach(k=>part(rivalBee3,sphere,white,[k*.65,.35,0],[.65,.1,.4])); rivalBee3.scale.setScalar(.045);
+  const rivalBees3=Array.from({length:10},()=>{ const bee=rivalBee3.clone(); sc.add(bee); return bee; });
   const shadow=part(sc,new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x102c20,transparent:true,opacity:.32,depthWrite:false}),[0,.21,0],[1.3,1,1]); shadow.rotation.x=-Math.PI/2;
   const landingCircle=part(sc,new THREE.RingGeometry(4.9,5,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}),[0,.23,0],[1,1,1]); landingCircle.rotation.x=-Math.PI/2;
   const assistGeometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
@@ -6403,6 +6647,7 @@ function buildFlightWorld(THREE, rd) {
     part(pivot, box, white, [k*.7,0,0], [1.5,.16,.85]); part(pivot, box, black, [k*1.35,-.01,.12], [.55,.13,.68]); return pivot; });
   const feathers=wings.map((wing,side)=>Array.from({length:4},(_,i)=>{ const k=side?1:-1, f=part(wing,box,black,[k*(.35+i*.27),-.03,.46+i*.035],[.2,.09,.38]); return f; }));
   const tail = part(bird, box, black, [0,.22,1], [.8,.12,.6]);
+  const playerBee=new THREE.Group(); sc.add(playerBee); part(playerBee,sphere,yellow,[0,0,0],[.65,.48,.9]); part(playerBee,box,black,[0,0,0],[1.2,.9,.18]); part(playerBee,box,black,[0,0,.4],[1.1,.85,.18]); const beeWings=[-1,1].map(k=>{ const pivot=new THREE.Group(); playerBee.add(pivot); pivot.position.set(k*.4,.3,0); part(pivot,sphere,white,[k*.48,0,0],[.65,.08,.4]); return pivot; });
   const rivalBird=bird.clone(); sc.add(rivalBird); rivalBird.scale.setScalar(.85);
   const rivalWings=wings.map(w=>rivalBird.children[bird.children.indexOf(w)]);
   part(rivalBird, box, yellow, [0,.65,.1], [.4,.18,.4]);
@@ -6431,7 +6676,7 @@ function buildFlightWorld(THREE, rd) {
           const pondClear = !a.pond || !flightPondContains(a,wx,wz,15);
           const riverClear = !river || Math.abs(wx-(river.x0+(river.x1-river.x0)*(wz-river.z0)/180)) > river.width*.6+10;
           const roadClear = !road || Math.abs(wx-(road.x0+(road.x1-road.x0)*(wz-road.z0)/180)) > road.width*.6+10;
-          const cameraClear = Math.hypot(wx-G.x, wz-G.y) > 125;
+          const cameraClear = G.character==='bee' || Math.hypot(wx-G.x, wz-G.y) > 125;
           const size=pondClear && riverClear && roadClear && cameraClear && n<a.treeCount ? .55+flightHash(x,z,30+n)*1.05 : 0, px=wx*unit, pz=wz*unit;
           treePart(trunks,idx,px,1.05*size,pz,.42*size,2.1*size,.42*size);
           const kind=flightHash(x,z,50+n), oakLimit=[.48,.5,.5,.6,.35,.35,.68,.32,.65,.5,.18,.25,.64,.27,.5,.35,.55][level], pineLimit=[10,11,13].includes(level)?.92:.83, oak=kind<oakLimit ? size:0, pine=kind>=oakLimit && kind<pineLimit ? size:0, dry=kind>=pineLimit ? size:0;
@@ -6440,25 +6685,33 @@ function buildFlightWorld(THREE, rd) {
           treePart(pines,idx,px,2.8*pine,pz,1.25*pine,3.1*pine,1.25*pine);
           treePart(branches,idx,px,2.1*dry,pz,1.4*dry,.2*dry,.2*dry);
         }
+        const bushX=x*180+flightHash(x,z,75)*180, bushZ=z*180+flightHash(x,z,76)*180, bushSize=G.character==='bee' && !a.pond && a.bush ? .55 : 0;
+        treePart(bushes,i,bushX*unit,.4*bushSize,bushZ*unit,1.3*bushSize,.8*bushSize,1.1*bushSize);
+        // Recycled, low-cost clumps add depth at bee height; never cover water or paths.
+        for(let n=0;n<24;n++) {
+          const wx=x*180+flightHash(x,z,210+n)*180, wz=z*180+flightHash(x,z,240+n)*180;
+          const k=G.character==='bee' && flightFlowerValid({x:wx,y:wz},x,z) ? 1:0, h=(.08+flightHash(x,z,270+n)*.16)*k;
+          treePart(grassTufts,i*24+n,wx*unit,h*.5,wz*unit,.09*k,h,.09*k);
+        }
         v.flowers=[];
-        for (let n=0;n<4;n++) { const idx=i*4+n, wx=x*180+flightHash(x,z,90+n)*180, wz=z*180+flightHash(x,z,93+n)*180;
-          const dryLand=(!a.pond || !flightPondContains(a,wx,wz,8)) && (!river || Math.abs(wx-(river.x0+(river.x1-river.x0)*(wz-river.z0)/180))>river.width*.65) && (!road || Math.abs(wx-(road.x0+(road.x1-road.x0)*(wz-road.z0)/180))>road.width*.65);
-          const k=dryLand && (n<2 || [8,12,16].includes(level)) ? 1:0, px=wx*unit,pz=wz*unit; treePart(stems,idx,px,.19*k,pz,.06*k,.38*k,.06*k); treePart(petals,idx,px,.42*k,pz,.25*k,.12*k,.25*k); treePart(pinks,idx,px+.2*k,.34*k,pz+.1*k,.18*k,.1*k,.18*k);
-          v.flowers.push({idx,wx,wz,k}); if (n===0) v.bee.userData.flower=[(wx-(x*180+90))*unit,(wz-(z*180+90))*unit,dryLand];
+        for (let n=0;n<5;n++) { const idx=i*5+n, f=flightFlower(x,z,n), wx=f.x, wz=f.y;
+          const dryLand=flightFlowerValid(f,x,z);
+          const k=dryLand && (G.character==='bee' || n<2 || (n<4 && [8,12,16].includes(level))) ? 1:0, px=wx*unit,pz=wz*unit; treePart(stems,idx,px,.19*k,pz,.06*k,.38*k,.06*k); treePart(petals,idx,px,.42*k,pz,.25*k,.12*k,.25*k); treePart(pinks,idx,px+.2*k,.34*k,pz+.1*k,.18*k,.1*k,.18*k);
+          v.flowers.push({idx,wx,wz,k,key:x+','+z+','+n}); if (n===0) v.bee.userData.flower=[(wx-(x*180+90))*unit,(wz-(z*180+90))*unit,dryLand];
         }
         v.reeds.visible = a.pond; v.reeds.scale.setScalar(.65+flightHash(x,z,135)*.9); v.reeds.position.set(v.pond.position.x+2.1,0,v.pond.position.z+.7);
-        v.bee.visible = a.seed>.72 && v.bee.userData.flower[2];
+        v.bee.visible = G.character!=='bee' && a.seed>.72 && v.bee.userData.flower[2];
       }
       v.root.position.set(((x*180+90)-G.x)*unit,0,((z*180+90)-G.y)*unit);
       const prey=flightHasPrey(v.a,x,z,level) && !G.caught[v.key], hidden=[1,4,7].includes(level) && Math.hypot(v.a.x-G.x,v.a.y-G.y)>=200 && !(G.rival && G.rival.key===v.key);
-      v.marker.visible=prey && !hidden; v.frogRoot.visible=FLIGHT_LEVELS[level].prey!=='🐟' && prey && !hidden; v.fishRoot.visible=FLIGHT_LEVELS[level].prey==='🐟' && prey; if (prey) v.marker.material.color.setHex(G.rival && G.rival.key===v.key ? 0xff794a : 0xffe867);
-      v.streamFish.visible=v.streamRing.visible=!!v.stream && !G.caught[v.stream.key];
+      v.marker.visible=G.character!=='bee' && prey && !hidden; v.frogRoot.visible=FLIGHT_LEVELS[level].prey!=='🐟' && prey && !hidden; v.fishRoot.visible=FLIGHT_LEVELS[level].prey==='🐟' && prey; if (prey) v.marker.material.color.setHex(G.rival && G.rival.key===v.key ? 0xff794a : 0xffe867);
+      v.streamFish.visible=!!v.stream && !G.caught[v.stream.key]; v.streamRing.visible=G.character!=='bee' && v.streamFish.visible;
       if(v.streamFish.visible) { const p=flightFishPosition(v.stream,G.t); v.streamFish.position.set((p.x-(x*180+90))*unit,.16,(p.y-(z*180+90))*unit); v.streamRing.position.set(v.streamFish.position.x,.16,v.streamFish.position.z); v.streamFish.rotation.y=Math.sin(G.t*.55)>0?0:Math.PI; }
       if(v.wind) { v.windRing.position.y=.35+(G.t*.6%1)*2; v.windRing.material.opacity=.4+Math.sin(G.t*3)*.15; }
       let nearFlower=false;
       for(const f of v.flowers) { const react=f.k ? Math.max(0,1-Math.hypot(f.wx-G.x,f.wz-G.y)/130) : 0; if(react>0) nearFlower=true;
-        if(react>0 || v.reacting) { const px=f.wx*unit,pz=f.wz*unit,sway=Math.sin(G.t*8+f.idx)*react*.22,k=f.k;
-          treePart(stems,f.idx,px+sway*.5,.19*k,pz,.06*k,.38*k,.06*k); treePart(petals,f.idx,px+sway,.42*k,pz,.25*k,.12*k,.25*k); treePart(pinks,f.idx,px+.2*k+sway,.34*k,pz+.1*k,.18*k,.1*k,.18*k);
+        if(react>0 || v.reacting || G.flowers[f.key]) { const px=f.wx*unit,pz=f.wz*unit,sway=Math.sin(G.t*8+f.idx)*react*.22,k=f.k;
+          treePart(stems,f.idx,px+sway*.5,.19*k,pz,.06*k,.38*k,.06*k); treePart(petals,f.idx,px+sway,.42*k,pz,(G.flowers[f.key]?.38:.25)*k,(G.flowers[f.key]?.38:.12)*k,(G.flowers[f.key]?.38:.25)*k); treePart(pinks,f.idx,px+.2*k+sway,.34*k,pz+.1*k,.18*k,.1*k,.18*k);
           stems.instanceMatrix.needsUpdate=petals.instanceMatrix.needsUpdate=pinks.instanceMatrix.needsUpdate=true;
         }
       } v.reacting=nearFlower;
@@ -6467,25 +6720,30 @@ function buildFlightWorld(THREE, rd) {
       if(v.frogRoot.visible) v.frogRoot.position.y=.16+Math.abs(Math.sin(G.t*2+v.a.seed*6))*.18;
     });
     forest.position.set(-G.x*unit,0,-G.y*unit);
-    if (refresh) [trunks,crowns,tops,pines,branches,stems,petals,pinks].forEach(m=>{m.instanceMatrix.needsUpdate=true; m.computeBoundingSphere();});
+    if (refresh) [trunks,crowns,tops,pines,branches,bushes,grassTufts,stems,petals,pinks].forEach(m=>{m.instanceMatrix.needsUpdate=true; m.computeBoundingSphere();});
     rivalBird.visible=!!G.rival;
     if(G.rival) { const r=G.rival; rivalBird.position.set((r.x-G.x)*unit,.85+r.alt*.075,(r.y-G.y)*unit); rivalBird.rotation.y=-r.heading; const f=Math.sin(now*.008)*.4; rivalWings[0].rotation.z=-f; rivalWings[1].rotation.z=f; }
     splashGroup.visible=!!G.catchFx;
-    if(G.catchFx) { const f=G.catchFx,k=1-f.t/1.1; splashGroup.position.set((f.x-G.x)*unit,0,(f.y-G.y)*unit); splashRing.scale.setScalar(1+k*3); splashRing.material.opacity=.8*(1-k);
-      drops.forEach((d,i)=>{ const a=i*Math.PI/3,r=.5+k*1.6; d.position.set(Math.cos(a)*r,.3+Math.sin(k*Math.PI)*1.3,Math.sin(a)*r); d.scale.setScalar(.12*(1-k)+.02); }); }
-    const near=flightNearest(G,100); landingCircle.visible=!G.landed; landingCircle.material.color.setHex(near?0x80ffb2:0xffffff);
-    shadow.material.opacity=.32*(1-Math.min(.6,G.alt/180)); shadow.scale.set(1.3+G.alt*.007,1+G.alt*.004,1);
+    if(G.catchFx) { const f=G.catchFx,k=1-f.t/1.1; splashGroup.position.set((f.x-G.x)*unit,0,(f.y-G.y)*unit); splashRing.scale.setScalar((G.character==='bee'?.12:1)*(1+k*3)); splashRing.material.opacity=.8*(1-k);
+      drops.forEach((d,i)=>{ const a=i*Math.PI/3,r=.5+k*1.6; const effectScale=G.character==='bee'?.12:1; d.position.set(Math.cos(a)*r*effectScale,.3+Math.sin(k*Math.PI)*1.3*effectScale,Math.sin(a)*r*effectScale); d.scale.setScalar((.12*(1-k)+.02)*effectScale); }); }
+    raceRing.visible=G.character==='bee' && G.beeMission==='race' && !!G.beeTarget && !G.beeRaceDone; if(raceRing.visible) { raceRing.position.set((G.beeTarget.x-G.x)*unit,.85,(G.beeTarget.y-G.y)*unit); raceRing.rotation.y=-G.heading; raceRing.scale.setScalar(beeRaceRadius(G)/25); }
+    const nextRing=G.beeRings && G.beeRings[G.beeRingIndex+1]; nextRaceRing.visible=raceRing.visible && !!nextRing; if(nextRaceRing.visible) { nextRaceRing.position.set((nextRing.x-G.x)*unit,.85,(nextRing.y-G.y)*unit); nextRaceRing.rotation.y=-G.heading; nextRaceRing.scale.setScalar(beeRaceRadius(G)/25); }
+    const beeRivals=G.beeMission==='race'?(G.beeRaceRivals||[]):[G.beeRival]; rivalBees3.forEach((bee,i)=>{ const r=beeRivals[i]; bee.visible=G.character==='bee' && !!r; if(bee.visible) { bee.position.set((r.x-G.x)*unit,.85+Math.sin(G.t*4+(r.phase||i))*.04,(r.y-G.y)*unit); bee.rotation.y=-(r.heading||0); bee.rotation.z=Math.sin(G.t*3+(r.phase||i))*.18; } });
+    flowerRing.visible=G.character==='bee' && G.beeMission!=='race' && (!!G.beeTarget || !!G.beePerched); if(flowerRing.visible) { const f=G.beePerched ? {x:G.x,y:G.y,d:0} : G.beeTarget; flowerRing.position.set((f.x-G.x)*unit,.16,(f.y-G.y)*unit); flowerRing.material.color.setHex(f.d<BEE_LANDING_RANGE?0x80ff9b:0xffe45c); }
+    const near=flightNearest(G,100); landingCircle.visible=!G.landed && G.character!=='bee'; landingCircle.material.color.setHex(near?0x80ffb2:0xffffff);
+    shadow.material.opacity=G.character==='bee'?.18:.32*(1-Math.min(.6,G.alt/180)); shadow.scale.set(G.character==='bee'?.06:1.3+G.alt*.007,G.character==='bee'?.05:1+G.alt*.004,1);
     assistLine.visible=!!G.assistTarget && !G.landed;
     if(assistLine.visible) { const a=assistGeometry.attributes.position; a.setXYZ(0,0,.26,0); a.setXYZ(1,(G.assistTarget.x-G.x)*unit,.26,(G.assistTarget.y-G.y)*unit); a.needsUpdate=true; assistGeometry.computeBoundingSphere(); }
-    const height = .85 + G.alt*.075, heading = G.heading;
+    const height = G.character==='bee' ? .67 + (G.alt-4)*.0225 : .85 + G.alt*.075, heading = G.heading;
+    bird.visible=G.character!=='bee'; playerBee.visible=G.character==='bee'; playerBee.scale.setScalar(.045); playerBee.position.set(0,height,0); playerBee.rotation.set(Math.min(.25,G.speed/600),-heading,-G.bank*.45); const beeWingBeat=G.beeFlying ? Math.sin(G.t*38)*.7 : .15; beeWings[0].rotation.z=-beeWingBeat; beeWings[1].rotation.z=beeWingBeat;
     const squash=G.landBounce>0 ? Math.sin((.55-G.landBounce)/.55*Math.PI) : 0; bird.scale.set(1+.08*squash,1-.16*squash,1+.08*squash);
     bird.position.set(0,height-.1*squash,0); bird.rotation.set(-G.pitch*.4, -heading, -G.bank * .45, 'YXZ');
     const flap = G.flap > 0 ? Math.sin((.35-G.flap)/.35*Math.PI*2)*.6 : Math.sin(now*.003)*.08;
     if (trackOn() && T.present) { wings[0].rotation.z=-G.wingL*.55; wings[1].rotation.z=G.wingR*.55; } else { wings[0].rotation.z=-flap; wings[1].rotation.z=flap; }
     feathers.forEach((list,side)=>list.forEach((f,i)=>{ f.rotation.y=(side?1:-1)*(.08*Math.sin(G.t*5+i*.6)+G.thrust*.003); }));
-    const distance = 10, lift = 9 + G.alt*.025;
+    const distance = G.character==='bee' ? .72 : 10, lift = G.character==='bee' ? .42 : 9 + G.alt*.025;
     cam.position.set(-Math.sin(heading)*distance,height+lift,Math.cos(heading)*distance);
-    cam.lookAt(Math.sin(heading)*6, Math.max(.4,height-.2), -Math.cos(heading)*6); cam.rotateZ(-G.bank*.07);
+    const lookAhead=G.character==='bee' ? 1.2 : 6; cam.lookAt(Math.sin(heading)*lookAhead, G.character==='bee' ? .42 : Math.max(.4,height-.2), -Math.cos(heading)*lookAhead); cam.rotateZ(-G.bank*.07);
     cam.aspect = W/H; cam.fov = W/H < 1.2 ? 68 : 57; cam.updateProjectionMatrix(); rd.render(sc,cam);
   } };
 }
@@ -6931,8 +7189,8 @@ function renderGameSelect3D(now) {
   const stat = ageLine(P.game) + '   ·   ' + ageName(ageOf(actSec(P.game)).a);
   g.fillStyle = 'rgba(10,5,40,.5)'; g.font = `900 ${72 * F}px system-ui,sans-serif`; const nw = Math.max(g.measureText(name).width + 120 * F, 520 * F); rr(W / 2 - nw / 2, H * 0.665, nw, 160 * F, 30 * F);
   txt(name, W / 2, H * 0.665 + 46 * F, 68 * F, '#fff', 'center', 900);
-  txt(stat, W / 2, H * 0.665 + 98 * F, 32 * F, '#ffe082', 'center', 800);
-  txt('✏️ ' + byLine(P.game), W / 2, H * 0.665 + 136 * F, 25 * F, 'rgba(255,255,255,.8)', 'center', 700);
+  iconText(ageOf(actSec(P.game)).a.i, stat, W / 2, H * 0.665 + 98 * F, 32 * F, '#ffe082');
+  iconText('✏️', byLine(P.game), W / 2, H * 0.665 + 136 * F, 25 * F, 'rgba(255,255,255,.8)', 700);
   { txt('◀', W / 2 - nw / 2 - 60 * F, H * 0.665 + 75 * F, 80 * F, '#ffeb3b'); handArrow(W / 2 - nw / 2 - 60 * F, H * 0.665 + 75 * F, 'left', 80 * F); }
   { txt('▶', W / 2 + nw / 2 + 60 * F, H * 0.665 + 75 * F, 80 * F, '#ffeb3b'); handArrow(W / 2 + nw / 2 + 60 * F, H * 0.665 + 75 * F, 'right', 80 * F); }
   txt(trackOn() ? t('playHint') : '← →  Enter ⏎   ·   R R – reset', W / 2, H * 0.87, 46 * F, '#fff', 'center', 900);
@@ -6969,7 +7227,7 @@ function renderGameSelectMobile() {
   const I = mInfo(); g.fillStyle = 'rgba(10,5,40,.5)'; rr(I.x, I.y, I.w, I.h, Math.min(I.h * 0.3, 3 * u));
   const lh = I.h / 3;
   fitTxt('▶  ' + gameName(P.game) + '  –  ' + t('tapPlay'), W / 2, I.y + lh * 0.75, Math.min(lh * 0.8, 5 * u), I.w * 0.94, '#fff');
-  fitTxt(ageLine(P.game) + '  ·  ' + ageName(ageOf(actSec(P.game)).a) + '   ·   ✏️ ' + byLine(P.game), W / 2, I.y + lh * 1.75, Math.min(lh * 0.6, 3.6 * u), I.w * 0.94, '#ffe082', 800);
+  fitTxt(ageLine(P.game) + '  ·  ' + ageName(ageOf(actSec(P.game)).a) + '   ·   ' + byLine(P.game), W / 2, I.y + lh * 1.75, Math.min(lh * 0.6, 3.6 * u), I.w * 0.94, '#ffe082', 800);
   if (trackOn()) fitTxt(t('pickGameHint'), W / 2, I.y + lh * 2.5, Math.min(lh * 0.5, 3 * u), I.w * 0.94, 'rgba(255,255,255,.75)', 600);
   emoji('🪙', 6 * u, 6 * u, 5 * u); txt(String(P.coins), 10 * u, 6.2 * u, 5 * u, '#ffe082', 'left', 900);
   gear();
@@ -6993,18 +7251,18 @@ function renderGameSelect(now) {
     g.save(); g.translate(cx, cy); g.scale(sc, sc);
     g.fillStyle = sel ? 'rgba(255,235,59,.22)' : 'rgba(255,255,255,.08)'; rr(-cw / 2, -ch / 2, cw, ch, 30 * F);
     if (sel) { g.strokeStyle = '#ffeb3b'; g.lineWidth = 8 * F; g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, 30 * F); g.stroke(); }
-    if (id === 'flight') { emoji('🕊️', 0, -ch * 0.14, ch * 0.27); emoji('🐸', cw * 0.2, ch * 0.12, ch * 0.12); fitTxt(gameName(id), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900); txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800); }
+    if (id === 'flight') { emoji('🕊️', 0, -ch * 0.14, ch * 0.27); emoji('🐸', cw * 0.2, ch * 0.12, ch * 0.12); fitTxt(gameName(id), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900); iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082'); }
     else if (id === 'runner') {
       drawKart(0, ch * 0.12, Math.min(cw * 0.5, ch * 0.45), 1, Math.sin(now / 250) * 0.04, now);
       fitTxt(t('gameRunner'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'eggs') {
       drawHen(-cw * 0.08, -ch * 0.2, 60 * F, Math.sin(now / 60) * 0.12, false);
       drawEgg(cw * 0.12, -ch * 0.02 + ((now / 4) % (ch * 0.12)), 30 * F, 'white', 0, now);
       drawBasket(0, ch * 0.14, cw * 0.2, 3, now);
       drawChick(-cw * 0.3, ch * 0.24, 16 * F, 1, 0, now); drawEgg(-cw * 0.33, -ch * 0.05, 24 * F, 'spot', 0.3, now);
       fitTxt(t('gameEggs'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'coop') {
       g.fillStyle = '#b08155'; [[-0.42, -0.3, -0.05, -0.2], [-0.42, -0.05, -0.05, 0.05]].forEach(([a, b0, c, d]) => { g.save(); g.beginPath(); g.moveTo(cw * a, ch * b0); g.lineTo(cw * c, ch * d); g.lineTo(cw * c, ch * d + 8 * F); g.lineTo(cw * a, ch * b0 + 8 * F); g.fill(); g.restore(); });
       drawHen(-cw * 0.36, -ch * 0.35, 34 * F, Math.sin(now / 80) * 0.1, false); drawHen(-cw * 0.36, -ch * 0.1, 34 * F, 0, false);
@@ -7012,33 +7270,33 @@ function renderGameSelect(now) {
       drawBasket(cw * 0.05, Math.sin(now / 700) > 0 ? -ch * 0.12 : ch * 0.1, cw * 0.14, 2, now, true);
       drawBigHen(cw * 0.25 + Math.sin(now / 400) * cw * 0.08, ch * 0.22, 40 * F, -1, now, true);
       fitTxt(t('gameCoop'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'toss') {
       const R = ch * 0.17; drawMonster(-cw * 0.18, ch * 0.18, R, -1, { mood: Math.sin(now / 500) > 0 ? 'throw' : 'happy', throwT: ((now / 1000) % 1) * 0.35 }, now);
       const k = (now / 1300) % 1, ax = lerp(-cw * 0.05, cw * 0.3, k), ay = -ch * 0.05 - Math.sin(k * Math.PI) * ch * 0.35; emoji(k < 0.5 ? '🍎' : '🍌', ax, ay, 34 * F);
       const k2 = (now / 1300 + 0.5) % 1; emoji('🔥', lerp(-cw * 0.05, cw * 0.4, k2), -ch * 0.05 - Math.sin(k2 * Math.PI) * ch * 0.3, 30 * F);
       const tp = ch * 0.1; drawPuppet(defaultJoints({ lhUp: false, rhUp: false, sq: false }, tp), cw * 0.3, ch * 0.2 - 1.2 * tp, tp, { shirt: '#ff7043' }, now, ch * 0.2);
       fitTxt(t('gameToss'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'tower') {
       const bs = ch * 0.085, tl = Math.sin(now / 500) * 0.06;
       for (let i = 0; i < 5; i++) { const a = tl * (i + 1) / 5; wtBlock2D(cw * 0.08 + Math.sin(a) * bs * i, ch * 0.2 - bs * (i + 0.5), a, bs, i % 6, i + 1); }
       g.fillStyle = 'rgba(225,30,70,.85)'; g.beginPath(); g.moveTo(-cw * 0.36, ch * 0.2); g.lineTo(-cw * 0.33, ch * 0.08); g.lineTo(-cw * 0.25, ch * 0.02); g.lineTo(-cw * 0.17, ch * 0.08); g.lineTo(-cw * 0.14, ch * 0.2); g.fill();
       const tp = ch * 0.09; drawPuppet(defaultJoints({ lhUp: false, rhUp: false, sq: false, legUp: true, leg: 0.7, legSide: 'L' }, tp), -cw * 0.02 - cw * 0.12, ch * 0.2 - 1.2 * tp, tp, { shirt: '#29b6f6' }, now, ch * 0.2);
       fitTxt(t('gameTower'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'zoo') {
       g.fillStyle = '#7cb342'; rr(-cw * 0.44, ch * 0.08, cw * 0.88, ch * 0.12, 10 * F);
       ['🦆', '🐖', '🦒', '🐸'].forEach((e, i) => { const x = -cw * 0.33 + ((now / 4000 + i * 0.25) % 1) * cw * 0.66, hop = Math.abs(Math.sin(now / 160 + i)) * 10 * F; g.save(); g.translate(x, ch * 0.04 - hop); g.scale(-1, 1); emoji(e, 0, 0, ch * 0.14); g.restore(); });
       const n = 1 + Math.floor(now / 900) % 5; g.fillStyle = '#fff'; circ(0, -ch * 0.2, ch * 0.11); txt(String(n), 0, -ch * 0.195, ch * 0.15, '#1a237e', 'center', 900); emoji('✋', cw * 0.2, -ch * 0.2, ch * 0.12); emoji('🦉', -cw * 0.2, -ch * 0.2, ch * 0.12);
       fitTxt(t('gameZoo'), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'faces') {
       g.fillStyle = '#ff6d00'; rr(-cw * 0.42, ch * 0.1, cw * 0.84, ch * 0.09, 8 * F); g.fillStyle = '#6d4c41'; rr(-cw * 0.46, ch * 0.05, cw * 0.92, ch * 0.05, 6 * F);
       const R = Math.min(cw * 0.15, ch * 0.09); drawFace(-cw * 0.2, -ch * 0.2 + Math.sin(now / 300) * 8 * F, R, 'burn', now, { seed: 1 }); drawFace(cw * 0.2, -ch * 0.27 + Math.cos(now / 300) * 8 * F, R, 'cry', now, { seed: 2 });
       const tp = ch * 0.07, up = Math.sin(now / 400) > 0; drawPuppet(defaultJoints({ lhUp: up, rhUp: up, lh: 1, rh: 1, sq: false }, tp), Math.sin(now / 700) * cw * 0.2, ch * 0.05 - 1.2 * tp - 2 * F, tp, { shirt: '#43a047' }, now, ch * 0.05);
       fitTxt(t('gameFaces'), 0, ch * 0.3, 24 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'pac') {
       const u = cw * 0.1; g.strokeStyle = '#448aff'; g.lineWidth = 5 * F; g.strokeRect(-cw * 0.38, -ch * 0.36, cw * 0.76, ch * 0.5);
       g.beginPath(); g.moveTo(-cw * 0.38 + 2 * u, -ch * 0.36); g.lineTo(-cw * 0.38 + 2 * u, -ch * 0.1); g.moveTo(cw * 0.05, ch * 0.14); g.lineTo(cw * 0.05, -ch * 0.12); g.lineTo(cw * 0.25, -ch * 0.12); g.stroke();
@@ -7046,20 +7304,20 @@ function renderGameSelect(now) {
       drawPacman(-cw * 0.2, ch * 0.03, u * 0.9, 0, now, true); drawGhost(cw * 0.25, -ch * 0.24, u * 0.85, '#ff5252', { dx: -1, dy: 0 }, false, now);
       g.fillStyle = '#00e676'; rr(cw * 0.3, ch * 0.0, u * 0.8, u * 1.2, 4 * F);
       fitTxt(t('gamePac'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else if (id === 'birds') {
       const tp = ch * 0.13, up = Math.sin(now / 260) > 0;
       drawPuppet(defaultJoints({ lhUp: up, rhUp: false, lh: 0.8, rh: 0, sq: false }, tp), cw * 0.12, ch * 0.2 - 1.2 * tp, tp, { shirt: '#00bfa5' }, now, ch * 0.2);
       drawBird({ type: 'pigeon', x: -cw * 0.2, y: -ch * 0.25 + (up ? -20 * F : 0), size: 30 * F, dir: 1, seed: 1, state: up ? 'flee' : 'warn', t: 0, sit: 1 }, now);
       emoji('💩', -cw * 0.25, ch * 0.17, 40 * F);
       fitTxt(t('gameBirds'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     } else {
       const tp = ch * 0.15, up = Math.sin(now / 300) > 0;
       drawPuppet(defaultJoints({ lhUp: up, rhUp: !up, lh: 0.5, rh: 0.5, sq: false }, tp), 0, ch * 0.2 - 1.2 * tp, tp, null, now, ch * 0.2);
       txt('♪', -cw * 0.3, -ch * 0.25 + Math.sin(now / 200) * 10 * F, 60 * F, '#ff80ab'); txt('♫', cw * 0.3, -ch * 0.3 + Math.cos(now / 220) * 10 * F, 60 * F, '#80d8ff');
       fitTxt(t('gameMusic'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
-      txt(ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082', 'center', 800);
+      iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082');
     }
     fitTxt(byLine(id), 0, ch * 0.47, 19 * F, cw * 0.92, 'rgba(255,255,255,.72)', 700);
     g.restore();
@@ -7331,7 +7589,7 @@ const HELP = {
 };
 function renderHelp() {
   if (game && game.kind === 'flight') {
-    const lt=S.lang==='lt', lines=lt ? ['🪽 Plasnok greičiau – skrisk greičiau ir kilk', '↔ Pakreipk kūną – gandras pasvirs ir pasuks', '⬇ Priglausk rankas prie kūno – staigiai žemyn', '↕ Pasilenk pirmyn / atgal – greitis ir aukštis', '⏱ Pradžioje sekundę stovėk tiesiai; C – kalibruok', '🦵 Pakelk koją – lėčiau leiskis prie varlės', '✕ Meniu mygtukas arba Esc – išeiti', '⌨ ↑ kilti · ← → sukti · ↓ leistis · W / S pirmyn / atgal', 'H – užverti'] : ['🪽 Flap faster to fly faster and climb', '↔ Lean your body – the stork banks and turns', '⬇ Hold arms by your sides – dive quickly', '↕ Lean forward / back – speed and height', '⏱ Stand straight for a second at the start; C recalibrates', '🦵 Lift one leg – slow down and land near a frog', '✕ Menu button or Esc – leave the game', '⌨ ↑ climb · ← → turn · ↓ dive · W / S forward / back', 'H – close'];
+    const lt=S.lang==='lt', lines=game.character==='bee' ? (lt ? ['🐝 Plasnok – skrisk · nuleisk rankas – sustok', '↔ Pakreipk kūną – pasuk', '🌼 Pritūpk prie žiedo – tūpk ir apdulkink', '⬆ Šok – pakilk, tada vėl plasnok', '⌨ ↑ skrisk · ← → suk · ↓ tūpk · tarpas – pakilk', '✕ Esc – meniu · H – užverti'] : ['🐝 Flap to fly · lower your arms to stop', '↔ Lean your body to turn', '🌼 Squat by a flower to land and pollinate', '⬆ Jump to take off, then flap to fly', '⌨ ↑ fly · ← → turn · ↓ land · Space take off', '✕ Esc – menu · H – close']) : lt ? ['🪽 Plasnok greičiau – skrisk greičiau ir kilk', '↔ Pakreipk kūną – gandras pasvirs ir pasuks', '⬇ Priglausk rankas prie kūno – staigiai žemyn', '↕ Pasilenk pirmyn / atgal – greitis ir aukštis', '⏱ Pradžioje sekundę stovėk tiesiai; C – kalibruok', '🦵 Pakelk koją – lėčiau leiskis prie varlės', '✕ Meniu mygtukas arba Esc – išeiti', '⌨ ↑ kilti · ← → sukti · ↓ leistis · W / S pirmyn / atgal', 'H – užverti'] : ['🪽 Flap faster to fly faster and climb', '↔ Lean your body – the stork banks and turns', '⬇ Hold arms by your sides – dive quickly', '↕ Lean forward / back – speed and height', '⏱ Stand straight for a second at the start; C recalibrates', '🦵 Lift one leg – slow down and land near a frog', '✕ Menu button or Esc – leave the game', '⌨ ↑ climb · ← → turn · ↓ dive · W / S forward / back', 'H – close'];
     g.fillStyle='rgba(0,0,0,.65)'; g.fillRect(0,0,W,H); const pw=Math.min(W*.92,1000*F), ph=Math.min(H*.84,600*F), x=(W-pw)/2, y=(H-ph)/2;
     g.fillStyle='rgba(22,14,52,.97)'; rr(x,y,pw,ph,24*F); fitTxt('🕊️ Mega Flight Simulator',W/2,y+ph*.1,42*F,pw*.9,'#ffeb3b',900);
     lines.forEach((line,i)=>fitTxt(line,W/2,y+ph*(.2+i*.08),28*F,pw*.9,'#fff',800)); return;

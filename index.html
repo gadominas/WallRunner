@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://gadominas.github.io/WallRunner/assets/screens/title.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>">
+<link rel="icon" href="assets/runner-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +32,7 @@ nav { position: sticky; top: 0; z-index: 20; background: rgba(22,12,51,.72); bac
 nav.scrolled { box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 nav .wrap { display: flex; align-items: center; gap: 28px; height: 66px; }
 .logo { font-size: 25px; font-weight: 700; color: var(--sun); text-decoration: none; display: flex; gap: 8px; align-items: center; }
-.logo .run { display: inline-block; animation: run .5s steps(2) infinite; }
+.logo .run { display: inline-block; width: 1.3em; height: 1.3em; animation: run .5s steps(2) infinite; }
 @keyframes run { 50% { transform: translateY(-3px) rotate(-6deg); } }
 nav .links { display: flex; gap: 22px; margin-left: auto; }
 nav .links a { color: var(--mute); text-decoration: none; font-weight: 800; font-size: 15px; position: relative; }
@@ -292,7 +292,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 <body>
 <div id="sky"></div>
 <nav id="nav"><div class="wrap">
-  <a class="logo" href="#"><span class="run">🏃</span> Wall Runner</a>
+  <a class="logo" href="#"><img class="run" src="assets/runner-icon.svg" alt=""> Wall Runner</a>
   <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#kart">Kart 2.0 🏁</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
   <a class="btn sm" href="play/">▶ Play</a>
 </div></nav>
@@ -338,7 +338,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
     <article class="card reveal" style="--c:#69d6c3" data-tags="balance catch move pavel">
       <div class="shot" style="display:grid;place-items:center;background:linear-gradient(145deg,#76bb7e,#58b9c9);font-size:clamp(50px,9vw,100px)">🌲 🕊️ 🐸</div><span class="badge">🕊️</span>
       <div class="body"><div class="meta"><span class="new">NEW</span><span class="tag">Flight · 1 player</span><span class="by">✏️ by Pavel</span></div><h3>Mega Flight Simulator</h3>
-        <p>Fly as a stork through a block-built 3D forest, marsh and stream valley, with the camera following behind you. Follow the stork’s shadow and landing circle to catch frogs and fish, earn XP and unlock seventeen areas up to 350 XP. Choose any unlocked world, then use the minimap to explore its newly generated landscape. Discover hiding frogs, swimming fish and rising air currents; rival storks race you to the rarer frogs, and optional goals earn bonus XP.</p>
+        <p>Choose a stork or a speedy bumblebee and fly through a block-built 3D forest, marsh and stream valley. The bumblebee hovers automatically: flap your arms to accelerate, lean to turn, and stop flapping to slow down. Choose a nectar hunt or race ten unpredictable bees through rings, with the next ring shown in grey. Follow the arrow to find small flower meadows, then fly toward a flower and get a little help approaching it; squat to pollinate, and jump to take off again. The bumblebee can fly through trees and bushes. As the stork, fly with the camera following behind you. Follow the stork’s shadow and landing circle to catch frogs and fish, earn XP and unlock seventeen areas up to 350 XP. Choose any unlocked world, then use the minimap to explore its newly generated landscape. Discover hiding frogs, swimming fish and rising air currents; rival storks race you to the rarer frogs, and optional goals earn bonus XP.</p>
         <ul class="moves"><li>🌍 <b>Choose</b> an unlocked world</li><li>🪽 <b>Flap faster</b> to climb and gain speed</li><li>↔ <b>Lean</b> to bank and turn</li><li>↕ <b>Lean forward or back</b> to change speed</li><li>⬇ <b>Arms close to your body</b> to dive</li><li>🦵 <b>Lift a leg</b> to slow down and land</li></ul><a class="btn" href="play/">▶ Play</a></div>
     </article>
     <article class="card featured reveal" style="--c:#ff7043" data-tags="balance catch two ieva">
