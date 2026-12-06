@@ -2208,17 +2208,20 @@ function flightStep(dt, now, evs) {
   if (G.character==='bee') {
     // A low stroke can briefly resemble the stop pose; require both hands to
     // stay close to the body before stopping. Bent and unsynchronised arms work.
+    const left=tracked && visible(15) ? Math.abs(IN.lhVel) : 0;
+    const right=tracked && visible(16) ? Math.abs(IN.rhVel) : 0;
+    const movement=Math.max(left,right);
     const downPose=poseOK && !spread && [15,16].every((w,i)=>lm[w].y>lm[11+i].y+torso*.65 && Math.abs(lm[w].x-lm[23+i].x)<torso*.8);
-    G.beeDownT=downPose ? (G.beeDownT||0)+dt : 0;
+    G.beeDownT=downPose && movement<.4 ? (G.beeDownT||0)+dt : 0;
     const armsDown=G.beeDownT>=.35;
-    const left=Math.abs(IN.lhVel), right=Math.abs(IN.rhVel);
-    const movement=poseOK ? Math.max(left,right)*.7+Math.min(left,right)*.3 : 0;
-    // Average effort over time: isolated tracking spikes cannot produce full speed.
-    const effort=armsDown ? 0 : Math.max(0,Math.min(1,(movement-.35)/4.2));
+    // Keep a little momentum between strokes, including when one wrist briefly disappears.
+    const stroke=Math.max(0,Math.min(1,(movement-.25)/2.5));
+    G.beeEffort=Math.max(stroke,(G.beeEffort||0)*Math.exp(-dt/0.55));
+    const effort=armsDown ? 0 : G.beeEffort;
     const targetPower=!tracked ? (IN.kbUp ? 1 : 0) : effort;
     const response=targetPower>(G.beePower||0) ? 1.4 : 3.5;
     G.beePower=(G.beePower||0)+(targetPower-(G.beePower||0))*(1-Math.exp(-response*dt));
-    if(armsDown) G.beePower=0;
+    if(armsDown) { G.beePower=0; G.beeEffort=0; }
     G.beeGo=G.beePower>.02 ? 1 : 0;
     const squat=tracked ? IN.squat : IN.kbSquat;
     const takeoff=evs.includes('jump');
@@ -3429,6 +3432,8 @@ const BIRDS = {
   pigeon: { body: '#90a4ae', belly: '#cfd8dc', wing: '#78909c', head: '#7e57c2', size: 0.44, sit: 1, pts: 1 },
   crow: { body: '#37474f', belly: '#546e7a', wing: '#263238', head: '#263238', size: 0.46, sit: 0.7, pts: 1 },
   gull: { body: '#fafafa', belly: '#ffffff', wing: '#b0bec5', head: '#ffffff', size: 0.55, sit: 1.15, pts: 1 },
+  parrot: { body: '#42c98b', belly: '#b7ef78', wing: '#168db2', head: '#62d77b', size: 0.5, sit: 0.9, pts: 1 },
+  robin: { body: '#a66d50', belly: '#f37c4b', wing: '#744b39', head: '#a66d50', size: 0.39, sit: 0.8, pts: 1 },
   gold: { body: '#ffd54f', belly: '#fff59d', wing: '#ffb300', head: '#ffca28', size: 0.44, sit: 1, pts: 5 }
 };
 const SHOO = { lt: ['Kšš!', 'Lauk!', 'Skrisk!', 'Ša!', 'Valio!'], en: ['Shoo!', 'Go away!', 'Bye-bye!', 'Scram!', 'Whoosh!'] };
@@ -3443,13 +3448,13 @@ function newBirdGame() {
   [0.1, 0.24, 0.38, 0.62, 0.76, 0.9].forEach(x => slots.push({ lvl: 'mid', fx: x }));
   [0.12, 0.3, 0.5, 0.7, 0.88].forEach(x => slots.push({ lvl: 'low', fx: x }));
   return { kind: 'birds', t: 0, dur: S.birdSec, birds: [], drops: [], piles: [], feathers: [], bubbles: [], slots, players: [mkPlayer(0), mkPlayer(1)],
-    nextBird: 1.2, nextRush: 20, rushLeft: 0, spawned: 0, poops: 0, msg: '', msgT: 0, started: false, shake: 0, twoP: false, everTwo: false };
+    nextBird: 1.2, nextRush: 20, rushLeft: 0, spawned: 0, poops: 0, level: -1, missionCount: 0, missionDone: false, msg: '', msgT: 0, started: false, shake: 0, twoP: false, everTwo: false };
 }
 const slotPos = sl => { const x = W * sl.fx; return [x, sl.lvl === 'high' ? wireY(x) : sl.lvl === 'mid' ? fenceY() : hedgeY()]; };
 function spawnBird(B, prog) {
   const free = B.slots.filter(sl => !sl.bird); if (!free.length) return;
   const sl = pick(free), r = Math.random();
-  const type = r < 0.05 ? 'gold' : r < 0.25 ? 'crow' : r < 0.42 ? 'gull' : 'pigeon';
+  const type = r < 0.05 ? 'gold' : r < 0.24 ? 'crow' : r < 0.4 ? 'gull' : r < 0.6 ? 'parrot' : r < 0.8 ? 'robin' : 'pigeon';
   const [tx, ty] = slotPos(sl), side = Math.random() < 0.5 ? -1 : 1, sx = side < 0 ? -80 * F : W + 80 * F, sy = H * (0.05 + Math.random() * 0.25);
   const size = BIRDS[type].size * BTP();
   const b = { type, sl, state: 'fly', t: 0, fly: 1.6 + Math.random() * 0.8, sx, sy, cx: (sx + tx) / 2, cy: Math.min(sy, ty) - H * 0.15, tx, ty: ty - size * 0.75,
@@ -3457,9 +3462,13 @@ function spawnBird(B, prog) {
   sl.bird = b; B.birds.push(b); B.spawned++; SFX.flap();
 }
 function scareBird(B, b, p, how) {
-  const st0 = b.state, pts = b.type === 'gold' ? 5 : st0 === 'fly' || st0 === 'warn' ? 2 : 1;
+  const st0 = b.state, perch = b.sl?.lvl, pts = b.type === 'gold' ? 5 : st0 === 'fly' || st0 === 'warn' ? 2 : 1;
   b.state = 'flee'; b.vx = (Math.random() < 0.5 ? -1 : 1) * W * 0.6; b.vy = -H * 0.9; b.dir = Math.sign(b.vx); if (b.sl) { b.sl.bird = null; b.sl = null; }
   if (p) {
+    if (!B.missionDone && (B.level === 0 || (B.level === 1 && (st0 === 'fly' || st0 === 'warn')) || (B.level === 2 && perch === 'low'))) {
+      B.missionCount++;
+      if (B.missionCount >= 3) { B.missionDone = true; p.score += 3; showMsg(S.lang === 'lt' ? '🌟 Užduotis įvykdyta! +3' : '🌟 Mission complete! +3', 2); SFX.good(); }
+    }
     p.score += pts; if (B.t - p.lastHit < 1.3) p.combo++; else p.combo = 1; p.lastHit = B.t;
     let word = pick(SHOO[S.lang] || SHOO.en);
     if (st0 === 'warn') word = t('justInTime'); if (b.type === 'gold') word = '⭐⭐⭐';
@@ -3533,6 +3542,12 @@ function birdStep(dt, now, evs) {
   const B = game;
   if (trackOn() && !(T.all || []).length && now - T.lastSeen > 1500) { pause('lost'); return; }
   B.t += dt; const prog = Math.min(1, B.t / B.dur);
+  const level = Math.min(2, Math.floor(prog * 3));
+  if (level !== B.level) {
+    B.level = level; B.missionCount = 0; B.missionDone = false;
+    const names = S.lang === 'lt' ? ['🐦 1: miesto kiemas', '🌴 2: atogrąžų sodas', '🌅 3: vakaro parkas'] : ['🐦 1: town garden', '🌴 2: tropical garden', '🌅 3: sunset park'];
+    showMsg(names[level], 2.5);
+  }
   B.msgT = Math.max(0, B.msgT - dt); B.shake = Math.max(0, B.shake - dt);
   birdPlayers(dt, now, evs);
   const act = B.players.filter(p => p.active && now - p.lastSeen < 2000);
@@ -5294,7 +5309,9 @@ function drawMelody(M, now) {     // note ribbon: the 4-bar tune, the playhead, 
 
 /* ---------------- bird game drawing ---------------- */
 function drawPark(now) {
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#4fc3f7'); gr.addColorStop(0.75, '#e1f5fe');
+  const level = game && game.kind === 'birds' ? Math.max(0, game.level) : 0;
+  const skies = [['#4fc3f7','#e1f5fe'], ['#42d7cc','#e2ffb5'], ['#f68779','#ffe0a6']];
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, skies[level][0]); gr.addColorStop(0.75, skies[level][1]);
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.fillStyle = '#fff59d'; circ(W * 0.84, H * 0.12, 60 * F); g.fillStyle = 'rgba(255,245,157,.3)'; circ(W * 0.84, H * 0.12, 90 * F);
   g.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 4; i++) { const x = ((hash(i * 23) / 1000 * W + now * 0.015 * (i + 1)) % (W + 300)) - 150, y = H * (0.08 + 0.07 * i); ell(x, y, 90 * F, 26 * F); ell(x + 50 * F, y - 14 * F, 60 * F, 26 * F); }
@@ -5381,6 +5398,12 @@ function renderBirds(now) {
   const bw = W * 0.3, bx = W / 2 - bw / 2, rem = Math.max(0, 1 - B.t / B.dur);
   g.fillStyle = 'rgba(0,0,0,.25)'; rr(bx, 36 * F, bw, 24 * F, 12 * F); g.fillStyle = rem < 0.15 ? '#ff7043' : '#66bb6a'; rr(bx, 36 * F, Math.max(24 * F, bw * rem), 24 * F, 12 * F);
   emoji('💩', W / 2 - 30 * F, 100 * F, 44 * F); txt(String(B.poops), W / 2 + 5 * F, 102 * F, 46 * F, '#fff', 'left', 900);
+  if (introA(10) > 0 || !B.missionDone) {
+    const missions = S.lang === 'lt' ? ['Nubaidyk 3 paukščius', 'Nubaidyk 3 ore ar paskutinę akimirką', 'Nubaidyk 3 nuo gyvatvorės'] : ['Shoo 3 birds', 'Shoo 3 flying or warning birds', 'Shoo 3 from the hedge'];
+    const label = `${missions[Math.max(0, B.level)]} ${Math.min(3, B.missionCount)}/3`;
+    g.fillStyle = 'rgba(0,0,0,.55)'; rr(W*.25, H*.17, W*.5, 38*F, 12*F);
+    fitTxt(label, W/2, H*.17+19*F, 23*F, W*.48, '#fff', 800);
+  }
   if (B.msgT > 0) { g.globalAlpha = Math.min(1, B.msgT * 2); txt(B.msg, W / 2, H * 0.3, 84 * F, '#fff59d'); g.globalAlpha = 1; }
 }
 
@@ -7142,6 +7165,7 @@ function buildBirdWorld(THREE, rd) {
   }
   return { render(B, now) {
     if (W !== lw || H !== lh) layout();
+    sun.color.setHex([0xffffff, 0xcaffdf, 0xffc7a2][Math.max(0, B.level)]);
     const tp = BTP(), t = now / 1000, Y = y => H - y;
     K.placeClouds(clouds, H * 0.09, H * 1.0, H * 1.5, -3000);
     // birds
