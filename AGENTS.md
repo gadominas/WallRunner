@@ -16,6 +16,8 @@ installation, or application server.
 - `assets/eggs/`, `assets/ultra/`: models, textures, and HDR lighting; preserve the
   relative glTF dependencies and the corresponding `CREDITS.md` files.
 - `assets/screens/`: gameplay and graphics comparison images.
+- `assets/video/`: a short how-to-play video per game (720p MP4, poster, English captions), played in
+  place on the landing page's game cards. Re-record a game's video when its controls change.
 - `assets/story/tears-embers-notebook.jpg`: Ieva's original game design.
 - `README.md`: current player/setup documentation.
 - `docs/WallRunner-session-and-design.md`: historical design and session notes.
@@ -48,6 +50,7 @@ framework, bundler, or server requirement for a routine feature or fix.
   leave a usable fallback wherever the current implementation provides one.
 - Sound effects and music are synthesized with Web Audio. Preserve separate sound,
   background music, and voice settings and browser user-gesture audio startup.
+  The menu makes up a new random tune (`makeMenuSong()`) every time it opens.
 
 ## Common UX expectations
 
@@ -61,13 +64,14 @@ framework, bundler, or server requirement for a routine feature or fix.
   repeats every 1.1 seconds. Raising both hands must not also change selection.
 - Hold both hands up for 1.5 seconds to start from the menu, with visible progress.
   Continue/resume/results actions also use the shared hands event; keep their
-  scene-specific delays. Kart Runner has a world-selection step.
+  scene-specific delays. Kart Runner and Mega Flight Simulator have a world-selection step.
 - Results screens offer both hands = play the same game again (Kart Runner moves on
   to a newly unlocked world) and one hand = menu, armed only after both hands were
   down once; Enter/Esc and taps do the same, and 60 s idle returns to the menu.
 - To exit a game, hold both hands up plus one leg lifted for 5 seconds. **Wobbly
   Tower is the exception: both hands up with both feet down**, because balancing
-  on one leg is its main action. Preserve the countdown ring and short jitter
+  on one leg is its main action. **Mega Flight Simulator has no exit pose**
+  (arms up and a raised leg are flight controls); it shows a Menu button instead. Preserve the countdown ring and short jitter
   grace period (0.35 seconds). `Esc` remains the keyboard route back.
 - Calibrate for the first camera-controlled game, then reuse the saved calibration
   across games. `C` recalibrates for a new player or camera placement. Gestures are
@@ -118,10 +122,11 @@ framework, bundler, or server requirement for a routine feature or fix.
 
 Keep the current newest-first order and credits consistent across menu, website,
 and documentation. The menu always opens on the newest game (`GAMES[0]`, currently
-How Many?).
+Mega Flight Simulator).
 
 | ID | Game | Core interaction / exception | Author |
 | --- | --- | --- | --- |
+| `flight` | Mega Flight Simulator | Stork or bumblebee. Stork: flap arms to climb, lean to turn and change speed, arms in to dive, lift a leg to land by frogs/fish; world-selection step; 17 worlds unlocked by XP (`P.flightXP`), generated landscape per flight; bumblebee hovers, flaps forward, squats to pollinate, jumps to take off, with Nectar or Race (ten bees, rings) modes; exit via Menu button or `Esc` (no exit pose) | Pavel |
 | `zoo` | How Many? | Count the parading animals and show the number with fingers (hand tracking); 1 player vs. Professor Owl or 2 players race; 🖐/`D` hand debug window | Gediminas |
 | `faces` | Tears & Embers | Carry crying faces to extinguish fire over lava; 1–2 players share lava and score | Ieva |
 | `tower` | Wobbly Tower | Balance on one leg to stack blocks; foot down collapses the tower; special exit pose above | Ieva |
@@ -130,7 +135,7 @@ How Many?).
 | `runner` | Kart Runner | Step to steer, jump logs, squat under bars; ten worlds teach steps, jumps, squats, lane holds, raise-either-hand overhead bonuses (worlds 5–10) and combinations; powers, debris, bubble puddles; optional maths gates | Ieva; Kart Runner 2.0 by Pavel |
 | `eggs` | Egg Catch | Move the overhead basket under eggs; jump raises it; special eggs change play | Ieva |
 | `music` | Music Stage | Position, hands, fingers, legs, jumps, and squats make music; opening curtains/applause | Ieva |
-| `birds` | Shoo, Birds! | Touch birds with hands; 1–2 players with separate puppets and scores | Ieva |
+| `birds` | Shoo, Birds! | Touch birds with hands; three garden stages with shared bonus missions; 1–2 players with separate puppets and scores | Ieva |
 | `pac` | Pac-Maze | Absolute directions: both hands up = up, leg raised = down, left/right hand = left/right | Gediminas |
 
 Preserve automatic second-player joining/leaving and player identity in Tears &

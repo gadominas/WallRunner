@@ -118,6 +118,15 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 .card .shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; cursor: zoom-in; }
 .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
 .card:hover .shot img { transform: scale(1.07); }
+/* a game card with its video in place of the screenshot: one click plays it right there */
+.shot.vid { cursor: pointer; }
+.shot.vid video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+.shot.vid .bigplay { position: absolute; inset: 0; margin: auto; width: 96px; height: 96px; border: 0; border-radius: 50%; background: #ffd23f; color: #24123f; font-size: 40px; padding-left: 8px; cursor: pointer; box-shadow: 0 0 0 10px rgba(255,210,63,.35), 0 14px 40px rgba(0,0,0,.5); transition: transform .2s; z-index: 1; }
+.shot.vid:hover .bigplay, .shot.vid .bigplay:focus-visible { transform: scale(1.1); }
+.shot.vid .vlen { position: absolute; left: 12px; bottom: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(10,5,30,.75); font: 700 14px Fredoka, sans-serif; color: #fff; pointer-events: none; }
+.shot.vid.playing .bigplay, .shot.vid.playing .vlen, .shot.vid.played .vlen { display: none; }
+.card:has(.shot.vid.playing) .badge { opacity: 0; pointer-events: none; }
+@media (max-width: 640px) { .shot.vid .bigplay { width: 68px; height: 68px; font-size: 28px; padding-left: 6px; } }
 .badge { position: absolute; right: 14px; top: calc(100cqw * .5625 - 32px); width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; background: var(--card2); box-shadow: 0 0 0 4px var(--c), 0 8px 18px rgba(0,0,0,.4); z-index: 2; transition: transform .3s; }
 .card:hover .badge { animation: wiggle .9s ease-in-out; }
 .card .body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
@@ -225,6 +234,32 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 .kf .pw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 22px 22px; margin-top: auto; }
 .pw div { background: rgba(255,255,255,.07); border-radius: 14px; padding: 10px; font-size: 13.5px; color: var(--mute); }
 .pw b { display: block; color: #fff; font: 600 16px Fredoka, sans-serif; }
+/* Mega Flight Simulator spotlight */
+#flight { background: radial-gradient(900px 520px at 10% 0%, rgba(128,216,255,.20), transparent 60%), radial-gradient(800px 500px at 100% 100%, rgba(105,214,195,.16), transparent 60%); overflow: hidden; }
+#flight .birds { position: absolute; top: 18px; left: 0; right: 0; height: 40px; pointer-events: none; font-size: 22px; opacity: .6; }
+#flight .birds span { position: absolute; animation: glide 18s linear infinite var(--d, 0s); }
+@keyframes glide { from { transform: translateX(-10vw) translateY(0); } 50% { transform: translateX(50vw) translateY(14px); } to { transform: translateX(110vw) translateY(0); } }
+#flight .thanks { background: linear-gradient(120deg, #80d8ff, #69d6c3 50%, #ffd23f); box-shadow: 0 20px 60px rgba(128,216,255,.22); }
+#flight .kart-top .shot { box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 3px #69d6c3; transform: rotate(1deg); }
+#flight .kart-top .shot:hover { transform: rotate(0) scale(1.02); }
+#flight .stamp { background: #1e88e5; transform: rotate(-6deg); }
+#flight .facts { --c: #69d6c3; }
+#flight .demo { position: relative; margin: 0 auto 46px; max-width: 1040px; }
+#flight .demo .frame { position: relative; border-radius: var(--r); overflow: hidden; background: #000; box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 0 4px #69d6c3; aspect-ratio: 16 / 9; }
+#flight .demo video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+#flight .demo .stamp { position: absolute; right: -10px; top: -16px; z-index: 2; background: #ff5252; color: #fff; font: 700 17px Fredoka, sans-serif; padding: 6px 16px; border-radius: 999px; transform: rotate(6deg); box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
+@media (max-width: 640px) { #flight .demo .stamp { right: 6px; top: -14px; font-size: 14px; } }
+#flight .demo .bigplay { position: absolute; inset: 0; margin: auto; width: 116px; height: 116px; border: 0; border-radius: 50%; background: #ffd23f; color: #24123f; font-size: 50px; padding-left: 10px; cursor: pointer; box-shadow: 0 0 0 10px rgba(255,210,63,.35), 0 14px 40px rgba(0,0,0,.5); transition: transform .2s; z-index: 1; }
+#flight .demo .bigplay:hover, #flight .demo .bigplay:focus-visible { transform: scale(1.1); }
+#flight .demo.playing .bigplay { display: none; }
+@media (max-width: 640px) { #flight .demo .bigplay { width: 76px; height: 76px; font-size: 32px; padding-left: 6px; } }
+#flight .demo figcaption { text-align: center; color: var(--mute); font-size: 15px; margin-top: 12px; }
+#flight .demo figcaption b { color: #fff; }
+#flight .worlds { grid-template-columns: repeat(6, 1fr); }
+#flight .wt::before { content: attr(data-n); }
+#flight .wt figcaption small { color: #b2ebf2; }
+@media (max-width: 1080px) { #flight .worlds { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { #flight .worlds { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1080px) { .kart-top { grid-template-columns: 1fr; } .worlds { grid-template-columns: repeat(3, 1fr); } .kfeat { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .thanks { grid-template-columns: 1fr; text-align: center; padding: 22px 18px; } .worlds { grid-template-columns: 1fr 1fr; } .kfeat { grid-template-columns: 1fr; } }
 
@@ -286,14 +321,14 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   .floaty { font-size: 38px; }
 }
 @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .story { grid-template-columns: 1fr; } .story .photo { max-width: 230px; margin: 0 auto; } .card.featured { padding: 16px; } .wrap { padding: 0 18px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } #flight .birds { display: none; } .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
 <div id="sky"></div>
 <nav id="nav"><div class="wrap">
   <a class="logo" href="#"><img class="run" src="assets/runner-icon.svg" alt=""> Wall Runner</a>
-  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#kart">Kart 2.0 🏁</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
+  <div class="links"><a href="#how">How it works</a><a href="#games">Games</a><a href="#flight">Flight 🕊️</a><a href="#kart">Kart 2.0 🏁</a><a href="#ultra">Ultra ✨</a><a href="#ai">AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/gadominas/WallRunner">GitHub</a></div>
   <a class="btn sm" href="play/">▶ Play</a>
 </div></nav>
 
@@ -335,14 +370,25 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   </div>
 
   <div class="grid" id="grid">
-    <article class="card reveal" style="--c:#69d6c3" data-tags="balance catch move pavel">
-      <div class="shot" style="display:grid;place-items:center;background:linear-gradient(145deg,#76bb7e,#58b9c9);font-size:clamp(50px,9vw,100px)">🌲 🕊️ 🐸</div><span class="badge">🕊️</span>
-      <div class="body"><div class="meta"><span class="new">NEW</span><span class="tag">Flight · 1 player</span><span class="by">✏️ by Pavel</span></div><h3>Mega Flight Simulator</h3>
-        <p>Choose a stork or a speedy bumblebee and fly through a block-built 3D forest, marsh and stream valley. The bumblebee hovers automatically: flap your arms to accelerate, lean to turn, and stop flapping to slow down. Choose a nectar hunt or race ten unpredictable bees through rings, with the next ring shown in grey. Follow the arrow to find small flower meadows, then fly toward a flower and get a little help approaching it; squat to pollinate, and jump to take off again. The bumblebee can fly through trees and bushes. As the stork, fly with the camera following behind you. Follow the stork’s shadow and landing circle to catch frogs and fish, earn XP and unlock seventeen areas up to 350 XP. Choose any unlocked world, then use the minimap to explore its newly generated landscape. Discover hiding frogs, swimming fish and rising air currents; rival storks race you to the rarer frogs, and optional goals earn bonus XP.</p>
-        <ul class="moves"><li>🌍 <b>Choose</b> an unlocked world</li><li>🪽 <b>Flap faster</b> to climb and gain speed</li><li>↔ <b>Lean</b> to bank and turn</li><li>↕ <b>Lean forward or back</b> to change speed</li><li>⬇ <b>Arms close to your body</b> to dive</li><li>🦵 <b>Lift a leg</b> to slow down and land</li></ul><a class="btn" href="play/">▶ Play</a></div>
+    <article class="card featured reveal" style="--c:#69d6c3" data-tags="balance catch move pavel">
+      <div class="shot vid" id="flight-card-video"><video playsinline preload="none" poster="assets/video/mega-flight-demo-poster.jpg" aria-label="Mega Flight Simulator video: how to play">
+        <source src="assets/video/mega-flight-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/mega-flight-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Mega Flight Simulator video">▶</button><span class="vlen">▶ 1:55 video</span></div><span class="badge">🕊️</span>
+      <div class="body">
+        <div class="meta"><span class="new">NEW</span><span class="tag">Flight · 1 player</span><span class="by">✏️ by Pavel</span></div>
+        <h3>Mega Flight Simulator</h3>
+        <p>Fly as a stork or a speedy bumblebee over a block-built forest, marsh and stream valley. The stork flaps, glides low and lifts a leg to land by a frog or fish. The bumblebee hovers by itself: flap to zoom forward, squat on a flower to pollinate it, or race ten bees through rings. Earn XP and unlock seventeen worlds — every flight builds a brand-new landscape. <a href="#flight-card-video" data-play="flight-card-video" style="color:var(--sun);font-weight:800">▶ Watch the video</a> · <a href="#flight" style="color:var(--sun);font-weight:800">See the worlds ↓</a></p>
+        <div class="facts"><div><b>17</b><span>worlds to unlock</span></div><div><b>350</b><span>XP for all</span></div><div><b>🐸</b><span>frogs &amp; fish</span></div><div><b>∞</b><span>new landscape</span></div></div>
+        <ul class="moves" style="margin-top:0"><li>🪽 <b>Flap</b> to climb</li><li>↔ <b>Lean</b> to turn</li><li>⬇ <b>Arms in</b> to dive</li><li>🦵 <b>Lift a leg</b> to land</li><li>🐝 <b>Squat</b> to pollinate</li></ul>
+        <a class="btn" href="play/" style="align-self:flex-start;margin-top:22px">▶ Play Mega Flight Simulator</a>
+      </div>
     </article>
     <article class="card featured reveal" style="--c:#ff7043" data-tags="balance catch two ieva">
-      <div class="shot zoom"><img src="assets/screens/faces.png" alt="A child on a fallen log over a lava canyon holding up a crying face, with burning faces falling around"></div><span class="badge">🔥</span>
+      <div class="shot vid" id="faces-card-video"><video playsinline preload="none" poster="assets/video/tears-and-embers-demo-poster.jpg" aria-label="Tears &amp; Embers video: how to play">
+        <source src="assets/video/tears-and-embers-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/tears-and-embers-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Tears &amp; Embers video">▶</button><span class="vlen">▶ 1:46 video</span></div><span class="badge">🔥</span>
       <div class="body">
         <div class="meta"><span class="tag">Balance · 1–2 players</span><span class="by">✏️ by Ieva</span></div>
         <h3>Tears &amp; Embers</h3>
@@ -358,67 +404,145 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
     </article>
 
     <article class="card reveal" style="--c:#7cb342" data-tags="count two gediminas">
-      <div class="shot zoom"><img src="assets/screens/zoo.png" alt="Animals in top hats parading across a meadow while two score panels wait for the answer" loading="lazy"></div><span class="badge">🦒</span>
+      <div class="shot vid" id="zoo-card-video"><video playsinline preload="none" poster="assets/video/how-many-demo-poster.jpg" aria-label="How Many? video: how to play">
+        <source src="assets/video/how-many-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/how-many-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the How Many? video">▶</button><span class="vlen">▶ 1:48 video</span></div><span class="badge">🦒</span>
       <div class="body"><div class="meta"><span class="tag">Counting · 1–2 players</span><span class="by">✏️ by Gediminas</span></div><h3>How Many?</h3>
         <p>Funny animals parade across a meadow — some in top hats, some hiding behind a bush, one sneezes. Then the question: how many ducks? How many hats? Show the number <b>with your fingers</b> — the first right answer wins. Pick 1 player and race Professor Owl, who gets quicker as you get better, or 2 players and race each other. A hand debug window shows the tracked fingers live. The AI invents tricky rounds and cheers.</p>
         <ul class="moves"><li>👀 <b>Count</b> the animals</li><li>🖐️ <b>Show fingers</b> 1–10</li><li>👫 <b>Race</b> a friend or the Owl</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ff5a78" data-tags="balance ieva">
-      <div class="shot zoom"><img src="assets/screens/tower.png" alt="Wooden block tower toppling into a chocolate pudding in a kitchen" loading="lazy"></div><span class="badge">🧱</span>
+      <div class="shot vid" id="tower-card-video"><video playsinline preload="none" poster="assets/video/wobbly-tower-demo-poster.jpg" aria-label="Wobbly Tower video: how to play">
+        <source src="assets/video/wobbly-tower-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/wobbly-tower-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Wobbly Tower video">▶</button><span class="vlen">▶ 1:28 video</span></div><span class="badge">🧱</span>
       <div class="body"><div class="meta"><span class="tag">Balance</span><span class="by">✏️ by Ieva</span></div><h3>Wobbly Tower</h3>
         <p>Stand on one leg and a numbered block drops onto the tower every second. Wobble too much and it tips into a giant strawberry jelly or a chocolate pudding — SPLOSH! Twelve blocks and balloons carry it into the sky.</p>
         <ul class="moves"><li>🦵 <b>One leg</b> builds</li><li>🧘 <b>Stay still</b></li><li>🦶 <b>Foot down</b> = it falls apart</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#c6ff00" data-tags="catch move ieva">
-      <div class="shot zoom"><img src="assets/screens/toss.png" alt="A furry purple monster throwing fruit and a fireball at a child in a playroom" loading="lazy"></div><span class="badge">👹</span>
+      <div class="shot vid" id="toss-card-video"><video playsinline preload="none" poster="assets/video/monster-toss-demo-poster.jpg" aria-label="Monster Toss video: how to play">
+        <source src="assets/video/monster-toss-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/monster-toss-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Monster Toss video">▶</button><span class="vlen">▶ 1:25 video</span></div><span class="badge">👹</span>
       <div class="body"><div class="meta"><span class="tag">Catch</span><span class="by">✏️ by Ieva</span></div><h3>Monster Toss</h3>
         <p>A big furry monster throws things high into the air. Catch the fruit with your head and dodge the fireballs, rocks and smelly old boots. Both hands up and the happy monster throws a huge burst.</p>
         <ul class="moves"><li>↔ <b>Walk</b> under the food</li><li>🍎 <b>Head</b> catches</li><li>🙌 <b>Hands up</b> → burst</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ffb74d" data-tags="catch gediminas">
-      <div class="shot zoom"><img src="assets/screens/coop.png" alt="Flat barn with four egg shelves and a farmer holding a basket up" loading="lazy"></div><span class="badge">🥚</span>
+      <div class="shot vid" id="coop-card-video"><video playsinline preload="none" poster="assets/video/coop-chaos-demo-poster.jpg" aria-label="Coop Chaos video: how to play">
+        <source src="assets/video/coop-chaos-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/coop-chaos-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Coop Chaos video">▶</button><span class="vlen">▶ 1:21 video</span></div><span class="badge">🥚</span>
       <div class="body"><div class="meta"><span class="tag">Farm</span><span class="by">✏️ by Gediminas</span></div><h3>Coop Chaos</h3>
         <p>Eggs roll down four shelves — two on each side, high and low. Pick a side and hold the basket up or down. The blue “!” egg grows the chicks into big hens that chase you around the barn.</p>
         <ul class="moves"><li>↔ <b>Step</b> to a side</li><li>🙌 <b>Up</b> / 👇 <b>down</b> shelf</li><li>⤴ <b>Jump</b> shoos hens</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#69f0ae" data-tags="move ieva pavel">
-      <div class="shot zoom"><img src="assets/screens/runner.png" alt="Kart runner game in 3D" loading="lazy"></div><span class="badge">🏎️</span>
+      <div class="shot vid" id="runner-card-video"><video playsinline preload="none" poster="assets/video/kart-runner-demo-poster.jpg" aria-label="Kart Runner video: how to play">
+        <source src="assets/video/kart-runner-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/kart-runner-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Kart Runner video">▶</button><span class="vlen">▶ 1:48 video</span></div><span class="badge">🏎️</span>
       <div class="body"><div class="meta"><span class="tag">Kart runner</span><span class="by">✏️ by Ieva · 🛠️ Pavel</span><span class="new">2.0</span></div><h3>Kart Runner</h3>
         <p>Race a kart through ten worlds, from a meadow road to a crystal cavern. Dodge hay bales and logs, grab Rainbow Road, Ghost Kart and Mega Jump powers, and collect stars to unlock the next world. Optional maths gates for school kids. <a href="#kart">What’s new in 2.0 ↓</a></p>
         <ul class="moves"><li>↔ <b>Step</b> to change lanes</li><li>⤴ <b>Jump</b> over logs</li><li>⤵ <b>Squat</b> under bars</li><li>✋ <b>Raise a hand</b> for bonuses</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ffd23f" data-tags="catch move ieva">
-      <div class="shot zoom"><img src="assets/screens/eggs.png" alt="Egg catching game on a farm" loading="lazy"></div><span class="badge">🐔</span>
+      <div class="shot vid" id="eggs-card-video"><video playsinline preload="none" poster="assets/video/egg-catch-demo-poster.jpg" aria-label="Egg Catch video: how to play">
+        <source src="assets/video/egg-catch-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/egg-catch-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Egg Catch video">▶</button><span class="vlen">▶ 1:17 video</span></div><span class="badge">🐔</span>
       <div class="body"><div class="meta"><span class="tag">Farm</span><span class="by">✏️ by Ieva</span></div><h3>Egg Catch</h3>
         <p>A sunny meadow with real photo scenery. Hens drop eggs; the farmer holds a wicker basket over the head. Spotted eggs hatch into chicks that follow you; magic eggs grow the basket, slow time or start a disco.</p>
         <ul class="moves"><li>↔ <b>Walk</b> under eggs</li><li>⤴ <b>Jump</b> lifts the basket</li><li>💩 Skip the stinky ones</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#ff80ab" data-tags="music ieva">
-      <div class="shot zoom"><img src="assets/screens/music.png" alt="Music stage with note ribbon and spotlights" loading="lazy"></div><span class="badge">🎵</span>
+      <div class="shot vid" id="music-card-video"><video playsinline preload="none" poster="assets/video/music-stage-demo-poster.jpg" aria-label="Music Stage video: how to play">
+        <source src="assets/video/music-stage-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/music-stage-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Music Stage video">▶</button><span class="vlen">▶ 1:46 video</span></div><span class="badge">🎵</span>
       <div class="body"><div class="meta"><span class="tag">Music</span><span class="by">✏️ by Ieva</span></div><h3>Music Stage</h3>
         <p>The curtains open, the crowd claps — and the body is the instrument. Where you stand picks the chord, hands play melody and bells, jumps fire the drums. Fingers change the pitch and the instrument.</p>
         <ul class="moves"><li>🙋 <b>Hands</b> play</li><li>🖐️ <b>Fingers</b> = pitch &amp; sound</li><li>🦩 <b>One leg</b> = new style</li><li>🥁 <b>Jump</b> = drums</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#80d8ff" data-tags="two move ieva">
-      <div class="shot zoom"><img src="assets/screens/birds.png" alt="Bird scaring game in a park" loading="lazy"></div><span class="badge">🐦</span>
+      <div class="shot vid" id="birds-card-video"><video playsinline preload="none" poster="assets/video/shoo-birds-demo-poster.jpg" aria-label="Shoo, Birds! video: how to play">
+        <source src="assets/video/shoo-birds-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/shoo-birds-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Shoo, Birds! video">▶</button><span class="vlen">▶ 1:30 video</span></div><span class="badge">🐦</span>
       <div class="body"><div class="meta"><span class="tag">1 or 2 players</span><span class="by">✏️ by Ieva</span></div><h3>Shoo, Birds!</h3>
         <p>Birds land on the wire, the fence and the hedge — and if they sit too long, they start pooping. Shoo them through three garden stages and complete bonus missions. Two players get their own puppets and scores.</p>
         <ul class="moves"><li>✋ <b>Reach</b> a bird</li><li>👫 <b>Two players</b> compete</li><li>💩 Too slow = messy</li></ul></div>
     </article>
 
     <article class="card reveal" style="--c:#448aff" data-tags="move gediminas">
-      <div class="shot zoom"><img src="assets/screens/pac.png" alt="Flat maze with Pac, fruit and the exit door" loading="lazy"></div><span class="badge">👻</span>
+      <div class="shot vid" id="pac-card-video"><video playsinline preload="none" poster="assets/video/pac-maze-demo-poster.jpg" aria-label="Pac-Maze video: how to play">
+        <source src="assets/video/pac-maze-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/pac-maze-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Pac-Maze video">▶</button><span class="vlen">▶ 1:24 video</span></div><span class="badge">👻</span>
       <div class="body"><div class="meta"><span class="tag">Maze</span><span class="by">✏️ by Gediminas</span></div><h3>Pac-Maze</h3>
         <p>Guide Pac through three mazes to the exit, collecting dots and fruit. Directions are absolute — up is always up — so it works for kids who don’t think in “turn left” yet.</p>
         <ul class="moves"><li>🙌 <b>Both hands</b> → up</li><li>🦵 <b>Leg</b> → down</li><li>🫲 <b>Left</b> · <b>right</b> 🫱</li></ul></div>
     </article>
+  </div>
+</div></section>
+
+<section id="flight" class="alt"><div class="birds" aria-hidden="true"><span style="top:0">🕊️</span><span style="top:14px;--d:-7s">🕊️</span><span style="top:4px;--d:-13s">🐦</span></div><div class="wrap">
+  <h2 class="reveal">Mega Flight Simulator <span class="em">🕊️</span></h2>
+  <p class="sub reveal">Arms out, you’re a stork. Flap to climb, lean to turn, and land next to a frog for lunch.</p>
+
+  <div class="thanks reveal" id="thanks2">
+    <span class="party" aria-hidden="true">🪽</span>
+    <div><h3>Pavel’s back — with a whole new game!</h3>
+      <p>Pull request #2 brings Wall Runner’s eleventh game: an endless, generated landscape to fly over, seventeen worlds to unlock and a stork who really wants frogs. Thank you again, Pavel! 🐸</p></div>
+    <a class="btn sm" href="https://github.com/gadominas/WallRunner/pull/2">See PR #2 ↗</a>
+  </div>
+
+  <figure class="demo reveal" id="flight-video">
+    <div class="frame"><video controls playsinline preload="none" poster="assets/video/mega-flight-demo-poster.jpg" aria-label="Mega Flight Simulator demo video: how to play">
+      <source src="assets/video/mega-flight-demo.mp4" type="video/mp4">
+      <track kind="captions" src="assets/video/mega-flight-demo.en.vtt" srclang="en" label="English">
+      <a href="assets/video/mega-flight-demo.mp4">Download the demo video (MP4)</a>
+    </video><button class="bigplay" type="button" aria-label="Play the Mega Flight Simulator video">▶</button></div>
+    <span class="stamp">▶ 2-min video</span>
+    <figcaption><b>Watch how to fly:</b> flap, lean, dive and lift a leg to land — with captions (CC).</figcaption>
+  </figure>
+
+  <div class="kart-top">
+    <div class="shot zoom reveal"><img src="assets/screens/flight.png" alt="The stork glides low over forest ponds full of frogs; the landing circle is green and says Close enough to land"><span class="stamp">17 worlds!</span></div>
+    <div class="reveal" style="--dl:.1s">
+      <h3>Your arms are the wings</h3>
+      <p>Stand still for a second while the camera learns your pose, then flap: faster flapping means more speed, and the push fades when you glide. The stork’s shadow and landing circle show where you’ll touch down — when the circle turns green, a frog or fish is close enough to catch. Landing assist helps little pilots the last bit of the way.</p>
+      <div class="facts"><div><b>17</b><span>worlds</span></div><div><b>350</b><span>XP for all</span></div><div><b>4</b><span>bonus goals</span></div><div><b>∞</b><span>landscape</span></div></div>
+      <ul class="moves" style="margin-top:0"><li>🪽 <b>Flap</b> to climb</li><li>↔ <b>Lean</b> to turn</li><li>↕ <b>Lean forward / back</b> for speed</li><li>⬇ <b>Arms in</b> to dive</li><li>🦵 <b>Lift a leg</b> to land</li></ul>
+    </div>
+  </div>
+
+  <div class="worlds">
+      <figure class="wt zoom reveal" data-n="1" style="--dl:0.00s"><img src="assets/screens/flight/world01.jpg" alt="Mega Flight world 1: Forest ponds" loading="lazy"><figcaption>Forest ponds<small>🐸 frogs in every pond</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="3" style="--dl:0.06s"><img src="assets/screens/flight/world03.jpg" alt="Mega Flight world 3: Stream valley" loading="lazy"><figcaption>Stream valley<small>🐟 fish swim in streams</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="5" style="--dl:0.12s"><img src="assets/screens/flight/world05.jpg" alt="Mega Flight world 5: Sunset wetlands" loading="lazy"><figcaption>Sunset wetlands<small>🌅 reeds at sunset</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="10" style="--dl:0.18s"><img src="assets/screens/flight/world10.jpg" alt="Mega Flight world 10: Golden river" loading="lazy"><figcaption>Golden river<small>💨 golden leaves and wind</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="11" style="--dl:0.24s"><img src="assets/screens/flight/world11.jpg" alt="Mega Flight world 11: Northern lakes" loading="lazy"><figcaption>Northern lakes<small>❄️ snow and lake islands</small></figcaption></figure>
+      <figure class="wt zoom reveal" data-n="13" style="--dl:0.30s"><img src="assets/screens/flight/world13.jpg" alt="Mega Flight world 13: Lavender meadows" loading="lazy"><figcaption>Lavender meadows<small>🕊️ rival storks race you</small></figcaption></figure>
+  </div>
+  <p class="wnote reveal">Catch prey to earn XP; new worlds open at 5, 12, 20 … 350 XP. Keyboard: <kbd>↑</kbd>/<kbd>Space</kbd> flaps, <kbd>←</kbd><kbd>→</kbd> turn, <kbd>↓</kbd> dives, <kbd>W</kbd>/<kbd>S</kbd> lean forward/back. Leave with the Menu button or <kbd>Esc</kbd>.</p>
+
+  <div class="kfeat">
+    <article class="kf reveal"><div class="shot zoom"><img src="assets/screens/flight-worlds-pick.png" alt="Pick a flight world: 3 of 17, Stream valley, unlocked" loading="lazy"></div>
+      <div class="b"><h3>🌍 Pick any world</h3><p>Raise a hand to browse the worlds you’ve unlocked and both hands to fly. The newest one opens by itself the moment you earn it mid-flight.</p></div></article>
+    <article class="kf reveal" style="--dl:.1s"><div class="shot zoom"><img src="assets/screens/flight/goals.jpg" alt="Autumn forest: the stork glides towards a frog while the goal panel tracks Catch 3 creatures" loading="lazy"></div>
+      <div class="b"><h3>⭐ Goals &amp; surprises</h3><p>Bonus goals — catch three, glide for ten seconds, skim a lake and a river — plus warm air currents, hiding frogs and rival storks who go after the rare ones.</p></div></article>
+    <article class="kf reveal" style="--dl:.2s"><div class="shot zoom"><img src="assets/screens/flight-2d.png" alt="The same flight in 2D: a top-down map with frogs in ponds, trees and the stork's landing circle" loading="lazy"></div>
+      <div class="b"><h3>🗺️ 3D or 2D</h3><p>Good 3D and Ultra follow the stork with a chase camera; phones and slower laptops get a bright top-down map with the very same frogs.</p></div></article>
   </div>
 </div></section>
 
@@ -602,12 +726,26 @@ function burst(x, y, n = 12) { if (!motion) return; for (let i = 0; i < n; i++) 
 addEventListener('click', e => { if (e.target.closest('#lb')) return; burst(e.clientX, e.clientY, e.target.closest('.btn') ? 18 : 7); });
 document.querySelectorAll('a.btn[href="play/"]').forEach(a => a.addEventListener('click', e => { if (!motion || e.metaKey || e.ctrlKey) return; e.preventDefault(); setTimeout(() => { location.href = a.href; }, 420); }));
 // confetti over Pavel's thank-you banner
-{ const th = document.getElementById('thanks'); if (motion) for (let i = 0; i < 16; i++) { const c = document.createElement('span'); c.className = 'conf'; c.setAttribute('aria-hidden', 'true'); c.textContent = ['🎊', '⭐', '🏁', '✨'][i % 4]; c.style.cssText = `left:${4 + i * 6}%;--t:${3 + Math.random() * 3}s;--d:-${Math.random() * 5}s`; th.appendChild(c); } }
+['thanks', 'thanks2'].forEach((id, n) => { const th = document.getElementById(id); if (motion) for (let i = 0; i < 16; i++) { const c = document.createElement('span'); c.className = 'conf'; c.setAttribute('aria-hidden', 'true'); c.textContent = (n ? ['🪶', '🐸', '✨', '🎊'] : ['🎊', '⭐', '🏁', '✨'])[i % 4]; c.style.cssText = `left:${4 + i * 6}%;--t:${3 + Math.random() * 3}s;--d:-${Math.random() * 5}s`; th.appendChild(c); } });
 // lightbox
 const lb = document.getElementById('lb'), li = lb.querySelector('img');
 document.querySelectorAll('.zoom').forEach(z => z.addEventListener('click', () => { const i = z.querySelector('img'); li.src = i.src; li.alt = i.alt; lb.classList.add('on'); }));
 lb.addEventListener('click', () => lb.classList.remove('on'));
 addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+</script>
+<script>
+/* Game card videos: a click on the poster or the play button plays it in place, with controls from then on */
+document.querySelectorAll('.shot.vid').forEach(f => { const v = f.querySelector('video'), b = f.querySelector('.bigplay');
+  const go = () => { v.controls = true; v.play().catch(() => {}); };
+  b.addEventListener('click', e => { e.stopPropagation(); go(); });
+  f.addEventListener('click', () => { if (!v.controls) go(); });
+  v.addEventListener('play', () => { f.classList.add('playing', 'played'); document.querySelectorAll('video').forEach(o => { if (o !== v) o.pause(); }); });
+  v.addEventListener('pause', () => { if (!v.seeking) f.classList.remove('playing'); }); v.addEventListener('ended', () => f.classList.remove('playing')); });
+document.querySelectorAll('[data-play]').forEach(a => a.addEventListener('click', e => { const f = document.getElementById(a.dataset.play); if (!f) return; e.preventDefault(); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.querySelector('.bigplay').click(); }));
+/* Mega Flight demo video: big play button, hidden while the video plays */
+(() => { const f = document.getElementById('flight-video'); if (!f) return; const v = f.querySelector('video'), b = f.querySelector('.bigplay');
+  b.addEventListener('click', () => { v.play(); });
+  v.addEventListener('play', () => f.classList.add('playing')); v.addEventListener('pause', () => { if (!v.seeking) f.classList.remove('playing'); }); v.addEventListener('ended', () => f.classList.remove('playing')); })();
 </script>
 </body>
 </html>

@@ -21,6 +21,7 @@
   #ai h2{margin:0 0 12px;color:#ffeb3b;font-size:26px}
   #ai label{display:block;margin:8px 0;font-size:14px;color:#b0bec5}
   #ai input[type=text],#ai input[type=password],#ai select,#ai textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:9px;border:1px solid #37474f;background:#0f1729;color:#fff;font-size:15px}
+  #ai select{-webkit-appearance:none;appearance:none;padding-right:40px;background:#0f1729 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23cfd8dc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/14px 9px;cursor:pointer}
   #ai textarea{resize:vertical;font-family:inherit}
   #ai .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 14px}
   #ai .row{display:flex;gap:10px;align-items:center;color:#fff;font-size:16px}
@@ -3142,6 +3143,25 @@ SONGS.zoo = { bpm: 126, lead: 'pluck', chords: ['C', 'F', 'G', 'C', 'Am', 'F', '
 SONGS.faces = { bpm: 112, lead: 'pluck', chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'], mel: [
   'E5', 'G5', 'E5', 'C5', 'D5', 'E5', 'G5', '-', 'C5', 'E5', 'C5', 'A4', 'B4', 'C5', 'E5', '-', 'A4', 'C5', 'F5', 'C5', 'A4', 'C5', 'F5', 'E5', 'D5', 'B4', 'G4', 'B4', 'D5', '-', 'G5', '-',
   'C6', '-', 'G5', 'E5', 'G5', '-', 'E5', 'C5', 'A5', '-', 'E5', 'C5', 'E5', '-', 'A4', '-', 'F5', 'E5', 'D5', 'C5', 'A4', 'C5', 'F5', '-', 'G5', 'F5', 'E5', 'D5', 'B4', 'D5', 'G4', '-'] };
+// Menu music: a new little tune is made up every time the menu opens (random tempo, chords, sound and melody).
+const MENU_PROGS = [['C', 'G', 'Am', 'F'], ['C', 'F', 'G', 'C'], ['Am', 'F', 'C', 'G'], ['C', 'Am', 'F', 'G'], ['F', 'G', 'C', 'Am'], ['Am', 'G', 'F', 'E'], ['C', 'F', 'Am', 'G']];
+const MENU_TONES = { C: ['C', 'E', 'G'], F: ['F', 'A', 'C'], G: ['G', 'B', 'D'], Am: ['A', 'C', 'E'], E: ['E', 'G#', 'B'] };
+function makeMenuSong() {
+  const pick = a => a[Math.floor(Math.random() * a.length)], prog = pick(MENU_PROGS), chords = prog.concat(Math.random() < 0.5 ? prog : prog.slice(0, 2).concat(pick(MENU_PROGS).slice(2)));
+  const scale = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5'];
+  const motif = bar0 => { const out = []; let i = 2 + Math.floor(Math.random() * 5);   // a 2-bar phrase that walks up and down the scale
+    for (let k = 0; k < 16; k++) {
+      if (k % 2 === 1 && Math.random() < 0.45) { out.push('-'); continue; }
+      const ch = chords[bar0 + (k >> 3)], tones = MENU_TONES[ch];
+      if (k % 4 === 0) { const want = tones.map(n => scale.findIndex(x => x.replace(/\d/, '') === n)).filter(j => j >= 0), near = want.length ? want.flatMap(j => [j, j + 5].filter(x => x < scale.length)) : [i];
+        i = near.reduce((a, b) => Math.abs(b - i) < Math.abs(a - i) ? b : a); out.push(ch === 'E' ? pick(['E5', 'G#4', 'B4']) : scale[i]); }
+      else { i = Math.max(0, Math.min(scale.length - 1, i + pick([-2, -1, -1, 1, 1, 2]))); out.push(scale[i]); } }
+    out[15] = '-'; return out; };
+  const A = motif(0), B = motif(2), A2 = A.slice(0, 12).concat(motif(4).slice(12)), C = motif(6);
+  C[12] = chords[7] === 'E' ? 'B4' : MENU_TONES[chords[7]][0] + '5'; C[13] = C[14] = C[15] = '-';
+  return { bpm: 96 + Math.floor(Math.random() * 30), lead: Math.random() < 0.3 ? 'chip' : 'pluck', chords, mel: A.concat(B, A2, C), menu: true };
+}
+let menuSong = null;
 let bgmBus = null;
 function bgmStep(song, st, t) {
   if (!bgmBus) { bgmBus = ac.createGain(); bgmBus.gain.value = 0.55; bgmBus.connect(mBus); }
@@ -3158,8 +3178,10 @@ function bgmStep(song, st, t) {
 }
 function sched() {
   if (!ac || !mBus) return;
-  const kind = game && game.kind, song = SONGS[kind];
-  const active = scene === 'play' && kind === 'music' && S.sound, bgm = scene === 'play' && song && S.sound && S.bgm !== false;
+  if (scene === 'menu' && !game) { if (!menuSong) { menuSong = makeMenuSong(); nextT = ac.currentTime + 0.06; curStep = 0; } } else menuSong = null;
+  const kind = game && game.kind, song = menuSong || SONGS[kind];
+  const active = scene === 'play' && kind === 'music' && S.sound, bgm = (scene === 'play' || menuSong) && song && S.sound && S.bgm !== false;
+  if (bgmBus) bgmBus.gain.value = menuSong ? 0.4 : 0.55;
   if (bgm) { while (nextT < ac.currentTime + 0.12) { bgmStep(song, curStep, nextT); nextT += 60 / song.bpm / 2; curStep = (curStep + 1) % 64; } return; }
   if (!active) { nextT = ac.currentTime + 0.06; curStep = 0; if (whGain) whGain.gain.setTargetAtTime(0, ac.currentTime, 0.05); return; }
   while (nextT < ac.currentTime + 0.12) { playStep(curStep, nextT); nextT += stepLen(); curStep = (curStep + 1) % 16; }
@@ -5716,12 +5738,23 @@ function initThree(THREE) {
     const jel = add(new THREE.CylinderGeometry(0.35, 0.55, 0.7, 16), new THREE.MeshPhysicalMaterial({ color: 0xff3a5c, transmission: 0.6, roughness: 0.1, thickness: 0.5, clearcoat: 1 }), -0.9, 0.6, 0.3, b);
     add(sph(0.1), Mt(0xb0001a, { flatShading: false, roughness: 0.15 }), -0.9, 1.05, 0.3, b);
     I.anim = t => { const a = Math.sin(t * 2.2) * 0.07; bl.forEach((m, i) => { m.position.x = Math.sin(a * (i + 1) / 6) * 0.43 * i; m.rotation.z = -a * (i + 1) / 6; }); jel.scale.y = 1 + Math.sin(t * 9) * 0.04; jel.scale.x = jel.scale.z = 1 - Math.sin(t * 9) * 0.03; }; }
-  // A flying stork circles above a pond on the game carousel.
+  // A flying stork circles above a pond on the game carousel; a frog waits on a lily pad.
   { const I = island(0x7cb342), b = I.body; isl.flight = I;
-    add(cyl(0.9, 0.9, 0.05, 24), Mt(0x4fc3d1), 0, 0.3, 0, b);
-    const bird = grp(b, 0, 1.8, 0); add(sph(0.32), Mt(0xffffff), 0, 0, 0, bird).scale.set(1.4, .7, .7);
-    const wings = [-1, 1].map(side => { const wing = add(box(.9, .09, .35), Mt(0xffffff), 0, 0, side * .5, bird); return wing; });
-    const beak = add(cone(.08, .5, 6), Mt(0xe65100), .65, .05, 0, bird); beak.rotation.z = -Math.PI / 2;
+    add(cyl(0.95, 0.95, 0.05, 24), Mt(0x4fc3d1, { flatShading: false, roughness: 0.2 }), 0, 0.3, 0, b);
+    add(cyl(0.28, 0.28, 0.03, 16), Mt(0x66bb6a), 0.35, 0.34, 0.25, b);
+    const frog = grp(b, 0.35, 0.42, 0.25); add(sph(0.14), Mt(0x7cb342), 0, 0, 0, frog).scale.set(1.2, 0.8, 1);
+    [-1, 1].forEach(k => { add(sph(0.05), Mt(0xffffff), 0.07, 0.1, k * 0.06, frog); add(sph(0.025), Mt(0x111111), 0.11, 0.11, k * 0.06, frog); });
+    [[-0.6, 0.65], [0.7, -0.55]].forEach(([x, z], i) => { const r = grp(b, x, 0.3, z); for (let k = 0; k < 4; k++) add(box(0.04, 0.5 + k * 0.08, 0.04), Mt(i ? 0xc0a062 : 0x9ccc65), (k - 1.5) * 0.08, 0.28, Math.sin(k) * 0.06, r); });
+    const white = Mt(0xffffff), black = Mt(0x212121), red = Mt(0xe53935);
+    const bird = grp(b, 0, 1.3, 0); add(sph(0.3), white, 0, 0, 0, bird).scale.set(1.5, 0.75, 0.8);
+    const neck = add(cyl(0.08, 0.1, 0.4, 8), white, 0.45, 0.12, 0, bird); neck.rotation.z = -1.1;
+    add(sph(0.14), white, 0.68, 0.22, 0, bird);
+    const beak = add(cone(0.06, 0.55, 8), red, 1.0, 0.18, 0, bird); beak.rotation.z = -Math.PI / 2 - 0.15;
+    [-1, 1].forEach(k => add(sph(0.03), black, 0.76, 0.27, k * 0.09, bird));
+    const tail = add(box(0.3, 0.06, 0.3), black, -0.5, 0.03, 0, bird);
+    [-1, 1].forEach(k => { const leg = add(cyl(0.025, 0.025, 0.7, 6), red, -0.6, -0.05, k * 0.07, bird); leg.rotation.z = Math.PI / 2 - 0.15; });
+    const wings = [-1, 1].map(side => { const w = grp(bird, 0, 0.08, side * 0.18);
+      add(box(0.6, 0.06, 0.75), white, 0, 0, side * 0.38, w); add(box(0.6, 0.065, 0.42), black, -0.06, 0, side * 0.95, w); return w; });
     const bees = [0, 1, 2].map(i => {
       const bee = grp(b), body = add(sph(.22, 12, 8), Mt(0xffc928), 0, 0, 0, bee); body.scale.set(1.25, .85, .85);
       add(sph(.185, 12, 8), Mt(0x302525), -.06, 0, 0, bee).scale.set(.38, 1.03, 1.03);
@@ -5729,7 +5762,8 @@ function initThree(THREE) {
       const bw = [-1, 1].map(side => { const wing = add(sph(.14, 10, 6), Mt(0xe4f7ff), -.06, .16, side*.16, bee); wing.scale.set(1, .22, 1.5); return wing; });
       return { bee, bw, i };
     });
-    I.anim = t => { bird.position.y = 1.8 + Math.sin(t * 2) * .15; wings.forEach((w, i) => { w.rotation.x = (i ? 1 : -1) * Math.sin(t * 5) * .5; });
+    I.anim = t => { const a = t * 0.9; bird.position.set(Math.cos(a) * 0.25, 1.3 + Math.sin(t * 2) * 0.12, Math.sin(a) * 0.25); bird.rotation.y = -a;
+      wings.forEach((w, i) => { w.rotation.x = (i ? 1 : -1) * Math.sin(t * 5) * 0.45; }); frog.position.y = 0.42 + Math.abs(Math.sin(t * 3)) * 0.12;
       bees.forEach(({bee,bw,i}) => { const a=t*(.65+i*.12)+i*2.1; bee.position.set(Math.cos(a)*(1.2+i*.2), .95+i*.22+Math.sin(t*2.5+i)*.12, Math.sin(a)*(.75+i*.15)); bee.rotation.y=-a-Math.PI/2; bee.rotation.z=Math.sin(t*3+i)*.12; bw.forEach((w,k)=>{ w.rotation.x=(k?1:-1)*Math.sin(t*18+i)*.45; }); });
     }; }
   // how many?: a duck, a pig and a chick parade round a bush, a number sign keeps changing
@@ -7678,9 +7712,9 @@ function render(now) {
 }
 
 // test hook (harmless in normal play)
-window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL, EX,
+window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get menuLevel() { return menuLevel; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL, EX,
   feed: lm => { T.ready = true; kbOnly = false; if (scene === 'loading') toMenu(); handlePoses(lm ? [lm] : [], performance.now()); },
-  HT, fingers, countFingers,
+  HT, fingers, countFingers, flight: { tile: flightTile, prey: flightHasPrey, menuBtn: () => flightMenuBtn(), get dims() { return { W, H, F }; } }, menuMusic: { make: makeMenuSong, now: () => menuSong, ac: () => ac && ac.state },
   GFX, gfxLevel, gfxSet, TH,
   feedAll: list => { T.ready = true; kbOnly = false; handlePoses(list, performance.now()); } };
 requestAnimationFrame(frame);
