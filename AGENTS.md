@@ -64,7 +64,7 @@ framework, bundler, or server requirement for a routine feature or fix.
   repeats every 1.1 seconds. Raising both hands must not also change selection.
 - Hold both hands up for 1.5 seconds to start from the menu, with visible progress.
   Continue/resume/results actions also use the shared hands event; keep their
-  scene-specific delays. Kart Runner and Mega Flight Simulator have a world-selection step.
+  scene-specific delays. Kart Runner and Mega Flight Simulator have a world-selection step; StoryX has a scene-selection step.
 - Results screens offer both hands = play the same game again (Kart Runner moves on
   to a newly unlocked world) and one hand = menu, armed only after both hands were
   down once; Enter/Esc and taps do the same, and 60 s idle returns to the menu.
@@ -122,10 +122,11 @@ framework, bundler, or server requirement for a routine feature or fix.
 
 Keep the current newest-first order and credits consistent across menu, website,
 and documentation. The menu always opens on the newest game (`GAMES[0]`, currently
-Mega Flight Simulator).
+StoryX).
 
 | ID | Game | Core interaction / exception | Author |
 | --- | --- | --- | --- |
+| `storyx` | StoryX | Open playground (no score, no timer): scene-selection step (castle/ocean); jump → 5 s framing screen → photo (or hold a drawing close → 3-2-1 → photo) → cutout on the device (paper removed); review with five movement cards (still/roll/walk/fly/swim) and Use/Try again, chosen by a 2 s pointer hover; one hand points, raising the other picks up / puts down; a new drawing (or one put down next to another) starts a short story: narrator banner, speech bubbles and a connection line between two characters, AI-written or built-in (LT/EN); cap of 12 drawings; K mode: mouse plus `I` to load a picture file; state, helpers and text keys use the `sx` prefix (`STORY` is the splash photos) | Gediminas |
 | `flight` | Mega Flight Simulator | Stork or bumblebee. Stork: flap arms to climb, lean to turn and change speed, arms in to dive, lift a leg to land by frogs/fish; world-selection step; 17 worlds unlocked by XP (`P.flightXP`), generated landscape per flight; bumblebee hovers, flaps forward, squats to pollinate, jumps to take off, with Nectar or Race (ten bees, rings) modes; exit via Menu button or `Esc` (no exit pose) | Pavel |
 | `zoo` | How Many? | Count the parading animals and show the number with fingers (hand tracking); 1 player vs. Professor Owl or 2 players race; 🖐/`D` hand debug window | Gediminas |
 | `faces` | Tears & Embers | Carry crying faces to extinguish fire over lava; 1–2 players share lava and score | Ieva |
@@ -160,6 +161,13 @@ Ieva's notebook story and image when editing Tears & Embers presentation.
   stored in this browser and sent only to `api.openai.com`. Never embed a key.
 - AI commentary and remote melody composition are optional. Core games work
   without a key, and Music Stage has a built-in composer fallback.
+- StoryX drawing photos are a second, separate, default-off AI setting (`S.ai.storyCam`).
+  If an adult turns it on, StoryX sends each drawing photo to OpenAI for a label, a box
+  and a suggested movement. Without it (or without a key, or when the call fails), the
+  cutout runs on the device only and the movement defaults to Stand still.
+- StoryX stories (`S.ai.tales`, on by default) send only character names, kinds and
+  recent story lines to OpenAI, and only when a key is set. Built-in stories are the
+  fallback. The AI panel's key check calls `/v1/models` and one tiny chat request.
 - Camera snapshots are a separate, default-off AI setting. If enabled, the
   commentator can send small images to OpenAI. Preserve explicit opt-in and do
   not claim camera images never leave the device without noting this exception.

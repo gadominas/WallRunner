@@ -14,6 +14,7 @@
 
 | | |
 |---|---|
+| ![StoryX](assets/screens/storyx.png) | **🖍️ StoryX** — bring your own drawings into a 3D scene! Pick a castle or an ocean, then jump: you get 5 seconds to hold a drawing in the frame. The game takes a photo, cuts out the drawing and asks how it moves: stand still, roll, walk, fly or swim. Then the new character meets a friend and they talk in speech bubbles. Point with one hand; raise the other hand to pick up a drawing, and raise it again to put the drawing down. More below. *by Gediminas* |
 | ![Mega Flight Simulator](assets/screens/flight.png) | **🕊️ Mega Flight Simulator** — be a stork or a bumblebee! The stork flaps to climb, leans to turn, pulls its arms in to dive and lifts a leg to land next to a frog (or a fish in the stream valley). The bumblebee hovers by itself: flap to fly forward, squat on a flower to pollinate it, or race ten bees through rings. Catches and flowers earn XP and unlock seventeen worlds. Every flight generates a new landscape; Good 3D and Ultra follow the stork with a chase camera, 2D shows a top-down map. Leave with the Menu button or Esc. More below. *by Pavel* |
 | ![How Many?](assets/screens/zoo.png) | **🦒 How Many?** — funny animals parade across a meadow (some in top hats, some hiding behind a bush, one sneezes). Then the question: how many animals, ducks, hats, or how many are hiding? Show the number **with your fingers** (1–10, both hands for more than five). The first right answer, held for half a second, wins the round; a wrong one makes you dizzy for a moment. At the start pick **1 player** (raise the left hand – race Professor Owl, who gets quicker as you get better) or **2 players** (raise the right hand – the game waits until both kids are in the picture; the one on the left is player 1, and the one in front waits a little longer, so a younger child can win). Press <kbd>D</kbd> (or tap 🖐) for the **hand debug window**: the crop around every raised hand with its 21 tracked points, which fingers count as open and the number read. With an OpenAI key the AI invents the rounds and their silly stories and adapts them to how the kids do. 8 rounds. Keyboard: number keys (0 = 10). *By Gediminas.* |
 | ![Tears & Embers](assets/screens/faces.png) | **🔥💧 Tears & Embers** — run along a fallen log over a lava canyon while fire faces and crying faces rain from the sky. Fire faces that fall in make the lava rise, and too much lava toasts you. Fire is too hot to touch: catch a crying face first, then carry it into the fire faces to put them out (TSSSS!). Catch more crying faces to make it bigger; mega fire faces split in two; magic items make you big 🍄 or tiny 🧪, cool the lava 🧊, slow time 🐌 — but avoid the hot chili 🌶️. **1 or 2 players together:** a second child just steps into the picture, carries their own crying face, and both share one lava canyon and one score. *by Ieva* |
@@ -25,6 +26,24 @@
 | ![Music Stage](assets/screens/music.png) | **🎵 Music Stage** — the body is the instrument. Standing position picks the chord, the left hand plays melody, the right hand bells, a raised leg shifts the key, standing on one leg changes style (pop, rock, disco, lullaby, chiptune), jumping fires the drums. The show opens with the curtains sweeping apart and applause. **Fingers play too:** the camera counts the fingers of each raised hand — left-hand fingers change the pitch (fist low … open palm high), right-hand fingers pick the instrument (fist 🥁 drum, 1 🪈 flute, 2 🎹 piano, 3 👾 8-bit, 4 🐝 buzzy, 5 🔔 bells), and both hands up wide apart play faster, close together slower. Keyboard: 0–5 pick the instrument. With AI on, the left hand plays melodies the AI composes live. *by Ieva* |
 | ![Shoo, Birds!](assets/screens/birds.png) | **🐦 Shoo, Birds!** — touch birds with your hands before they start pooping. Three garden stages bring new birds and shared bonus missions. 1 or 2 players, each with their own puppet and score. *by Ieva* |
 | ![Pac-Maze](assets/screens/pac.png) | **🍒 Pac-Maze** — find the exit of three mazes. Absolute directions: both hands up = up, raise a leg = down, left hand = left, right hand = right. *by Gediminas* |
+
+### 🖍️ StoryX — your drawings come alive
+
+![StoryX review screen: the cut-out drawing with five movement cards](assets/screens/storyx-review.png)
+
+StoryX is an open playground for children aged about 6–9. There are no points and no time limit: the child makes a story with their own drawings. The hands are the only controls.
+
+- **Pick a scene:** a castle with a moat, or an ocean with an island. One hand up changes the scene; both hands up start. A horse, a tree and a dragon (or a fish, a crab and a bird) are already there.
+- **Take a photo:** jump. A framing screen shows the camera picture and counts down 5 seconds. Hold the drawing inside the white corners; a green box shows when the game sees the paper. At 0 the game takes the photo. You can also hold a drawing close to the camera without a jump: when the game sees the paper, it counts 3-2-1 and takes the photo.
+- **The cutout:** the game removes the paper around the drawing on the device and puts a white sticker border around it.
+- **Choose how it moves:** five animated cards show the drawing standing still, rolling, walking, flying and swimming. Hold the pointer on a card for 2 seconds to choose it; a ring shows the progress. Then choose **Use drawing** or **Try again**. If the AI is on (see below), it names the drawing and suggests a movement with a ⭐. If the AI is not sure, the card stays on "Stand still".
+- **Stories:** when a drawing joins, it meets the nearest character. A narrator line appears at the top, and the two characters talk in speech bubbles, joined by a dotted line with hearts. Each character has its own voice (when voice prompts are on). Put a character down next to another one and they talk again. Without the AI, the game tells built-in stories in Lithuanian or English. With the AI, it writes new stories that continue the earlier ones.
+- **Play with the scene:** one hand is the pointer ☝️. Point at a drawing and raise the other hand to pick it up. Move the pointer to carry the drawing, then raise the other hand again to put it down. Walkers stay on the ground, fliers go to the sky and swimmers go to the water. The scene keeps the 12 newest drawings.
+- **If something goes wrong:** the game says what happened (for example "I couldn't find a drawing") and asks the child to show the picture again.
+- **For the grown-up:** without a camera (<kbd>K</kbd>), the mouse is the pointer and a click picks up or puts down. Press <kbd>I</kbd> or click **📁 add a picture** to load a photo of a drawing from a file.
+- **Leave:** both hands up and one leg lifted for 5 seconds, or <kbd>Esc</kbd>.
+
+The cutout works best with a dark drawing on plain white or light paper, in good light. A drawing on coloured paper, or a photo instead of a drawing, can give a bad cutout. Then choose **Try again**.
 
 ### 🕊️ Mega Flight Simulator — Pavel's second game
 
@@ -115,7 +134,7 @@ Each game counts the **minutes you spend moving** in it (also when you leave ear
 
 ## How it works
 
-- **Pose tracking:** [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (33 body landmarks, up to 2 people) runs in the browser on the GPU. The camera picture never leaves the device.
+- **Pose tracking:** [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (33 body landmarks, up to 2 people) runs in the browser on the GPU. The camera picture stays on the device, unless you turn on one of the optional AI picture settings below.
 - **Gestures:** measured relative to the player's torso length, so they work for kids and adults; a short calibration (stand, step left, step right, jump) adapts to the room. One-Euro filtering smooths the motion.
 - **Graphics:** [three.js](https://threejs.org) 3D worlds (Pac-Maze, Coop Chaos and Tears & Embers are flat 2D) with an off-axis camera so the 2D HUD lines up with the 3D scene; automatic 2D fallback. Egg Catch uses real CC0 assets from [Poly Haven](https://polyhaven.com) (HDRI image-based lighting, glTF models, PBR textures) plus small custom shaders: speckled eggshell with a translucent rim, scalloped feathers, grass and ferns swaying in the wind, and ground that fades into the photo backdrop.
 - **Sound:** all music and effects are synthesized live with the Web Audio API.
@@ -126,7 +145,11 @@ Each game counts the **minutes you spend moving** in it (also when you leave ear
 Open the AI panel with <kbd>O</kbd>, paste an OpenAI API key, and enable:
 
 - **🎙 Live commentator** — short spoken comments on what's happening (text model + TTS), with selectable voice, persona (sports, cartoon, coach, pirate, robot, grandma), player names and custom instructions.
+- **🖍️ StoryX drawings** — a separate setting, off by default: *StoryX: send photos of the drawings shown to the camera to OpenAI*. When it is on, StoryX sends each drawing photo to OpenAI. The AI names the drawing, finds it in the photo and suggests how it moves. A photo can also show the child or the room. When the setting is off, StoryX cuts out the drawing on the device only and suggests no movement.
+- **📖 StoryX stories** — on by default when a key is set. The AI writes what two characters say when they meet. It gets only the names and kinds of the characters (for example "Squiggle, a child's drawing, walks") and the last story lines, never a picture. When the setting is off, or the AI does not answer in 9 seconds, the game tells a built-in story.
 - **🎼 AI melodies** — in the Music Stage the AI composes 4-bar pentatonic tunes and adapts them to the child's movement (hand height → register, jumping → rhythm, how many notes they play → complexity). A built-in composer is used without a key. Toggle with <kbd>Y</kbd>.
+
+The panel groups the settings into the key, the AI features (camera features are marked 📷) and the commentator. **🔍 Check key** tests the key and shows the result: the key is valid, the text and voice models are available, and the model answers (a request of about 20 tokens, less than a cent). It also tells you when the account has no credit. A badge at the top shows the last result for this key.
 
 The key is stored only in the browser (`localStorage`) and sent only to `api.openai.com`.
 
@@ -150,7 +173,7 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 
 ### Body controls in menus
 
-- **One hand up:** pick the previous/next game or world. The game list loops: past the last game you are back at the first.
+- **One hand up:** pick the previous/next game, world or StoryX scene. The game list loops: past the last game you are back at the first.
 - **Jump 3 times:** start the selected game fresh (its minutes and stars go back to zero). On the keyboard, press <kbd>R</kbd> twice.
 - **Both hands up:** a progress bar fills for 1.5 s, then the game starts.
 - **Both hands up + one leg lifted for 5 s:** leave the game and go back to the menu. In Wobbly Tower, keep both feet on the floor instead; in Mega Flight Simulator, use the Menu button or Esc. A countdown ring shows progress; a reminder appears briefly at the start.
@@ -167,6 +190,7 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 | <kbd>P</kbd> / <kbd>F</kbd> / <kbd>H</kbd> | Pause / full screen / help |
 | <kbd>+</kbd> <kbd>−</kbd> · <kbd>[</kbd> <kbd>]</kbd> · <kbd>,</kbd> <kbd>.</kbd> | Speed · round length · jump sensitivity |
 | <kbd>Q</kbd> <kbd>E</kbd> <kbd>Z</kbd> <kbd>X</kbd> | Music Stage: hands, leg, style. Kart Runner: Q/E = raise either hand to collect overhead objects |
+| <kbd>I</kbd> | StoryX: load a picture of a drawing from a file (keyboard mode) |
 
 ## Project layout
 

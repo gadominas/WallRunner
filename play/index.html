@@ -23,13 +23,38 @@
   #ai input[type=text],#ai input[type=password],#ai select,#ai textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:9px;border:1px solid #37474f;background:#0f1729;color:#fff;font-size:15px}
   #ai select{-webkit-appearance:none;appearance:none;padding-right:40px;background:#0f1729 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23cfd8dc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/14px 9px;cursor:pointer}
   #ai textarea{resize:vertical;font-family:inherit}
-  #ai .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 14px}
-  #ai .row{display:flex;gap:10px;align-items:center;color:#fff;font-size:16px}
-  #ai .row input{width:20px;height:20px}
   #ai .btns{display:flex;gap:12px;margin-top:14px}
   #ai button{flex:1;padding:12px;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;background:#ffeb3b;color:#1a1a1a}
   #ai button.sec{background:#37474f;color:#fff}
+  #ai button:disabled{opacity:.6;cursor:wait}
   #ai #aiStatus{margin-top:10px;font-size:14px;min-height:20px;color:#80deea;white-space:pre-wrap}
+  #ai .aihead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+  #ai .aihead h2{margin:0;flex:1 1 0;min-width:0}
+  #ai .card{background:#1b2a4a;border:1px solid #2c3e66;border-radius:14px;padding:12px 16px;margin:12px 0}
+  #ai .card h3{margin:0 0 8px;font-size:17px;color:#fff}
+  #ai details.card summary{cursor:pointer;font-size:17px;font-weight:700;color:#fff;list-style-position:inside}
+  #ai details.card[open] summary{margin-bottom:6px}
+  #ai .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px}
+  #ai .keyrow{display:flex;gap:8px;align-items:stretch}
+  #ai .keyrow input{flex:1;margin:0!important;font-family:ui-monospace,Menlo,monospace}
+  #ai .keyrow button{flex:0 0 auto;padding:9px 14px}
+  #ai .keyrow .ico{width:46px;padding:0}
+  #ai .checks{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+  #ai .checks li{padding:4px 0;color:#cfd8dc}
+  #ai .checks li.ok{color:#69f0ae} #ai .checks li.bad{color:#ff8a80} #ai .checks li.warn{color:#ffd180}
+  #ai .kbadge{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:#37474f;color:#cfd8dc;white-space:nowrap}
+  #ai .kbadge.ok{background:#1b5e20;color:#b9f6ca} #ai .kbadge.bad{background:#7f1d1d;color:#ffcdd2}
+  #ai button.x{flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:50%;background:#37474f;color:#fff;font-size:18px}
+  #ai .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+  #ai .feat{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px;border-radius:12px;background:#0f1729;border:2px solid #2c3e66;cursor:pointer;color:#eceff1;transition:border-color .15s,background .15s}
+  #ai .feat:has(input:checked){border-color:#ffeb3b;background:#2a2a14}
+  #ai .feat.cam:has(input:checked){border-color:#ff9e80;background:#2d1a14}
+  #ai .feat input{width:22px;height:22px;flex:0 0 auto;margin:2px 0 0;accent-color:#ffeb3b}
+  #ai .feat .fi{font-size:26px;line-height:1}
+  #ai .feat b{display:block;font-size:15px;color:#fff}
+  #ai .feat small{display:block;font-size:12.5px;color:#b0bec5;margin-top:3px}
+  #ai .feat i{display:block;font-style:normal;font-size:12px;color:#ffab91;margin-top:4px}
+  @media (max-width:560px){#ai .box{padding:16px}#ai .aihead h2{font-size:21px}#ai .kbadge{order:3;flex:1 1 100%;text-align:center}#ai .keyrow{flex-wrap:wrap}#ai .keyrow .chk{flex:1 1 100%}}
   #ai .note{font-size:12px;color:#78909c;margin:8px 0 0}
   #ai details{margin-top:6px;font-size:14px}
   video{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
@@ -40,32 +65,46 @@
 <canvas id="c"></canvas>
 <video id="v" playsinline muted></video>
 <div id="ai" class="hide"><div class="box">
-  <h2>🎙️ AI komentatorius · AI commentator</h2>
-  <label class="row"><input type="checkbox" id="aiOn"> Įjungti komentatorių · Commentator on</label>
-  <label>OpenAI API raktas · API key<input type="password" id="aiKey" placeholder="sk-..." autocomplete="off" spellcheck="false"></label>
-  <div class="grid">
-    <label>Komentarų kalba · Language<select id="aiLang"><option value="auto">Kaip žaidimo · Same as game</option><option value="lt">Lietuvių</option><option value="en">English</option></select></label>
-    <label>Balsas · Voice<select id="aiVoice"></select></label>
-    <label>Kaip dažnai · How often<select id="aiFreq"><option value="rare">Retai · Rarely</option><option value="normal">Įprastai · Normal</option><option value="often">Dažnai · Often</option></select></label>
-    <label>1 žaidėjo vardas · Player 1 name<input type="text" id="aiP1" maxlength="20"></label>
-    <label>2 žaidėjo vardas · Player 2 name<input type="text" id="aiP2" maxlength="20"></label>
-    <label>Stilius · Style<select id="aiStyle"></select></label>
-  </div>
-  <label>Papildomos instrukcijos komentatoriui · Custom prompt / instructions
-    <textarea id="aiPrompt" rows="4" placeholder="Pvz.: Kalbėk kaip krepšinio komentatorius. Mūsų katinas vardu Murkis – kartais jį paminėk. Girk už didelius šuolius."></textarea></label>
-  <label class="row"><input type="checkbox" id="aiCam"> Leisti AI matyti kamerą (kas trečią kartą siunčia mažą nuotrauką į OpenAI) · Let the AI see the camera</label>
-  <label class="row"><input type="checkbox" id="aiMel"> 🤖🎼 AI kuria melodijas Muzikos scenoje (kairė ranka jas groja) · AI composes melodies in the Music Stage (left hand plays them)</label>
-  <details><summary>Daugiau · Advanced</summary>
+  <div class="aihead"><h2>🤖 AI nustatymai · AI settings</h2><span id="aiBadge" class="kbadge">…</span><button class="x" id="aiX" title="Uždaryti · Close">✕</button></div>
+  <section class="card">
+    <h3>🔑 OpenAI API raktas · API key</h3>
+    <div class="keyrow"><input type="password" id="aiKey" placeholder="sk-..." autocomplete="off" spellcheck="false"><button class="sec ico" id="aiShow" title="Rodyti / slėpti · Show / hide">👁</button><button class="sec chk" id="aiCheck">🔍 Patikrinti raktą · Check key</button></div>
+    <ul id="aiCheckOut" class="checks"></ul>
+    <p class="note">Raktas saugomas tik šioje naršyklėje ir siunčiamas tik į api.openai.com. Raktą gausi platform.openai.com. Patikrinimas kainuoja mažiau nei centą. · The key stays in this browser and is sent only to api.openai.com. Get a key at platform.openai.com. A check costs less than a cent.</p>
+  </section>
+  <section class="card">
+    <h3>✨ Ką daro AI · What the AI does</h3>
+    <div class="feats">
+      <label class="feat"><input type="checkbox" id="aiOn"><span class="fi">🎙️</span><span><b>Komentatorius · Commentator</b><small>Trumpi linksmi komentarai žaidžiant · Short, funny spoken comments while you play</small></span></label>
+      <label class="feat"><input type="checkbox" id="aiTales"><span class="fi">📖</span><span><b>StoryX pasakos · StoryX stories</b><small>AI kuria veikėjų pokalbius (tik vardai, be nuotraukų) · The AI writes what the characters say (names only, no pictures)</small></span></label>
+      <label class="feat"><input type="checkbox" id="aiMel"><span class="fi">🎼</span><span><b>AI melodijos · AI melodies</b><small>AI kuria melodijas Muzikos scenoje · The AI composes tunes in the Music Stage</small></span></label>
+      <label class="feat cam"><input type="checkbox" id="aiStory"><span class="fi">🖍️</span><span><b>StoryX piešinių atpažinimas · StoryX drawing recognition</b><small>Siunčia parodytų piešinių nuotraukas į OpenAI · Sends photos of the drawings shown to the camera to OpenAI</small><i>📷 Nuotraukoje gali matytis vaikas ar kambarys · A photo can show the child or the room</i></span></label>
+      <label class="feat cam"><input type="checkbox" id="aiCam"><span class="fi">👀</span><span><b>Komentatorius mato kamerą · Commentator sees the camera</b><small>Kas trečias komentaras siunčia mažą nuotrauką į OpenAI · Every third comment sends a small picture to OpenAI</small><i>📷 Siunčia kameros vaizdą · Sends camera pictures</i></span></label>
+    </div>
+  </section>
+  <details class="card"><summary>🎙️ Komentatorius · Commentator</summary>
+    <div class="grid">
+      <label>Komentarų kalba · Language<select id="aiLang"><option value="auto">Kaip žaidimo · Same as game</option><option value="lt">Lietuvių</option><option value="en">English</option></select></label>
+      <label>Balsas · Voice<select id="aiVoice"></select></label>
+      <label>Kaip dažnai · How often<select id="aiFreq"><option value="rare">Retai · Rarely</option><option value="normal">Įprastai · Normal</option><option value="often">Dažnai · Often</option></select></label>
+      <label>1 žaidėjo vardas · Player 1 name<input type="text" id="aiP1" maxlength="20"></label>
+      <label>2 žaidėjo vardas · Player 2 name<input type="text" id="aiP2" maxlength="20"></label>
+      <label>Stilius · Style<select id="aiStyle"></select></label>
+    </div>
+    <label>Papildomos instrukcijos komentatoriui · Custom prompt / instructions
+      <textarea id="aiPrompt" rows="3" placeholder="Pvz.: Kalbėk kaip krepšinio komentatorius. Mūsų katinas vardu Murkis – kartais jį paminėk. Girk už didelius šuolius."></textarea></label>
+  </details>
+  <details class="card"><summary>⚙️ Daugiau · Advanced</summary>
     <div class="grid">
       <label>Teksto modelis · Text model<input type="text" id="aiModel"></label>
       <label>Balso modelis · TTS model<input type="text" id="aiTts"></label>
       <label>Kalbėjimo greitis · Speaking speed<select id="aiSpeed"><option value="1">1.0×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.4">1.4×</option><option value="1.6">1.6×</option></select></label>
       <label>Garsumas · Volume<select id="aiVol"><option value="0.6">60%</option><option value="0.8">80%</option><option value="1">100%</option><option value="1.3">130%</option></select></label>
     </div>
+    <p class="note">Kiekvienas komentaras = 1 teksto + 1 balso užklausa (centai per žaidimą). · Each comment = 1 text + 1 speech request (cents per game).</p>
   </details>
-  <div class="btns"><button class="sec" id="aiTest">▶ Išbandyti · Test</button><button id="aiClose">✔ Išsaugoti · Save</button></div>
+  <div class="btns"><button class="sec" id="aiTest">▶ Išbandyti balsą · Test voice</button><button id="aiClose">✔ Išsaugoti · Save</button></div>
   <div id="aiStatus"></div>
-  <p class="note">Raktas saugomas tik šioje naršyklėje šiame kompiuteryje ir siunčiamas tik į api.openai.com. Kiekvienas komentaras = 1 teksto + 1 balso užklausa (centai per žaidimą). · The key stays in this browser and is only sent to api.openai.com.</p>
 </div></div>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }</script>
 <script type="module">
@@ -106,7 +145,7 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem('wallrunner') || '{}'); } catch (e) {}
 const S = Object.assign({}, DEF, saved.settings || {});
 if (saved.settings && saved.settings.gfx === undefined && saved.settings.gfx3d === false) S.gfx = '2d';   // older saves: 3D switched off
-S.ai = Object.assign({ on: false, key: '', lang: 'auto', voice: 'coral', freq: 'normal', p1: '', p2: '', style: 'cartoon', prompt: '', cam: false, model: 'gpt-5.4-mini', tts: 'gpt-4o-mini-tts', vol: 1, speed: 1.25, mel: true }, S.ai || {});
+S.ai = Object.assign({ on: false, key: '', lang: 'auto', voice: 'coral', freq: 'normal', p1: '', p2: '', style: 'cartoon', prompt: '', cam: false, storyCam: false, tales: true, chk: null, model: 'gpt-5.4-mini', tts: 'gpt-4o-mini-tts', vol: 1, speed: 1.25, mel: true }, S.ai || {});
 const P = Object.assign({ coins: 0, stars: [], world: 0, calib: null, unlockAll: false, game: 'zoo', zooBest: 0, zooStars: 0, eggBest: 0, eggStars: 0, musicBest: 0, musicStars: 0, birdBest: 0, birdStars: 0, pacBest: 0, pacStars: 0, pacRound: 0, coopBest: 0, coopStars: 0, tossBest: 0, tossStars: 0, towerBest: 0, towerStars: 0, facesBest: 0, facesStars: 0 }, saved.progress || {});
 function persist() { try { localStorage.setItem('wallrunner', JSON.stringify({ settings: S, progress: P })); } catch (e) {} }
 
@@ -140,6 +179,12 @@ const TXT = {
     gameCoop: 'Vištidės chaosas', introCoop: 'Eik į šoną, rankos aukštyn – viršutinė lentyna, žemyn – apatinė!', growupEgg: 'Mėlynas „!“ kiaušinis – viščiukai užaugs ir vysis tave!', chaseOn: 'Vištos pyksta ir vejasi! Šok – nubaidysi!', chaseOff: 'Vėl maži viščiukai!', chaseHint: 'Šok – nubaidyk vištas!', coopBig: 'Didžiulis krepšys – gaudo abi lentynas!', boing: 'Bum!',
     chamEgg: 'Chameleonas keičia spalvą – gaudyk, kai baltas!', chamGood: 'Pagavai chameleoną! +3', chamBad: 'Fui! Žalias chameleonas!', shrunk: 'Oi! Krepšys susitraukė!',
     slowMo: 'Sulėtintai…', disco: 'DISKO! Dvigubi taškai!', eggRain: 'Kiaušinių lietus!', hatched: 'Išsirito viščiukas!', airCatch: 'Šuolis +1', auto: 'Automatiškai (naršyklės)', lt: 'Lietuvių', en: 'English', langNow: 'Kalba: lietuvių', tagline: 'Judėk prieš sieną – žaisk visu kūnu!', chips: '11 žaidimų  ·  2 žaidėjai  ·  AI komentatorius  ·  be pultelio', stepHint: '◀ žingsnis kairėn   ·   žingsnis dešinėn ▶',
+    gameStory: 'StoryX', introStory: 'Kurkime istoriją! ✨', sxPick: 'Kur vyks tavo istorija?', sxCastle: 'Pilis', sxOcean: 'Vandenynas',
+    sxHint1: '☝️ Viena ranka – rodyklė', sxHint2: '🙋 Kitą ranką pakelk – paimk arba padėk', sxHintKb: '🖱️ Spustelk – paimk arba padėk · I – pridėk paveikslėlį', sxAddPic: 'I – pridėti paveikslėlį', sxShow: '🦘 Pašok – nufotografuosiu tavo piešinį!', sxFrame: '📸 Laikyk piešinį rėmelyje!', sxFrameOk: '✅ Matau popierių!', sxFrameHint: 'Laikyk arti, piešiniu į kamerą', sxFrameSay: 'Laikyk piešinį rėmelyje!', sxCloser: 'Laikyk piešinį arčiau ir nejudink!', sxHold: '📸 Nejudink!', sxProc1: '✂️ Iškerpam tavo piešinį…', sxProc2: '🔍 Žiūrim, ką nupiešei…', sxProc3: '✨ Įpučiam gyvybės…',
+    sxErrCut: 'Neradau piešinio ant popieriaus.', sxErrNet: 'Stebuklingas pagalbininkas neatsakė.', sxAgain: 'Parodyk piešinį dar kartą – truputį arčiau!', sxNew: 'Tavo piešinys čia!',
+    sxErrNone: 'Nemačiau piešinio.', sxYours: 'Tavo piešinys!', sxAiIdea: 'AI mintis', sxUse: 'Naudoti piešinį', sxRetry: 'Bandyti dar kartą', sxHoldCard: '☝️ Palaikyk rodyklę ant kortelės 2 sekundes', sxClickCard: '🖱️ Spustelk kortelę',
+    sxMv_still: 'Stovi', sxMv_roll: 'Rieda', sxMv_walk: 'Vaikšto', sxMv_fly: 'Skrenda', sxMv_swim: 'Plaukia',
+    sxPickKb: 'Spustelk – paimk', sxDropKb: 'Spustelk – padėk', sxPickUp: 'Pakelk kitą ranką – paimk', sxDrop: 'Pakelk kitą ranką – padėk',
     gamePac: 'Pakmenas labirinte', introPac: 'Surask išėjimą iš labirinto!', pacExit: 'Radai išėjimą!', pacHint: 'Patarimas – sek rodykles!', pacCaught: 'Oi! Vaiduoklis pagavo!', pacPower: 'Vaiduokliai išsigando – gaudyk juos!', pacMaze: 'Labirintas', pacAll: 'Visi labirintai įveikti!',
     cUp: 'Abi rankos', cDown: 'Pakelk koją', cLeft: 'Kairė ranka', cRight: 'Dešinė ranka', gameBirds: 'Kšš, paukščiai!', introBirds: 'Baidyk paukščius rankomis!', p2join: 'Antras žaidėjas!', p2hint: 'Antras žaidėjas – ateik į kadrą!',
     onHead: 'Fui! Ant galvos!', rush: 'Paukščių antplūdis!', justInTime: 'Vos spėjai!', player: 'Žaidėjas', winner: 'Laimėjo', draw: 'Lygiosios!', stomp: 'BUMS!',
@@ -179,6 +224,12 @@ const TXT = {
     gameCoop: 'Coop Chaos', introCoop: 'Step to a side – hands up for the top shelf, hands down for the bottom!', growupEgg: 'Blue "!" egg – the chicks grow up and chase you!', chaseOn: 'The hens are cross and chasing you! Jump to shoo them!', chaseOff: 'Little chicks again!', chaseHint: 'Jump to shoo the hens!', coopBig: 'Giant basket – it catches both shelves!', boing: 'Boing!',
     chamEgg: 'The chameleon egg changes colour – catch it when it is white!', chamGood: 'You caught the chameleon! +3', chamBad: 'Yuck! A green chameleon!', shrunk: 'Oops! The basket shrank!',
     slowMo: 'Slow motion…', disco: 'DISCO! Double points!', eggRain: 'Egg rain!', hatched: 'A chick hatched!', airCatch: 'Jump +1', auto: 'Automatic (browser)', lt: 'Lietuvių', en: 'English', langNow: 'Language: English', tagline: 'Move in front of the wall – play with your whole body!', chips: '11 games  ·  2 players  ·  AI commentator  ·  no controller', stepHint: '◀ step left   ·   step right ▶',
+    gameStory: 'StoryX', introStory: "Let's tell a story! ✨", sxPick: 'Where does your story happen?', sxCastle: 'Castle', sxOcean: 'Ocean',
+    sxHint1: '☝️ One hand = pointer', sxHint2: '🙋 Raise the other hand = pick up / put down', sxHintKb: '🖱️ Click = pick up / put down · I = add a picture', sxAddPic: 'I – add a picture', sxShow: '🦘 Jump = I take a photo of your drawing!', sxFrame: '📸 Hold your drawing in the frame!', sxFrameOk: '✅ I can see the paper!', sxFrameHint: 'Hold it close, with the drawing facing the camera', sxFrameSay: 'Hold your drawing in the frame!', sxCloser: 'Hold your drawing closer and keep it still!', sxHold: '📸 Hold still!', sxProc1: '✂️ Cutting out your drawing…', sxProc2: '🔍 Looking at what you drew…', sxProc3: '✨ Bringing it to life…',
+    sxErrCut: "I couldn't find the drawing on the paper.", sxErrNet: 'The magic helper did not answer.', sxAgain: 'Show your drawing again – a little closer!', sxNew: 'Your drawing is here!',
+    sxErrNone: "I couldn't see a drawing.", sxYours: 'Your drawing!', sxAiIdea: 'AI idea', sxUse: 'Use drawing', sxRetry: 'Try again', sxHoldCard: '☝️ Hold the pointer on a card for 2 seconds', sxClickCard: '🖱️ Click a card',
+    sxMv_still: 'Stand still', sxMv_roll: 'Roll', sxMv_walk: 'Walk', sxMv_fly: 'Fly', sxMv_swim: 'Swim',
+    sxPickKb: 'Click to pick up', sxDropKb: 'Click to put down', sxPickUp: 'Raise your other hand to pick up', sxDrop: 'Raise your other hand to put down',
     gamePac: 'Pac-Maze', introPac: 'Find the way out of the maze!', pacExit: 'You found the exit!', pacHint: 'Hint – follow the arrows!', pacCaught: 'Oops! A ghost caught you!', pacPower: 'The ghosts are scared – catch them!', pacMaze: 'Maze', pacAll: 'All mazes done!',
     cUp: 'Both hands', cDown: 'Lift a leg', cLeft: 'Left hand', cRight: 'Right hand', gameBirds: 'Shoo, Birds!', introBirds: 'Shoo the birds with your hands!', p2join: 'Player 2 joined!', p2hint: 'Player 2 – step into the picture!',
     onHead: 'Yuck! On your head!', rush: 'Bird rush!', justInTime: 'Just in time!', player: 'Player', winner: 'Winner', draw: "It's a draw!", stomp: 'STOMP!',
@@ -523,13 +574,14 @@ addEventListener('keydown', e => {
   if (game && game.kind === 'zoo' && scene === 'play' && /^[0-9]$/.test(k)) { game.kbVal = k === '0' ? 10 : +k; game.kbT = performance.now(); return; }
   if (game && game.kind === 'music' && scene === 'play' && /^[0-5]$/.test(k)) { game.kbVoice = game.kbVoice === +k ? -1 : +k; return; }
   if (game && game.kind === 'music' && scene === 'play' && k === '9') { game.kbVoice = -1; return; }
+  if (game && game.kind === 'storyx' && scene === 'play' && k.toLowerCase() === 'i') { sxUpload(); return; }
   if (game && game.kind === 'coop' && scene === 'play') { if (k === 'ArrowLeft') game.side = 0; else if (k === 'ArrowRight') game.side = 1; else if (k === 'ArrowUp') game.up = true; else if (k === 'ArrowDown') game.up = false; }
   if (k === 'ArrowLeft') { IN.kbLeft = true; IN.lane = Math.max(0, IN.lane - 1); IN.steer = IN.lane; emit('left'); e.preventDefault(); }
   else if (k === 'ArrowRight') { IN.kbRight = true; IN.lane = Math.min(2, IN.lane + 1); IN.steer = IN.lane; emit('right'); e.preventDefault(); }
   else if (k === 'ArrowUp' || k === ' ') { if (k === 'ArrowUp') IN.kbUp = true; if (!(k === 'ArrowUp' && game && (game.kind === 'coop' || (game.kind === 'flight' && game.character === 'bee'))) && !e.repeat) emit('jump'); e.preventDefault(); }
   else if (k === 'ArrowDown') { IN.kbSquat = true; e.preventDefault(); }
   else if (k === 'Enter') emit('hands');
-  else if (k === 'Escape') { if (scene === 'menu' && (menuLevel === 'worlds' || menuLevel === 'flightworlds' || menuLevel === 'flightcharacter' || menuLevel === 'beemission')) menuLevel = 'games'; else if (scene === 'calib' && P.calib && !kbOnly) calLeave(); else if (scene !== 'calib' || kbOnly) toMenu(); }
+  else if (k === 'Escape') { if (scene === 'menu' && (menuLevel === 'worlds' || menuLevel === 'flightworlds' || menuLevel === 'flightcharacter' || menuLevel === 'beemission' || menuLevel === 'storyscene')) menuLevel = 'games'; else if (scene === 'calib' && P.calib && !kbOnly) calLeave(); else if (scene !== 'calib' || kbOnly) toMenu(); }
   else {
     switch (k.toLowerCase()) {
       case 'h': showHelp = !showHelp; break;
@@ -579,6 +631,7 @@ addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene ==
   if (scene === 'calib') { const sb = calSkipBtn(); if (sb && e.clientX >= sb.x && e.clientX <= sb.x + sb.w && e.clientY >= sb.y && e.clientY <= sb.y + sb.h) { calLeave(); return; } }
   if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 60 * F), e.clientY - 60 * F) < 45 * F) openSettings();
   if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 150 * F), e.clientY - 60 * F) < 45 * F) { openAI(); return; }
+  if (scene === 'menu' && menuLevel === 'storyscene') { if (e.clientY < H * .19 && e.clientX < W * .28) menuLevel = 'games'; else if (e.clientY > H * .27 && e.clientY < H * .69) { const ch = e.clientX < W * .5 ? 'castle' : 'ocean'; if (sxScene() === ch) emit('hands'); else { P.storyScene = ch; persist(); SFX.move(); } } return; }
   if (scene === 'menu' && menuLevel === 'flightcharacter') { if (e.clientY < H*.19 && e.clientX < W*.28) menuLevel='games'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'stork':'bee'; if ((P.flightCharacter==='bee'?'bee':'stork')===choice) emit('hands'); else { P.flightCharacter=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
   if (scene === 'menu' && menuLevel === 'beemission') { if(e.clientY<H*.19 && e.clientX<W*.28) menuLevel='flightcharacter'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'nectar':'race'; if ((P.beeMission==='race'?'race':'nectar')===choice) emit('hands'); else { P.beeMission=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
   if (scene === 'menu' && menuLevel === 'flightworlds') { if (e.clientY < H*.19 && e.clientX < W*.28) { menuLevel=P.flightCharacter==='bee'?'beemission':'flightcharacter'; SFX.move(); } else if (e.clientY > H*.2 && e.clientY < H*.88) { if(e.clientX<W*.28) emit('left'); else if(e.clientX>W*.72) emit('right'); else emit('hands'); } return; }
@@ -723,6 +776,7 @@ function tryStartFlight() {
   P.flightWorld=flightCursor; persist(); startGame('flight');
 }
 function startGame(k) {
+  if (k === 'storyx') { aiReset(); game = newStoryGame(sxScene()); startCount(); return; }
   if (k === 'flight') { aiReset(); game = newFlight(flightSelection()); startCount(); return; }
   if (k === 'runner') return tryStart(); if (k === 'zoo') startZoo(); else if (k === 'eggs') startEggs(); else if (k === 'coop') startCoop(); else if (k === 'toss') startToss(); else if (k === 'tower') startTower();
   else if (k === 'faces') startFaces(); else if (k === 'music') startMusic(); else if (k === 'birds') startBirds(); else startPac();
@@ -733,7 +787,7 @@ function tryStart() {
   if (!unlocked(P.world)) { SFX.bad(); toast(t('needStars')); speak(t('needStars'), TXT.en.needStars); return; }
   aiReset(); game = newGame(P.world); startCount();
 }
-const GAMES = ['flight', 'zoo', 'faces', 'tower', 'toss', 'coop', 'runner', 'eggs', 'music', 'birds', 'pac']; // newest first
+const GAMES = ['storyx', 'flight', 'zoo', 'faces', 'tower', 'toss', 'coop', 'runner', 'eggs', 'music', 'birds', 'pac']; // newest first
 P.game = GAMES[0]; // the menu always opens on the newest game
 function startPac() { aiReset(); game = newPacGame(); startCount(); }
 function startBirds() { aiReset(); game = newBirdGame(); startCount(); }
@@ -3124,6 +3178,9 @@ function at(t, fn) { setTimeout(fn, Math.max(0, (t - ac.currentTime) * 1000)); }
 const NOTE = n => { const m = /^([A-G])(#?)(\d)$/.exec(n), semi = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (12 * (+m[3] + 1) + semi - 69) / 12); };
 const CHORD_N = { C: ['C3', 'E3', 'G3'], F: ['F2', 'A2', 'C3'], G: ['G2', 'B2', 'D3'], Am: ['A2', 'C3', 'E3'], E: ['E2', 'G#2', 'B2'] };
 const SONGS = {
+  storyx: { bpm: 96, lead: 'pluck', chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'], mel: [
+    'E5', '-', 'G5', '-', 'C5', '-', 'E5', 'D5', 'C5', '-', 'A4', '-', 'C5', '-', '-', '-', 'F5', '-', 'A5', '-', 'F5', '-', 'E5', 'D5', 'D5', '-', 'B4', '-', 'G4', '-', '-', '-',
+    'E5', 'E5', 'G5', '-', 'C6', '-', 'G5', 'E5', 'A5', '-', 'G5', 'E5', 'C5', '-', '-', '-', 'F5', 'E5', 'D5', '-', 'A4', '-', 'C5', 'D5', 'C5', '-', '-', '-', '-', '-', '-', '-'] },
   eggs: { bpm: 112, lead: 'pluck', chords: ['C', 'F', 'G', 'C', 'C', 'F', 'G', 'C'], mel: [
     'G4', 'C5', 'E5', 'C5', 'G4', 'C5', 'E5', '-', 'A4', 'C5', 'F5', 'C5', 'A4', 'C5', 'F5', '-', 'B4', 'D5', 'G5', 'D5', 'B4', 'D5', 'G5', 'F5', 'E5', 'D5', 'C5', '-', 'C5', '-', '-', '-',
     'E5', 'E5', 'D5', 'C5', 'D5', 'E5', 'G5', '-', 'F5', 'F5', 'E5', 'D5', 'C5', 'D5', 'F5', '-', 'G5', 'A5', 'G5', 'F5', 'E5', 'D5', 'B4', 'G4', 'C5', 'E5', 'G5', 'E5', 'C5', '-', '-', '-'] },
@@ -3655,6 +3712,7 @@ const AI_STYLES = {
 };
 const AI_VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer', 'verse', 'marin', 'cedar'];
 const GAME_INFO = {
+  storyx: 'StoryX: an open-ended story playground. The child brings their own drawings into a castle or ocean scene; the drawings walk, roll, fly, swim or stand still, and the child picks them up and moves them with their hands to tell a story. There is no score and no winning: encourage imagination and ask about the story.',
   runner: 'Kart Runner: the child steps left/right to change lanes, jumps over logs, squats under bars and collects coins.',
   eggs: 'Egg Catch: a farmer holds a basket over the head and walks with the child to catch eggs laid by hens; golden eggs +5, green rotten eggs must be avoided, orange spotted eggs hatch chicks that follow the farmer; jumping lifts the basket.',
   music: 'Music Stage: the child makes music with body moves – hands play notes (higher hand = higher note), lifting a leg raises the pitch, standing on one leg changes the music style, jumping makes drums, squatting sounds underwater.',
@@ -3796,18 +3854,66 @@ $('aiStyle').innerHTML = Object.entries(AI_STYLES).map(([k, v]) => `<option valu
 function openAI() {
   const A = S.ai; aiOpen = true; showHelp = false; if (scene === 'play') pause('key');
   $('aiOn').checked = A.on; $('aiKey').value = A.key; $('aiLang').value = A.lang; $('aiVoice').value = A.voice; $('aiFreq').value = A.freq;
-  $('aiP1').value = A.p1; $('aiP2').value = A.p2; $('aiStyle').value = A.style; $('aiPrompt').value = A.prompt; $('aiCam').checked = A.cam; $('aiMel').checked = A.mel !== false;
+  $('aiP1').value = A.p1; $('aiP2').value = A.p2; $('aiStyle').value = A.style; $('aiPrompt').value = A.prompt; $('aiCam').checked = A.cam; $('aiStory').checked = !!A.storyCam; $('aiTales').checked = A.tales !== false; $('aiKey').type = 'password'; $('aiCheckOut').innerHTML = ''; $('aiMel').checked = A.mel !== false;
   $('aiModel').value = A.model; $('aiTts').value = A.tts; $('aiVol').value = String(A.vol); $('aiSpeed').value = String(A.speed);
-  $('aiStatus').textContent = AI.err ? '⚠ ' + AI.err : ''; $('ai').classList.remove('hide'); setTimeout(() => $('aiKey').focus(), 50);
+  $('aiStatus').textContent = AI.err ? '⚠ ' + AI.err : ''; aiBadge(); $('ai').classList.remove('hide'); if (!A.key) setTimeout(() => $('aiKey').focus(), 50);
 }
 function readAI() {
   Object.assign(S.ai, { on: $('aiOn').checked, key: $('aiKey').value.trim(), lang: $('aiLang').value, voice: $('aiVoice').value, freq: $('aiFreq').value,
-    p1: $('aiP1').value.trim(), p2: $('aiP2').value.trim(), style: $('aiStyle').value, prompt: $('aiPrompt').value.trim(), cam: $('aiCam').checked, mel: $('aiMel').checked,
+    p1: $('aiP1').value.trim(), p2: $('aiP2').value.trim(), style: $('aiStyle').value, prompt: $('aiPrompt').value.trim(), cam: $('aiCam').checked, storyCam: $('aiStory').checked, tales: $('aiTales').checked, mel: $('aiMel').checked,
     model: $('aiModel').value.trim() || 'gpt-5.4-mini', tts: $('aiTts').value.trim() || 'gpt-4o-mini-tts', vol: +$('aiVol').value || 1, speed: +$('aiSpeed').value || 1.25 });
   persist();
 }
 function closeAI() { readAI(); aiOpen = false; $('ai').classList.add('hide'); if (game && game.players) game.players.forEach(p => { p.label = (S.ai[p.id ? 'p2' : 'p1'] || '').slice(0, 10) || String(p.id + 1); }); }
-$('aiClose').onclick = closeAI;
+$('aiClose').onclick = closeAI; $('aiX').onclick = closeAI;
+$('aiShow').onclick = () => { const k = $('aiKey'); k.type = k.type === 'password' ? 'text' : 'password'; };
+$('aiKey').oninput = () => { $('aiCheckOut').innerHTML = ''; aiBadge(); };
+$('aiModel').oninput = aiBadge;
+/* key check: is the key valid, can it use the chosen models, does the account have credit */
+const keyTail = k => (k || '').slice(-4);
+function aiBadge() {
+  const b = $('aiBadge'), k = $('aiKey').value.trim(), c = S.ai.chk, model = $('aiModel').value.trim() || 'gpt-5.4-mini';
+  if (!k) { b.className = 'kbadge'; b.textContent = '🔑 Nėra rakto · No key'; return; }
+  if (c && c.tail === keyTail(k) && c.model === model) { b.className = 'kbadge ' + (c.ok ? 'ok' : 'bad'); b.textContent = c.ok ? '✓ Raktas veikia · Key works' : '✗ Raktas neveikia · Key does not work'; return; }
+  b.className = 'kbadge'; b.textContent = '? Nepatikrinta · Not checked';
+}
+async function aiCheckKey() {
+  const key = $('aiKey').value.trim(), model = $('aiModel').value.trim() || 'gpt-5.4-mini', tts = $('aiTts').value.trim() || 'gpt-4o-mini-tts', out = $('aiCheckOut'), btn = $('aiCheck');
+  out.innerHTML = ''; const add = (cls, text) => { const li = document.createElement('li'); li.className = cls; li.textContent = text; out.appendChild(li); return li; };
+  if (!key) { add('bad', '✗ Pirma įvesk raktą · Enter a key first'); return; }
+  if (!/^sk-[A-Za-z0-9_-]{20,}$/.test(key)) add('warn', '⚠ Raktas neatrodo kaip OpenAI raktas (prasideda „sk-“) · This does not look like an OpenAI key (it starts with "sk-")');
+  btn.disabled = true; const wait = add('', '⏳ Tikrinama… · Checking…'); let verdict = null;
+  const H0 = { Authorization: 'Bearer ' + key };
+  try {
+    const r = await fetch('https://api.openai.com/v1/models', { headers: H0 });
+    if (r.status === 401) { verdict = false; add('bad', '✗ Raktas neteisingas arba atšauktas · The key is not valid or was revoked'); }
+    else if (r.status === 403) { verdict = false; add('bad', '✗ Raktas neturi teisių (projekto teisės ar šalis) · The key has no access (project permissions or country)'); }
+    else if (r.status === 429) add('warn', '⚠ Per daug užklausų – pabandyk po minutės · Too many requests – try again in a minute');
+    else if (!r.ok) add('bad', `✗ OpenAI klaida ${r.status} · OpenAI error ${r.status}`);
+    else {
+      add('ok', '✓ Raktas galioja · The key is valid');
+      const ids = new Set(((await r.json()).data || []).map(m => m.id)), hasM = ids.has(model);
+      add(hasM ? 'ok' : 'bad', hasM ? `✓ Teksto modelis „${model}“ pasiekiamas · Text model "${model}" is available` : `✗ Teksto modelio „${model}“ šiam raktui nėra – pakeisk skiltyje „Daugiau“ · Text model "${model}" is not available for this key – change it under Advanced`);
+      add(ids.has(tts) ? 'ok' : 'warn', ids.has(tts) ? `✓ Balso modelis „${tts}“ pasiekiamas · Voice model "${tts}" is available` : `⚠ Balso modelio „${tts}“ nėra – komentatorius negalės kalbėti · Voice model "${tts}" is not available – the commentator cannot speak`);
+      if (!hasM) verdict = false;
+      else {
+        const t0 = performance.now(), body = { model, messages: [{ role: 'user', content: 'Reply with the single word OK.' }], max_completion_tokens: 200, reasoning_effort: 'low' };
+        const call = () => fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { ...H0, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        let q = await call();
+        if (q.status === 400) { const m = await q.text(); if (/reasoning|max_completion|unsupported/i.test(m)) { delete body.reasoning_effort; if (/max_completion/i.test(m)) { delete body.max_completion_tokens; body.max_tokens = 20; } q = await call(); } }
+        if (q.ok) { const u = (await q.json()).usage || {}, sec = ((performance.now() - t0) / 1000).toFixed(1); verdict = true; add('ok', `✓ Modelis atsako per ${sec} s (${u.total_tokens || '?'} žetonų) · The model answers in ${sec} s (${u.total_tokens || '?'} tokens)`); }
+        else { const m = await q.text();
+          if (/insufficient_quota|billing/i.test(m)) { verdict = false; add('bad', '✗ Paskyroje nėra kreditų – papildyk platform.openai.com → Billing · No credit on the account – add credit at platform.openai.com → Billing'); }
+          else if (q.status === 429) add('warn', '⚠ Per daug užklausų – pabandyk vėliau · Rate limited – try again later');
+          else { verdict = false; add('bad', `✗ Modelio klaida ${q.status} · Model error ${q.status}: ${m.slice(0, 120)}`); } }
+      }
+    }
+  } catch (e) { add('bad', '✗ Nepavyko pasiekti api.openai.com – patikrink internetą ar blokatorių · Could not reach api.openai.com – check the internet or an ad blocker'); }
+  wait.remove(); btn.disabled = false;
+  if (verdict !== null) { S.ai.chk = { tail: keyTail(key), model, ok: verdict, at: Date.now() }; persist(); }
+  aiBadge();
+}
+$('aiCheck').onclick = aiCheckKey;
 $('aiTest').onclick = async () => {
   readAI(); const st = $('aiStatus');
   if (!S.ai.key) { st.textContent = '⚠ Įvesk OpenAI API raktą · Enter your API key'; return; }
@@ -4066,8 +4172,722 @@ function drawStartHold() {                      // menu: progress bar while both
   txt('🙌 ' + t('startHold'), W / 2, y - 34 * F, 36 * F, '#fff');
 }
 
+/* ================= StoryX (by Gediminas): the child's own drawings come alive in a castle or ocean scene =================
+   Open-ended: no score, no timer, no results. One hand is a pointer; raising the other hand picks up or drops the object
+   under the pointer. Everything lives in canvas pixels as fractions of W/H: 2D draws it directly, and the 3D world puts each
+   cutout where its feet meet the ground, so both paths line up. Cutouts stay in memory only, never in the saved progress. */
+const SX_SCENES = {
+  castle: { icon: '🏰', horizon: 0.47, sky: [0.08, 0.34], water: [0.53, 0.6], ground: [0.64, 0.95], castleY: 0.52,
+    start: [['🐎', 'walk', 0.26, 0.84], ['🌳', 'still', 0.82, 0.76], ['🐉', 'fly', 0.64, 0.2]] },
+  ocean: { icon: '🌊', horizon: 0.42, sky: [0.08, 0.32], water: [0.5, 0.8], ground: [0.86, 0.96],
+    start: [['🐠', 'swim', 0.3, 0.64], ['🦀', 'walk', 0.72, 0.93], ['🐦', 'fly', 0.55, 0.2]] }
+};
+const SX_MOVES = ['still', 'roll', 'walk', 'fly', 'swim'], SX_MAX = 12;
+const SX_MOVE_ICON = { still: '🧍', roll: '🛞', walk: '🚶', fly: '🪽', swim: '🐟' };
+const sxRound = cv => { const a = cv.width / cv.height; return a > 0.75 && a < 1.33; };   // balls and wheels spin; wide things (cars) glide on their wheels
+const sxScene = () => SX_SCENES[P.storyScene] ? P.storyScene : 'castle';
+/* a cutout canvas -> cropped to its opaque pixels, with a white sticker border like a paper cutout */
+function sxTrim(c) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return c; const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); return o;
+}
+function sxSticker(c) {
+  const b = Math.max(4, Math.round(Math.max(c.width, c.height) * 0.035)), o = document.createElement('canvas'); o.width = c.width + b * 2; o.height = c.height + b * 2;
+  const x = o.getContext('2d'), sil = document.createElement('canvas'); sil.width = c.width; sil.height = c.height;
+  const sx = sil.getContext('2d'); sx.drawImage(c, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#fff'; sx.fillRect(0, 0, sil.width, sil.height);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; x.drawImage(sil, b + Math.cos(a) * b, b + Math.sin(a) * b); }
+  x.drawImage(c, b, b); return o;
+}
+function sxEmojiCut(ch) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.font = '200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 128, 140);
+  return sxSticker(sxTrim(c));
+}
+function newStoryGame(id) {
+  const SC = SX_SCENES[id] || SX_SCENES.castle;
+  const G0 = { kind: 'storyx', sceneId: id, SC, t: 0, started: false, msg: '', msgT: 0, phase: 'scene', objs: [], nid: 1, hover: null, held: null, ver: 0, armed: true };
+  SC.start.forEach(([ch, move, fx, fy]) => sxAdd(G0, { cv: sxEmojiCut(ch), label: ch, move, fx, fy, starter: true }));
+  return G0;
+}
+function sxAdd(G0, o) {
+  if (G0.objs.length >= SX_MAX) { const i = G0.objs.findIndex(q => !q.held); if (i >= 0) G0.objs.splice(i, 1); }   // the oldest makes room
+  const q = Object.assign({ id: G0.nid++, dir: 1, ph: Math.random() * 6, rot: 0, held: false, rest: 0, turnT: 4 + Math.random() * 5, vy: 0 }, o);
+  G0.objs.push(q); G0.ver++; return q;
+}
+/* where each kind of mover belongs; 'still' stays wherever it is put */
+const sxBand = (G0, o) => o.move === 'fly' ? G0.SC.sky : o.move === 'swim' ? G0.SC.water : o.move === 'still' ? null : G0.SC.ground;
+function sxSize(G0, o) {   // height in pixels: nearer the bottom of the screen = bigger
+  const hz = G0.SC.horizon, k = Math.max(0, Math.min(1, (o.fy - hz) / (1 - hz)));
+  const pk = o.born != null ? Math.min(1, (G0.t - o.born) * 2.5) - 1 : 0, pop = 1 + 2.7 * pk * pk * pk + 1.7 * pk * pk;
+  let h = H * (o.fy < hz ? 0.15 : lerp(0.09, 0.25, k)) * (o.held ? 1.12 : 1) * Math.max(0.05, pop);
+  const ar = o.cv.width / o.cv.height; if (h * ar > W * 0.3) h = W * 0.3 / ar; return [h * ar, h];
+}
+/* the drawn pose of an object (shared by 2D and 3D): feet position, lift, tilt, roll and flip */
+function sxPose(G0, o, now) {
+  const t = now / 1000, [w, h] = sxSize(G0, o), p = { x: o.fx * W, y: o.fy * H, w, h, lift: 0, tilt: 0, rot: 0, flip: o.dir < 0 && o.move !== 'still', squash: 1 };
+  if (o.held) { p.tilt = Math.sin(t * 9) * 0.08; p.lift = h * 0.05; return p; }
+  if (o.move === 'walk' && !o.rest) { p.lift = Math.abs(Math.sin(t * 7 + o.ph)) * h * 0.06; p.tilt = Math.sin(t * 7 + o.ph) * 0.09; }
+  else if (o.move === 'roll') { if (sxRound(o.cv)) p.rot = o.rot; else { p.lift = Math.abs(Math.sin(t * 14 + o.ph)) * h * 0.02; p.tilt = Math.sin(t * 14 + o.ph) * 0.025; } }
+  else if (o.move === 'fly') { p.lift = Math.sin(t * 1.6 + o.ph) * H * 0.025; p.tilt = Math.cos(t * 1.6 + o.ph) * 0.1 * (o.dir || 1); p.squash = 1 + Math.sin(t * 11 + o.ph) * 0.05; }
+  else if (o.move === 'swim') { p.lift = Math.sin(t * 2.2 + o.ph) * H * 0.01; p.tilt = Math.sin(t * 2.2 + o.ph) * 0.12; }
+  else p.squash = 1 + Math.sin(t * 2 + o.ph) * 0.02;
+  return p;
+}
+/* ---------- the hand pointer: one hand points, the other hand raised = pick up / drop ---------- */
+const SXP = { side: null, lowT: 0, trigOn: true, lastTrig: -1e9, fx: null, fy: null, x: -1, y: -1, on: false, trig: false, lt: 0, mx: -1, my: -1, click: false };
+function sxPointer(now) {
+  SXP.trig = false; const dt = Math.min(0.1, SXP.lt ? (now - SXP.lt) / 1000 : 0); SXP.lt = now;
+  if (!trackOn()) { SXP.side = null; SXP.on = SXP.mx >= 0; SXP.x = SXP.mx; SXP.y = SXP.my; if (SXP.click) { SXP.x = SXP.click[0]; SXP.y = SXP.click[1]; SXP.click = false; SXP.trig = true; } return SXP; }   // a click acts where it happened
+  const lm = T.lm; if (!lm || !T.present) { SXP.on = false; return SXP; }
+  const vis = i => (lm[i].visibility === undefined ? 1 : lm[i].visibility), mx = x => (S.mirror ? 1 - x : x);
+  const shY = (lm[11].y + lm[12].y) / 2, hipY = (lm[23].y + lm[24].y) / 2, tor = Math.max(0.06, hipY - shY);
+  const torX = tor * (video.videoHeight || 480) / (video.videoWidth || 640);
+  const hand = s => { const w = s === 'L' ? 15 : 16, sh = s === 'L' ? 11 : 12; return { ok: vis(w) > 0.3, x: mx(lm[w].x), y: lm[w].y, sx: mx(lm[sh].x), sy: lm[sh].y }; };
+  const L = hand('L'), R = hand('R'), low = q => !q.ok || q.y > hipY - 0.12 * tor;
+  if (SXP.side) { SXP.lowT = low(SXP.side === 'L' ? L : R) ? SXP.lowT + dt : 0; if (SXP.lowT > 0.8) SXP.side = null; }
+  if (!SXP.side) {
+    const cand = [['L', L], ['R', R]].filter(([, q]) => !low(q)).sort((a, b) => Math.abs(b[1].x - b[1].sx) - Math.abs(a[1].x - a[1].sx));
+    if (!cand.length) { SXP.on = false; return SXP; }
+    SXP.side = cand[0][0]; SXP.lowT = 0; SXP.trigOn = true; SXP.fx = new OneEuro(1.1, 1.4); SXP.fy = new OneEuro(1.1, 1.4);   // the other hand must come down before it counts
+  }
+  const p = SXP.side === 'L' ? L : R, o = SXP.side === 'L' ? R : L, out = SXP.side === 'L' ? -1 : 1, ts = now / 1000;
+  const nx = 0.5 + (p.x - (p.sx + out * 0.35 * torX)) / (1.7 * torX), ny = 0.5 + (p.y - (p.sy - 0.1 * tor)) / (1.5 * tor);
+  SXP.x = SXP.fx.f(Math.max(0, Math.min(1, nx)), ts) * W; SXP.y = SXP.fy.f(Math.max(0, Math.min(1, ny)), ts) * H; SXP.on = true;
+  const lift = o.ok ? (o.sy - o.y) / tor : -1;   // the other hand: > 0 means above its shoulder
+  if (!SXP.trigOn && lift > 0.12 && now - SXP.lastTrig > 450) { SXP.trigOn = true; SXP.lastTrig = now; SXP.trig = true; }
+  else if (SXP.trigOn && lift < 0) SXP.trigOn = false;
+  return SXP;
+}
+addEventListener('pointermove', e => { if (game && game.kind === 'storyx') { SXP.mx = e.clientX; SXP.my = e.clientY; } });
+addEventListener('pointerdown', e => { if (game && game.kind === 'storyx' && scene === 'play' && !trackOn()) { SXP.mx = e.clientX; SXP.my = e.clientY;
+  const b = sxUpBtn(); if (game.phase === 'scene' && e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) sxUpload(); else SXP.click = [e.clientX, e.clientY]; } });
+/* for an adult without a camera (keyboard mode): choose a picture file instead of showing a drawing */
+const sxUpBtn = () => { const w = Math.max(300 * F, 190), h = Math.max(64 * F, 44); return { x: W - w - 30 * F, y: Math.max(120 * F, 56), w, h }; };
+let sxFile = null;
+function sxUpload() {
+  const G0 = game; if (!G0 || G0.kind !== 'storyx' || G0.phase !== 'scene') return;
+  if (!sxFile) { sxFile = document.createElement('input'); sxFile.type = 'file'; sxFile.accept = 'image/*'; sxFile.style.display = 'none'; document.body.appendChild(sxFile);
+    sxFile.onchange = () => { const f = sxFile.files && sxFile.files[0]; sxFile.value = ''; if (!f || !game || game.kind !== 'storyx' || game.phase !== 'scene') return;
+      const im = new Image(), url = URL.createObjectURL(f);
+      im.onload = () => { URL.revokeObjectURL(url); const k = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const G1 = game; G1.shot = c; G1.phase = 'flash'; G1.fT = 0; sxShutter(); sxStartJob(G1); };
+      im.onerror = () => { URL.revokeObjectURL(url); toast(t('sxErrCut')); }; im.src = url; }; }
+  sxFile.click();
+}
+/* ---------- seeing a drawing held up to the camera (on the device, about 9 times a second, on a 96×72 picture) ---------- */
+const SXD = { cv: document.createElement('canvas'), t: 0, base: -1, stable: 0, box: null, hit: false, ok: false, miss: 9, last: null };
+SXD.cv.width = 96; SXD.cv.height = 72;
+/* the biggest 4-connected region of mask pixels: labels, its label and its pixel count/box */
+function sxComp(mask, w, h, pick) {
+  const n = w * h, lab = new Int32Array(n), st = new Int32Array(n); let cur = 0, best = 0, bestV = -1, info = null;
+  for (let i = 0; i < n; i++) { if (!mask[i] || lab[i]) continue; cur++; let sp = 0, cnt = 0, x0 = w, y0 = h, x1 = 0, y1 = 0; st[sp++] = i; lab[i] = cur;
+    while (sp) { const j = st[--sp], x = j % w, y = (j / w) | 0; cnt++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && mask[j - 1] && !lab[j - 1]) { lab[j - 1] = cur; st[sp++] = j - 1; } if (x < w - 1 && mask[j + 1] && !lab[j + 1]) { lab[j + 1] = cur; st[sp++] = j + 1; }
+      if (y > 0 && mask[j - w] && !lab[j - w]) { lab[j - w] = cur; st[sp++] = j - w; } if (y < h - 1 && mask[j + w] && !lab[j + w]) { lab[j + w] = cur; st[sp++] = j + w; } }
+    const r = { n: cnt, x0, y0, x1, y1 }, v = pick ? pick(r) : cnt; if (v > bestV) { bestV = v; best = cur; info = r; } }
+  return { lab, best, info };
+}
+function sxLumSat(d, n) { const lum = new Float32Array(n), sat = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const r = d[i * 4], gg = d[i * 4 + 1], bb = d[i * 4 + 2]; lum[i] = 0.3 * r + 0.59 * gg + 0.11 * bb; sat[i] = Math.max(r, gg, bb) - Math.min(r, gg, bb); } return { lum, sat }; }
+function sxPaper(d, w, h) {   // the biggest bright, grey region (paper) and how much is drawn inside it
+  const n = w * h, { lum, sat } = sxLumSat(d, n), srt = Array.from(lum).sort((a, b) => a - b), thr = Math.max(115, srt[Math.floor(n * 0.8)] * 0.82);
+  const pap = new Uint8Array(n); for (let i = 0; i < n; i++) pap[i] = lum[i] >= thr && sat[i] < 42 ? 1 : 0;
+  const { lab, best, info } = sxComp(pap, w, h); if (!info) return null;
+  const bw = info.x1 - info.x0 + 1, bh = info.y1 - info.y0 + 1; let ink = 0;
+  for (let y = info.y0; y <= info.y1; y++) for (let x = info.x0; x <= info.x1; x++) { const i = y * w + x; if (lab[i] !== best && (sat[i] > 55 || lum[i] < thr * 0.55)) ink++; }
+  return { area: bw * bh / n, paper: info.n / n, fill: info.n / (bw * bh), ink: ink / (bw * bh), box: { x0: info.x0 / w, y0: info.y0 / h, x1: (info.x1 + 1) / w, y1: (info.y1 + 1) / h } };
+}
+function sxDetect(now) {
+  if (!trackOn() || video.readyState < 2 || !video.videoWidth) { SXD.ok = SXD.hit = false; SXD.miss = 9; return; }
+  if (now - SXD.t < 110) return; const dt = SXD.t ? Math.min(0.3, (now - SXD.t) / 1000) : 0.11; SXD.t = now;
+  const x = SXD.cv.getContext('2d', { willReadFrequently: true }); x.drawImage(video, 0, 0, 96, 72);
+  const r = sxPaper(x.getImageData(0, 0, 96, 72).data, 96, 72), base = Math.max(0, SXD.base);
+  const ok = !!r && r.area > 0.2 && r.paper > 0.13 && r.fill > 0.4 && r.ink > 0.015 && r.ink < 0.6 && r.paper > base + 0.1;
+  if (!ok && r) SXD.base = SXD.base < 0 ? r.paper : SXD.base + (r.paper - SXD.base) * Math.min(1, dt / 8);   // a white wall slowly becomes the normal picture
+  if (ok) { const b = r.box, L = SXD.last, steady = L && Math.abs(b.x0 + b.x1 - L.x0 - L.x1) < 0.12 && Math.abs(b.y0 + b.y1 - L.y0 - L.y1) < 0.12 && Math.abs((b.x1 - b.x0) / (L.x1 - L.x0) - 1) < 0.2;
+    SXD.stable = steady ? SXD.stable + dt : 0; SXD.last = b; SXD.box = b; SXD.miss = 0; }
+  else { SXD.stable = 0; SXD.last = null; SXD.miss += dt; }
+  SXD.ok = ok; SXD.hit = ok && SXD.stable >= 0.45;
+}
+/* the camera picture (not mirrored: drawings keep their real direction) cut to the paper, at most 1024 px */
+function sxGrab(box) {
+  const vw = video.videoWidth, vh = video.videoHeight, m = 0.03, x0 = Math.max(0, box.x0 - m) * vw, y0 = Math.max(0, box.y0 - m) * vh, x1 = Math.min(1, box.x1 + m) * vw, y1 = Math.min(1, box.y1 + m) * vh;
+  const sw = x1 - x0, sh = y1 - y0, k = Math.min(1, 1024 / Math.max(sw, sh)), c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(video, x0, y0, sw, sh, 0, 0, c.width, c.height); return c;
+}
+/* cut the drawing out of the paper, on the device: keep the child's own lines, colours and texture.
+   hint (optional, from the AI): the drawing's box as fractions of the picture, to choose the right piece. */
+function sxCutout(src, hint) {
+  const k = Math.min(1, 640 / Math.max(src.width, src.height)), w = Math.max(16, Math.round(src.width * k)), h = Math.max(16, Math.round(src.height * k)), n = w * h;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
+  const img = x.getImageData(0, 0, w, h), d = img.data, { lum, sat } = sxLumSat(d, n);
+  // paper is lit unevenly: compare each pixel with the bright paper near it (90th percentile per block, widened to the neighbours)
+  const B = 24, gw = Math.ceil(w / B), gh = Math.ceil(h / B), lv = new Float32Array(gw * gh), lv2 = new Float32Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const v = []; for (let y = gy * B; y < Math.min(h, gy * B + B); y++) for (let xx = gx * B; xx < Math.min(w, gx * B + B); xx++) v.push(lum[y * w + xx]); v.sort((a, b) => a - b); lv[gy * gw + gx] = v[Math.floor(v.length * 0.9)]; }
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = gx + i, Y = gy + j; if (X >= 0 && Y >= 0 && X < gw && Y < gh) m = Math.max(m, lv[Y * gw + X]); } lv2[gy * gw + gx] = m; }
+  const level = new Float32Array(n);
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { const fx = Math.max(0, Math.min(gw - 1.001, xx / B - 0.5)), fy = Math.max(0, Math.min(gh - 1.001, y / B - 0.5)), ix = fx | 0, iy = fy | 0, ax = fx - ix, ay = fy - iy;
+    const a = lv2[iy * gw + ix], b = lv2[iy * gw + Math.min(gw - 1, ix + 1)], c2 = lv2[Math.min(gh - 1, iy + 1) * gw + ix], d2 = lv2[Math.min(gh - 1, iy + 1) * gw + Math.min(gw - 1, ix + 1)];
+    level[y * w + xx] = Math.max(60, (a * (1 - ax) + b * ax) * (1 - ay) + (c2 * (1 - ax) + d2 * ax) * ay); }
+  const pap = new Uint8Array(n); for (let i = 0; i < n; i++) pap[i] = lum[i] > level[i] * 0.8 && sat[i] < 45 && lum[i] > 90 ? 1 : 0;
+  const P = sxComp(pap, w, h); if (!P.info || P.info.n < n * 0.15) return null;
+  const isP = i => P.lab[i] === P.best;
+  // background: reached from the picture's border without crossing the paper (the room, fingers holding the edge)
+  const out = new Uint8Array(n), st = new Int32Array(n); let sp = 0;
+  const seed = (i, m) => { if (!m[i] && !isP(i)) { m[i] = 1; st[sp++] = i; } };
+  for (let xx = 0; xx < w; xx++) { seed(xx, out); seed((h - 1) * w + xx, out); } for (let y = 0; y < h; y++) { seed(y * w, out); seed(y * w + w - 1, out); }
+  const nb = (j, f) => { const xx = j % w; if (xx > 0) f(j - 1); if (xx < w - 1) f(j + 1); if (j >= w) f(j - w); if (j < n - w) f(j + w); };
+  while (sp) nb(st[--sp], i => seed(i, out));
+  // what is drawn on the paper, thickened a little so small gaps in outlines close and a paper edge stays around the drawing
+  const ink = new Uint8Array(n); for (let i = 0; i < n; i++) ink[i] = !out[i] && !isP(i) ? 1 : 0;
+  const r = Math.max(3, Math.round(Math.min(w, h) * 0.018)), tmp = new Uint8Array(n), dil = new Uint8Array(n);
+  for (let y = 0; y < h; y++) { let run = -1e9; for (let xx = 0; xx < w; xx++) { if (ink[y * w + xx]) run = xx; tmp[y * w + xx] = xx - run <= r ? 1 : 0; } run = 1e9; for (let xx = w - 1; xx >= 0; xx--) { if (ink[y * w + xx]) run = xx; if (run - xx <= r) tmp[y * w + xx] = 1; } }
+  for (let xx = 0; xx < w; xx++) { let run = -1e9; for (let y = 0; y < h; y++) { if (tmp[y * w + xx]) run = y; dil[y * w + xx] = y - run <= r ? 1 : 0; } run = 1e9; for (let y = h - 1; y >= 0; y--) { if (tmp[y * w + xx]) run = y; if (run - y <= r) dil[y * w + xx] = 1; } }
+  // the paper around the drawing goes away: flood from the paper's outer edge through everything that is not drawn
+  const gone = new Uint8Array(n); sp = 0;
+  const seed2 = i => { if (!gone[i] && !out[i] && !dil[i]) { gone[i] = 1; st[sp++] = i; } };
+  for (let i = 0; i < n; i++) if (isP(i) && !dil[i]) { const xx = i % w, y = (i / w) | 0; if (xx === 0 || y === 0 || xx === w - 1 || y === h - 1 || out[i - 1] || out[i + 1] || out[i - w] || out[i + w]) seed2(i); }
+  while (sp) nb(st[--sp], seed2);
+  const keep = new Uint8Array(n); for (let i = 0; i < n; i++) keep[i] = !out[i] && !gone[i] ? 1 : 0;
+  // the most prominent piece: the one under the AI's box, otherwise the biggest
+  const hb = hint && { x0: hint.x0 * w, y0: hint.y0 * h, x1: hint.x1 * w, y1: hint.y1 * h };
+  const K0 = sxComp(keep, w, h, q => hb ? Math.max(0, Math.min(q.x1, hb.x1) - Math.max(q.x0, hb.x0)) * Math.max(0, Math.min(q.y1, hb.y1) - Math.max(q.y0, hb.y0)) + q.n * 1e-3 : q.n);
+  if (!K0.info || K0.info.n < n * 0.01) return null;
+  const { x0, y0, x1, y1 } = K0.info;
+  // paper to white, colours kept: divide by the paper's own brightness
+  for (let i = 0; i < n; i++) { const on = K0.lab[i] === K0.best, s0 = 238 / level[i]; d[i * 4] = Math.min(255, d[i * 4] * s0); d[i * 4 + 1] = Math.min(255, d[i * 4 + 1] * s0); d[i * 4 + 2] = Math.min(255, d[i * 4 + 2] * s0); d[i * 4 + 3] = on ? 255 : 0; }
+  x.putImageData(img, 0, 0);
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); return o;
+}
+/* the work after the photo: the AI names the drawing and finds it (if an adult allowed it), then the device cuts it out */
+function sxStartJob(G0) {
+  const J = G0.job = { stage: 0, done: false, res: null, err: null }, shot = G0.shot;
+  (async () => {
+    try {
+      await new Promise(r => setTimeout(r, 60)); J.stage = 1; let ai = null;
+      if (sxAIOn()) { try { ai = await sxAsk(shot); } catch (e) { console.warn('StoryX: no answer from the AI, cutting out on the device only', e); } }
+      if (ai && !ai.found) throw new Error('noart');
+      J.stage = 2; const cut = sxCutout(shot, ai && ai.box); if (!cut) throw new Error('nocut');
+      J.res = { cv: cut, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
+    } catch (e) { J.err = e.message || 'fail'; }
+    J.done = true; })();
+}
+function sxShutter() { tone(1800, 0.04, 'square', 0.12); setTimeout(() => tone(900, 0.07, 'square', 0.1), 60); }
+/* ---------- the AI looks at the photo (only when an adult allowed it in AI settings and a key is set) ---------- */
+const sxAIOn = () => !!(S.ai.key && S.ai.storyCam);
+async function sxAsk(shot) {
+  const img = shot.toDataURL('image/jpeg', 0.85);
+  const sys = ['You look at a photo of a child\'s drawing that the child holds up to a camera at home.',
+    'Find the single most prominent drawing: the biggest and clearest one. Ignore hands, the room and small doodles.',
+    'Reply with JSON only: {"found": true|false, "label": "short English name, e.g. red car", "label_lt": "the same in Lithuanian", "move": "still|roll|walk|fly|swim", "sure": 0..1, "box": [x0, y0, x1, y1]}',
+    'box: the drawing\'s box as fractions (0..1) of the photo width and height.',
+    'move: things with wheels and balls roll; animals and people walk; birds, planes, butterflies, dragons, balloons and rockets fly; fish, boats, whales and ducks swim; houses, trees, flowers and everything else stay still.',
+    'If you cannot tell what it is, use move "still" and sure below 0.5. If there is no drawing at all, found is false.'].join('\n');
+  const o = await sxJSON(sys, [{ type: 'text', text: 'What did the child draw?' }, { type: 'image_url', image_url: { url: img, detail: 'low' } }], 600, 25000);
+  const b = Array.isArray(o.box) && o.box.length === 4 && o.box.every(v => typeof v === 'number') ? o.box.map(v => Math.max(0, Math.min(1, v > 1.5 ? v / 100 : v))) : null;
+  return { found: o.found !== false, label: String(o.label || '').slice(0, 40), label_lt: String(o.label_lt || '').slice(0, 40), move: SX_MOVES.includes(o.move) ? o.move : 'still', sure: +o.sure || 0,
+    box: b && b[2] > b[0] && b[3] > b[1] ? { x0: b[0], y0: b[1], x1: b[2], y1: b[3] } : null };
+}
+/* ---------- review: a big preview, five movement cards and Use / Try again; hold the pointer on a card for 2 s ---------- */
+const SX_HOLD = 2;
+function sxRevLayout() {
+  const land = W > H * 1.1, cards = [];
+  if (land) {
+    const x0 = W * 0.5, cw = (W * 0.46 - 2 * 16 * F) / 3, chh = H * 0.2;
+    SX_MOVES.forEach((m, i) => { const r = Math.floor(i / 3), c = i % 3, n = r ? 2 : 3, off = r ? (cw + 16 * F) / 2 : 0; cards.push({ id: m, x: x0 + off + c * (cw + 16 * F), y: H * 0.2 + r * (chh + 16 * F), w: cw, h: chh }); });
+    const by = H * 0.68, bw = W * 0.22; cards.push({ id: 'use', x: x0, y: by, w: bw, h: H * 0.22 }, { id: 'again', x: x0 + bw + W * 0.02, y: by, w: bw, h: H * 0.22 });
+    return { cards, prev: { x: W * 0.04, y: H * 0.2, w: W * 0.42, h: H * 0.7 } };
+  }
+  const cw = (W * 0.92 - 4 * 10 * F) / 5; SX_MOVES.forEach((m, i) => cards.push({ id: m, x: W * 0.04 + i * (cw + 10 * F), y: H * 0.56, w: cw, h: H * 0.14 }));
+  cards.push({ id: 'use', x: W * 0.04, y: H * 0.74, w: W * 0.44, h: H * 0.16 }, { id: 'again', x: W * 0.52, y: H * 0.74, w: W * 0.44, h: H * 0.16 });
+  return { cards, prev: { x: W * 0.1, y: H * 0.14, w: W * 0.8, h: H * 0.38 } };
+}
+function sxReviewStep(G0, dt, P0) {
+  const R0 = G0.rev; R0.t += dt; R0.cool = Math.max(0, (R0.cool || 0) - dt); if (R0.t < 0.6) return;
+  const L = sxRevLayout(), c = P0.on ? L.cards.find(q => P0.x >= q.x && P0.x <= q.x + q.w && P0.y >= q.y && P0.y <= q.y + q.h) : null;
+  if (!c || c.id !== R0.hov) { R0.hov = c ? c.id : null; R0.hold = 0; }
+  let go = null; if (!trackOn()) { if (P0.trig && c) go = c.id; }
+  else if (c && R0.cool <= 0 && !(SX_MOVES.includes(c.id) && c.id === R0.move)) { R0.hold += dt; if (R0.hold >= SX_HOLD) go = c.id; }
+  if (!go) return; R0.hold = 0; R0.cool = 0.8;
+  if (SX_MOVES.includes(go)) { R0.move = go; SFX.move(); aiEvent(`the child chose that the drawing should ${go === 'still' ? 'stand still' : go}`, 1); }
+  else if (go === 'use') sxAccept(G0);
+  else { G0.phase = 'scene'; G0.rev = null; SFX.bad(); showMsg(t('sxAgain'), 3); }
+}
+const sxMoveName = m => t('sxMv_' + m);
+/* the cutout acting out a movement inside a box */
+function sxActOut(cv, move, bx, now, big) {
+  const t0 = now / 1000, ar = cv.width / cv.height; let h = bx.h * (big ? 0.55 : 0.5), w = h * ar; if (w > bx.w * (big ? 0.6 : 0.62)) { w = bx.w * (big ? 0.6 : 0.62); h = w / ar; }
+  const gy = bx.y + bx.h * (move === 'fly' ? 0.62 : move === 'swim' ? 0.8 : 0.88), sweep = Math.sin(t0 * 0.9) * (bx.w - w) * 0.42, dir = Math.cos(t0 * 0.9) >= 0 ? 1 : -1;
+  let x = bx.x + bx.w / 2, y = gy, tilt = 0, rot = 0, flip = false;
+  if (move === 'still') { g.save(); g.translate(x, y); g.scale(1, 1 + Math.sin(t0 * 2) * 0.03); g.drawImage(cv, -w / 2, -h, w, h); g.restore(); return; }
+  x += sweep; flip = dir < 0;
+  if (move === 'walk') { y -= Math.abs(Math.sin(t0 * 7)) * h * 0.08; tilt = Math.sin(t0 * 7) * 0.1; }
+  if (move === 'roll') { if (sxRound(cv)) rot = sweep / (h * 0.5); else { y -= Math.abs(Math.sin(t0 * 14)) * h * 0.03; tilt = Math.sin(t0 * 14) * 0.03; } }
+  if (move === 'fly') { y -= Math.sin(t0 * 1.8) * bx.h * 0.12; tilt = Math.cos(t0 * 1.8) * 0.12 * dir; }
+  if (move === 'swim') { y -= Math.sin(t0 * 2.4) * bx.h * 0.03; tilt = Math.sin(t0 * 2.4) * 0.14; }
+  g.save(); g.translate(x, y); g.rotate(tilt); if (flip) g.scale(-1, 1);
+  if (rot) { g.translate(0, -h / 2); g.rotate(rot * (flip ? -1 : 1)); g.drawImage(cv, -w / 2, -h / 2, w, h); } else g.drawImage(cv, -w / 2, -h, w, h);
+  g.restore();
+}
+function sxMiniStage(bx, move, r) {   // sky / grass / water behind a preview
+  g.save(); g.beginPath(); g.roundRect(bx.x, bx.y, bx.w, bx.h, r); g.clip();
+  const gr = g.createLinearGradient(0, bx.y, 0, bx.y + bx.h); gr.addColorStop(0, '#8fd3ff'); gr.addColorStop(1, '#e8f7ff'); g.fillStyle = gr; g.fillRect(bx.x, bx.y, bx.w, bx.h);
+  if (move === 'swim') { g.fillStyle = '#29b6f6'; g.fillRect(bx.x, bx.y + bx.h * 0.62, bx.w, bx.h); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(bx.x, bx.y + bx.h * 0.62, bx.w, 3 * F); }
+  else if (move !== 'fly') { g.fillStyle = '#8bc34a'; g.fillRect(bx.x, bx.y + bx.h * 0.86, bx.w, bx.h); }
+  g.restore();
+}
+function sxDrawReview(G0, now) {
+  const R0 = G0.rev, cv = R0.res.cv, L = sxRevLayout(), lt = S.lang === 'lt', P0 = SXP, k = Math.min(1, R0.t * 3);
+  g.fillStyle = 'rgba(30,16,60,.82)'; g.fillRect(0, 0, W, H);
+  const name = (lt ? R0.res.label_lt : R0.res.label) || '';
+  fitTxt('✨ ' + (name ? name.charAt(0).toUpperCase() + name.slice(1) + '!' : t('sxYours')), W / 2, H * 0.09, 56 * F, W * 0.9, '#ffeb3b', 900);
+  const pv = L.prev; sxMiniStage(pv, R0.move, 26 * F); g.save(); g.globalAlpha = k; sxActOut(cv, R0.move, pv, now, true); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4 * F; g.beginPath(); g.roundRect(pv.x, pv.y, pv.w, pv.h, 26 * F); g.stroke();
+  for (const c of L.cards) {
+    const isMv = SX_MOVES.includes(c.id), on = isMv && c.id === R0.move, hov = R0.hov === c.id, col = c.id === 'use' ? '#43a047' : c.id === 'again' ? '#fb8c00' : on ? '#ffd54f' : 'rgba(255,255,255,.14)';
+    g.fillStyle = col; rr(c.x, c.y, c.w, c.h, 20 * F);
+    if (hov) { g.strokeStyle = '#fff'; g.lineWidth = 5 * F; g.beginPath(); g.roundRect(c.x, c.y, c.w, c.h, 20 * F); g.stroke(); }
+    if (isMv) { const ib = { x: c.x + 8 * F, y: c.y + 8 * F, w: c.w - 16 * F, h: c.h * 0.66 }; sxMiniStage(ib, c.id, 14 * F); sxActOut(cv, c.id, ib, now, false);
+      fitTxt(SX_MOVE_ICON[c.id] + ' ' + sxMoveName(c.id), c.x + c.w / 2, c.y + c.h * 0.85, 28 * F, c.w * 0.9, on ? '#3e2463' : '#fff', 900);
+      if (R0.res.ai && R0.res.sure >= 0.5 && c.id === R0.res.move) { /* an unsure AI gives no idea: the card stays on Stand still */ g.fillStyle = '#7c4dff'; rr(c.x + c.w - 96 * F, c.y - 14 * F, 104 * F, 34 * F, 17 * F); txt('⭐ ' + t('sxAiIdea'), c.x + c.w - 44 * F, c.y + 3 * F, 20 * F, '#fff', 'center', 900); } }
+    else { emoji(c.id === 'use' ? '✅' : '🔄', c.x + c.w / 2, c.y + c.h * 0.38, Math.min(c.h * 0.4, 70 * F)); fitTxt(t(c.id === 'use' ? 'sxUse' : 'sxRetry'), c.x + c.w / 2, c.y + c.h * 0.78, 38 * F, c.w * 0.9, '#fff', 900); }
+    if (hov && R0.hold > 0) { const kk = Math.min(1, R0.hold / SX_HOLD), cx = c.x + c.w / 2, cy = c.y + c.h / 2, rad = Math.min(c.w, c.h) * 0.3;
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 12 * F; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = '#fff'; g.beginPath(); g.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * kk); g.stroke(); }
+  }
+  if (P0.on) { g.fillStyle = 'rgba(255,255,255,.35)'; circ(P0.x, P0.y, 40 * F); emoji('☝️', P0.x, P0.y, 48 * F); }
+  if (R0.t < 6) { g.globalAlpha = Math.min(1, (6 - R0.t)); fitTxt(trackOn() ? t('sxHoldCard') : t('sxClickCard'), W / 2, H * 0.965, 30 * F, W * 0.9, '#fff', 800); g.globalAlpha = 1; }
+}
+/* ---------- the story: when a drawing joins, or is put down next to a friend, two characters meet and talk ---------- */
+const SX_NAMES = { '🐎': ['horse', 'arklys'], '🌳': ['tree', 'medis'], '🐉': ['dragon', 'drakonas'], '🐠': ['fish', 'žuvytė'], '🦀': ['crab', 'krabas'], '🐦': ['bird', 'paukštelis'] };
+const SX_NICK = [['Doodle', 'Keverza'], ['Squiggle', 'Raitelis'], ['Scribble', 'Brūkšnys'], ['Sparky', 'Spalviukas'], ['Dotty', 'Taškiukas'], ['Bloop', 'Burbulas']];
+function sxName(o) {
+  const lt = S.lang === 'lt', n = SX_NAMES[o.label];
+  const s0 = n ? n[lt ? 1 : 0] : o.label && o.label !== 'a drawing' ? (lt ? o.label_lt || o.label : o.label) : SX_NICK[(o.nick || 0) % SX_NICK.length][lt ? 1 : 0];
+  return s0.charAt(0).toUpperCase() + s0.slice(1);
+}
+const SXT = {
+  en: {
+    arrive: ['{A} arrived! {B} was close by.', 'Look! {A} came to play, and {B} saw it first.', 'Hooray, {A} is here! {B} came to say hello.'],
+    hello: ['Hello, {B}! I am {A}. I just arrived!', 'Hi there! My name is {A}. Can we be friends?', 'Hello! I am new here. I am {A}!'],
+    offer: { walk: ['Welcome, {A}! Do you want to go for a walk?', 'Hi, {A}! Let\'s explore together!'], fly: ['Hi! I can fly. I will show you everything from the sky!', 'Welcome! Look up, I can do loop-the-loops!'], swim: ['Splash! Come and swim with me, {A}!', 'Hi! The water is lovely today!'], roll: ['Vroom! Do you want to race, {A}?', 'Hi! Let\'s roll around together!'], still: ['Welcome! I cannot move, but I know lots of stories.', 'Hello, {A}! Stay with me, I like company.'] },
+    reply: { walk: ['Yes! Let\'s go together!', 'Great! I love walking!'], fly: ['Yes! I will fly right next to you!', 'Whee! I can fly too!'], swim: ['Yes! I will swim with you!', 'Splish splash, I love water!'], roll: ['Vroom vroom! I am ready!', 'Yes! Let\'s roll!'], still: ['I will stay here and cheer for you!', 'I will watch you and clap!'] },
+    end: ['And so {A} and {B} became friends.', 'From that day, {A} and {B} played together.', '{A} and {B} smiled. A new friendship began!'],
+    meetN: ['{A} came to visit {B}.', '{A} and {B} met again.', 'Look, {A} and {B} are together!'],
+    meet: [['Oh! Hello again, {B}!', 'Hi, {A}! I missed you!'], ['{B}, what is your favourite colour?', 'Rainbow! All of them!'], ['Do you want to hear a joke, {B}?', 'Yes! Tell me, tell me!'], ['{B}, I found a shiny stone!', 'Wow! Let\'s keep it safe!'], ['I am a bit tired, {B}.', 'Let\'s rest together.'], ['{B}, shall we have a picnic?', 'Yes! I will bring apples!']],
+    alone: ['{A} arrived and looked around. What a beautiful place!']
+  },
+  lt: {
+    arrive: ['Atkeliavo {A}! Netoliese buvo {B}.', 'Žiūrėk! Pažaisti atėjo {A}, o {B} tai pamatė.', 'Valio, čia {A}! {B} atskubėjo pasisveikinti.'],
+    hello: ['Labas, {B}! Aš – {A}. Ką tik atkeliavau!', 'Labas! Mano vardas – {A}. Ar būsim draugai?', 'Labas! Aš – {A}, ką tik atvykau!'],
+    offer: { walk: ['Labas, {A}! Gal einam pasivaikščioti?', 'Labas! Tyrinėkim kartu!'], fly: ['Labas! Aš moku skraidyti. Parodysiu tau viską iš dangaus!', 'Labas! Pažiūrėk aukštyn – moku daryti kilpas!'], swim: ['Pliumpt! Plaukiam kartu!', 'Labas! Vanduo šiandien nuostabus!'], roll: ['Brrrm! Lenktyniaujam?', 'Labas! Riedam kartu!'], still: ['Labas! Aš negaliu judėti, bet žinau daug pasakų.', 'Labas! Pabūk su manim, man smagu turėti draugą.'] },
+    reply: { walk: ['Taip! Einam kartu!', 'Puiku! Labai mėgstu vaikščioti!'], fly: ['Taip! Skrisiu šalia tavęs!', 'Vy! Aš irgi moku skraidyti!'], swim: ['Taip! Plauksiu su tavimi!', 'Pliuškšt, aš myliu vandenį!'], roll: ['Brrrm brrrm! Pirmyn!', 'Taip! Riedam!'], still: ['Aš liksiu čia ir tave palaikysiu!', 'Aš žiūrėsiu ir plosiu!'] },
+    end: ['Taip {A} ir {B} tapo draugais.', 'Nuo tos dienos {A} ir {B} žaidė kartu.', '{A} ir {B} nusišypsojo. Prasidėjo nauja draugystė!'],
+    meetN: ['{A} ir {B} vėl susitiko.', 'Susitiko {A} ir {B}.', 'Žiūrėk, {A} ir {B} kartu!'],
+    meet: [['O! Vėl labas, {B}!', 'Labas, {A}! Pasiilgau tavęs!'], ['{B}, kokia tavo mėgstamiausia spalva?', 'Vaivorykštės! Visos!'], ['{B}, nori išgirsti anekdotą?', 'Taip! Pasakok, pasakok!'], ['{B}, radau blizgantį akmenuką!', 'Oho! Saugokim jį!'], ['{B}, aš truputį pavargau.', 'Pailsėkim kartu.'], ['{B}, gal surenkam iškylą?', 'Taip! Atnešiu obuolių!']],
+    alone: ['Atkeliavo {A} ir apsidairė. Kokia graži vieta!']
+  }
+};
+const sxPick = a => a[Math.floor(Math.random() * a.length)];
+function sxLocalTale(G0, a, b, kind) {
+  const L = SXT[S.lang === 'lt' ? 'lt' : 'en'], f = s0 => s0.replace(/\{A\}/g, sxName(a)).replace(/\{B\}/g, b ? sxName(b) : '');
+  if (!b) return [{ who: null, text: f(sxPick(L.alone)) }];
+  if (kind === 'meet') { const [q, r] = sxPick(L.meet); return [{ who: null, text: f(sxPick(L.meetN)) }, { who: 'A', text: f(q) }, { who: 'B', text: f(r) }]; }
+  return [{ who: null, text: f(sxPick(L.arrive)) }, { who: 'A', text: f(sxPick(L.hello)) }, { who: 'B', text: f(sxPick(L.offer[b.move] || L.offer.still)) },
+    { who: 'A', text: f(sxPick(L.reply[a.move] || L.reply.still)) }, { who: null, text: f(sxPick(L.end)) }];
+}
+/* one JSON answer from the text model (same request settings and fallbacks as the commentator) */
+async function sxJSON(sys, content, maxTok, ms) {
+  const A = S.ai, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
+  const body = { model: A.model, messages: [{ role: 'system', content: sys }, { role: 'user', content }], response_format: { type: 'json_object' }, max_completion_tokens: maxTok, reasoning_effort: 'low' };
+  const call = () => fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + A.key.trim() }, body: JSON.stringify(body) });
+  try {
+    let r = await call();
+    if (r.status === 400) { const msg = await r.text(); if (/reasoning|max_completion|unsupported/i.test(msg)) { delete body.reasoning_effort; if (/max_completion/i.test(msg)) { delete body.max_completion_tokens; body.max_tokens = Math.min(400, maxTok); } r = await call(); } else throw new Error('net'); }
+    if (!r.ok) throw new Error('net');
+    const j = await r.json(), tx = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+    return JSON.parse(tx.slice(tx.indexOf('{'), tx.lastIndexOf('}') + 1));
+  } finally { clearTimeout(to); }
+}
+async function sxAskTale(G0, a, b, kind) {
+  const lt = S.lang === 'lt', who = o => ({ name: sxName(o), is: SX_NAMES[o.label] ? SX_NAMES[o.label][0] : o.label && o.label !== 'a drawing' ? o.label : "a child's drawing", moves: o.move === 'still' ? 'stands still' : o.move });
+  const sys = [`You write tiny stories for children aged 6 to 9. The child plays with characters in a ${G0.sceneId === 'ocean' ? 'sunny ocean scene with an island and a beach' : 'castle scene with a moat, grass and hills'}. Some characters are the child's own drawings.`,
+    `Write in ${lt ? 'Lithuanian: simple, natural words with correct grammar and noun cases' : 'simple English'}.`,
+    'Two characters, A and B, meet and talk. Make a warm connection between them: they greet, ask a question, invite each other to play, help, share a plan or a joke. Use what they are and how they move.',
+    'Keep it kind and funny; nothing scary, sad or violent. Each line has at most 12 words. Use their names. If there is an earlier story, continue it and do not repeat it.',
+    'Reply with JSON only: {"narration": "one short sentence that sets the scene", "lines": [{"who": "A" or "B", "say": "..."}], "ending": "one short closing sentence"}. Write 3 or 4 lines, starting with A.'].join('\n');
+  const user = JSON.stringify({ event: kind === 'new' ? `${sxName(a)} has just joined the story` : `the child put ${sxName(a)} next to ${sxName(b)}`, A: who(a), B: who(b), others: G0.objs.filter(o => o !== a && o !== b).map(sxName), earlier: sxTale(G0).hist.slice(-6) });
+  const o = await sxJSON(sys, user, 900, 15000), cl = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 140), out = [];
+  if (o.narration) out.push({ who: null, text: cl(o.narration) });
+  for (const l of (Array.isArray(o.lines) ? o.lines : []).slice(0, 5)) if (l && l.say) out.push({ who: l.who === 'B' ? 'B' : 'A', text: cl(l.say) });
+  if (kind === 'new' && o.ending) out.push({ who: null, text: cl(o.ending) });
+  if (out.filter(l => l.who).length < 2) throw new Error('short story');
+  return out;
+}
+const sxTale = G0 => G0.tale || (G0.tale = { q: [], cur: null, a: null, b: null, last: -99, hist: [], wait: null, tok: 0 });
+function sxPartner(G0, a) { let best = null, bd = 1e9; for (const o of G0.objs) { if (o === a || o.held) continue; const d = Math.hypot((o.fx - a.fx) * W, (o.fy - a.fy) * H); if (d < bd) { bd = d; best = o; } } return [best, bd]; }
+const sxTaleBusy = G0 => !!(G0.tale && (G0.tale.a || G0.tale.wait));
+function sxTaleStop(G0) {
+  const T0 = sxTale(G0); for (const o of [T0.a, T0.b]) if (o) { o.talk = false; o.talkTo = null; }
+  if (T0.cur && T0.cur.utt && 'speechSynthesis' in window) speechSynthesis.cancel();
+  T0.a = T0.b = T0.cur = T0.wait = null; T0.q = []; T0.tok++;
+}
+function sxTell(G0, a, kind) {
+  const T0 = sxTale(G0), [b] = sxPartner(G0, a); sxTaleStop(G0);
+  Object.assign(T0, { a, b, kind, last: G0.t }); a.talk = true; a.talkTo = b; if (b) { b.talk = true; b.talkTo = a; }
+  const tok = T0.tok;
+  if (b && S.ai.key && S.ai.tales !== false) {
+    T0.wait = { t: 0 };
+    sxAskTale(G0, a, b, kind).then(q => { if (T0.tok === tok) { T0.wait = null; T0.q = q; } },
+      e => { console.warn('StoryX: no story from the AI, telling a built-in one', e); if (T0.tok === tok) { T0.wait = null; T0.q = sxLocalTale(G0, a, b, kind); } });
+  } else T0.q = sxLocalTale(G0, a, b, kind);
+}
+/* each character has its own voice pitch; the bubble stays until the line is spoken (or long enough to read) */
+function sxVoice(text, pitch, done) {
+  if (!S.voice || !('speechSynthesis' in window)) return null;
+  const want = S.lang === 'lt' ? 'lt' : 'en', v = voices.find(v => v.lang.toLowerCase().startsWith(want)); if (!v) return null;
+  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.pitch = pitch; u.rate = 0.95; u.onend = u.onerror = done; speechSynthesis.speak(u); return u;
+}
+function sxTaleStep(G0, dt) {
+  const T0 = G0.tale; if (!T0) return;
+  if (T0.wait) { T0.wait.t += dt; if (T0.wait.t > 9) { T0.tok++; T0.wait = null; T0.q = sxLocalTale(G0, T0.a, T0.b, T0.kind); } return; }   // the AI is slow: tell a built-in story
+  if ((T0.a && !G0.objs.includes(T0.a)) || (T0.b && !G0.objs.includes(T0.b))) { sxTaleStop(G0); return; }
+  if (T0.cur) { const c = T0.cur; c.t += dt; if (!((c.t >= c.min && c.spoken) || c.t >= c.max)) return; T0.cur = null; }
+  if (!T0.q.length) { if (T0.a) { for (const o of [T0.a, T0.b]) if (o) { o.talk = false; o.talkTo = null; } T0.a = T0.b = null; } return; }
+  const L = T0.q.shift(), o = L.who === 'A' ? T0.a : L.who === 'B' ? T0.b : null, words = L.text.split(/\s+/).length;
+  const c = T0.cur = { who: o, text: L.text, t: 0, min: Math.max(2.2, Math.min(5.5, 1.4 + words * 0.32)), spoken: true };
+  c.max = c.min * 2.6 + 2;
+  const pitch = o ? (o.move === 'fly' ? 1.5 : 0.75 + ((o.id * 37) % 8) / 10) : 1;
+  c.utt = sxVoice(L.text, pitch, () => { c.spoken = true; }); if (c.utt) c.spoken = false;
+  if (o) tone(520 + ((o.id * 53) % 5) * 90, 0.07, 'sine', 0.06);
+  T0.hist.push(o ? `${sxName(o)}: ${L.text}` : L.text); if (T0.hist.length > 20) T0.hist.shift();
+}
+function sxWrap(text, maxW) { const out = []; let line = ''; for (const w of text.split(' ')) { const tr = line ? line + ' ' + w : w; if (g.measureText(tr).width > maxW && line) { out.push(line); line = w; } else line = tr; } if (line) out.push(line); return out; }
+function sxDrawTale(G0, now) {
+  const T0 = G0.tale; if (!T0) return;
+  const head = o => { const p = sxPose(G0, o, now); return { x: p.x, y: p.y - p.lift - p.h, foot: p.y - p.lift, w: p.w }; };
+  if (T0.a && T0.b) {   // the connection between the two friends: a dotted arc with hearts travelling along it
+    const A0 = head(T0.a), B0 = head(T0.b), mx = (A0.x + B0.x) / 2, my = Math.min(A0.y, B0.y) - 60 * F, ts = now / 1000;
+    const pt = k => [(1 - k) * (1 - k) * A0.x + 2 * (1 - k) * k * mx + k * k * B0.x, (1 - k) * (1 - k) * (A0.y + 10 * F) + 2 * (1 - k) * k * my + k * k * (B0.y + 10 * F)];
+    g.save(); g.setLineDash([4 * F, 12 * F]); g.lineDashOffset = -ts * 40 * F; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5 * F;
+    g.shadowColor = '#ff80ab'; g.shadowBlur = 14 * F; g.beginPath(); g.moveTo(A0.x, A0.y + 10 * F); g.quadraticCurveTo(mx, my, B0.x, B0.y + 10 * F); g.stroke(); g.restore();
+    for (let i = 0; i < 3; i++) { const k = (ts * 0.35 + i / 3) % 1, [x, y] = pt(k); g.globalAlpha = Math.sin(k * Math.PI); emoji(i === 1 ? '✨' : '💗', x, y, 26 * F); }
+    g.globalAlpha = 1;
+  }
+  if (T0.wait && T0.a) { const h0 = head(T0.a), dots = '.'.repeat(1 + Math.floor(now / 350) % 3); g.fillStyle = 'rgba(255,255,255,.95)'; rr(h0.x - 50 * F, h0.y - 70 * F, 100 * F, 52 * F, 26 * F); circ(h0.x - 10 * F, h0.y - 12 * F, 7 * F); circ(h0.x - 2 * F, h0.y, 4 * F); txt('💭' + dots, h0.x, h0.y - 44 * F, 28 * F, '#4a148c', 'center', 900); }
+  const c = T0.cur; if (!c) return;
+  const pop = Math.min(1, c.t / 0.18), sc = 0.6 + 0.4 * pop;
+  if (!c.who) {   // the narrator: a storybook banner at the top
+    g.font = `italic 800 ${34 * F}px system-ui,sans-serif`; const ls = sxWrap('📖 ' + c.text, Math.min(W * 0.8, 1000 * F)), lh = 43 * F, bw = Math.max(...ls.map(l => g.measureText(l).width)) + 50 * F, bh = ls.length * lh + 26 * F, by = H * 0.035;
+    g.save(); g.globalAlpha = pop; g.fillStyle = '#fff8e1'; g.strokeStyle = '#8d6e63'; g.lineWidth = 4 * F; g.beginPath(); g.roundRect(W / 2 - bw / 2, by, bw, bh, 16 * F); g.fill(); g.stroke();
+    g.fillStyle = '#4e342e'; g.textAlign = 'center'; g.textBaseline = 'middle'; ls.forEach((l, i) => g.fillText(l, W / 2, by + 13 * F + lh * (i + 0.5))); g.restore(); return;
+  }
+  const h0 = head(c.who); g.font = `800 ${32 * F}px system-ui,sans-serif`;
+  const ls = sxWrap(c.text, Math.min(W * 0.36, 500 * F)), lh = 39 * F, bw = Math.max(...ls.map(l => g.measureText(l).width)) + 36 * F, bh = ls.length * lh + 22 * F;
+  const bx = Math.max(10 * F, Math.min(W - bw - 10 * F, h0.x - bw / 2)); let by = h0.y - 24 * F - bh, below = false;
+  if (by < 10 * F) { by = h0.foot + 24 * F; below = true; }
+  const tx = Math.max(bx + 24 * F, Math.min(bx + bw - 24 * F, h0.x));
+  g.save(); g.translate(tx, below ? by : by + bh); g.scale(sc, sc); g.translate(-tx, -(below ? by : by + bh));
+  g.fillStyle = '#fff'; g.strokeStyle = '#311b92'; g.lineWidth = 4 * F;
+  g.beginPath(); g.roundRect(bx, by, bw, bh, 20 * F); g.fill(); g.stroke();
+  g.beginPath(); if (below) { g.moveTo(tx - 12 * F, by + 2); g.lineTo(h0.x, h0.foot + 6 * F); g.lineTo(tx + 12 * F, by + 2); } else { g.moveTo(tx - 12 * F, by + bh - 2); g.lineTo(h0.x, h0.y - 6 * F); g.lineTo(tx + 12 * F, by + bh - 2); }
+  g.fill(); g.stroke(); g.fillStyle = '#fff'; g.fillRect(tx - 10 * F, below ? by + 1 : by + bh - 4 * F, 20 * F, 3 * F);
+  g.fillStyle = '#311b92'; g.textAlign = 'center'; g.textBaseline = 'middle'; ls.forEach((l, i) => g.fillText(l, bx + bw / 2, by + 11 * F + lh * (i + 0.5)));
+  g.font = `900 ${24 * F}px system-ui,sans-serif`; const nm = sxName(c.who), nw = g.measureText(nm).width + 24 * F; g.fillStyle = '#7c4dff'; g.beginPath(); g.roundRect(bx + 12 * F, by - 20 * F, nw, 32 * F, 16 * F); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(nm, bx + 24 * F, by - 3 * F);
+  g.restore();
+}
+function sxHit(G0, o, x, y, now) { const p = sxPose(G0, o, now), pad = 14 * F; return x > p.x - p.w / 2 - pad && x < p.x + p.w / 2 + pad && y > p.y - p.lift - p.h - pad && y < p.y - p.lift + pad; }
+const sxOrder = G0 => G0.objs.slice().sort((a, b) => (a.held - b.held) || (a.fy - b.fy));
+function storyStep(dt, now, evs) {
+  const G0 = game; G0.t += dt; G0.msgT = Math.max(0, G0.msgT - dt);
+  sxDetect(now); if (!SXD.ok && SXD.miss > 0.8) G0.armed = true;   // the paper went away: the next one can be captured
+  if (G0.phase === 'scene' && trackOn() && !T.present && now - T.lastSeen > 1500 && SXD.miss > 1) { pause('lost'); return; }   // a paper held close hides the body: not lost
+  if (G0.phase === 'scene' && !G0.held && G0.t > 1 && video.videoWidth && [...evs].includes('jump')) {   // a jump: 5 seconds to hold the drawing in the frame, then the photo
+    G0.phase = 'frame'; G0.frT = 5; G0.beep = 6; SFX.power(); speak(t('sxFrameSay'), TXT.en.sxFrameSay); aiEvent('the child jumped to take a photo of a drawing', 2); }
+  const P0 = sxPointer(now); sxPhase(G0, dt, now, P0);
+  if (G0.talePend && (G0.talePend.t -= dt) <= 0) { const q = G0.talePend.o; G0.talePend = null; if (G0.objs.includes(q)) sxTell(G0, q, 'new'); }
+  sxTaleStep(G0, dt);
+  const live = G0.phase === 'scene';
+  let hov = null; if (live && P0.on && !G0.held) for (const o of sxOrder(G0).reverse()) if (sxHit(G0, o, P0.x, P0.y, now)) { hov = o; break; }
+  G0.hover = hov;
+  if (live && P0.trig && !(trackOn() && SXD.ok)) {   // both hands holding up a drawing must not pick up or put down
+    if (G0.held) { const o = G0.held; o.held = false; G0.held = null; o.vy = 0; SFX.good(); aiEvent(`the child put down ${o.label || 'a drawing'}`, 1);
+      const [nb, d] = sxPartner(G0, o); if (nb && d < W * 0.22 && !sxTaleBusy(G0) && !G0.talePend && G0.t - sxTale(G0).last > 6) sxTell(G0, o, 'meet'); }
+    else if (hov) { hov.held = true; G0.held = hov; SFX.move(); aiEvent(`the child picked up ${hov.label || 'a drawing'}`, 1); }
+  }
+  for (const o of G0.objs) {
+    if (o.held) { const k = Math.min(1, dt * 14); o.fx += (P0.x / W - o.fx) * k; o.fy += (Math.min(0.97, (P0.y + sxSize(G0, o)[1] * 0.45) / H) - o.fy) * k; continue; }
+    const band = sxBand(G0, o);
+    if (band && (o.fy < band[0] || o.fy > band[1])) {   // put down in the wrong place: fall to the ground, fly up, slide into the water
+      const tgt = o.fy < band[0] ? band[0] : band[1];
+      if (o.move === 'fly' || o.move === 'swim' || tgt < o.fy) { o.fy += Math.sign(tgt - o.fy) * Math.min(Math.abs(tgt - o.fy), dt * 0.5); }
+      else { o.vy += dt * 2.5; o.fy = Math.min(tgt, o.fy + o.vy * dt); if (o.fy >= tgt) { o.vy = 0; tone(220, 0.08, 'triangle', 0.08); } }
+      continue;
+    }
+    if (o.talk) { const f = o.talkTo; if (f && o.move !== 'still') { const dx = f.fx - o.fx, near = (sxSize(G0, o)[0] + sxSize(G0, f)[0]) / W * 0.55 + 0.03;
+        o.dir = dx >= 0 ? 1 : -1; if (Math.abs(dx) > near) { const sp = { walk: 0.05, roll: 0.08, fly: 0.07, swim: 0.045 }[o.move] * sxSize(G0, o)[1] / (H * 0.2); o.fx += o.dir * sp * dt; if (o.move === 'roll') o.rot += o.dir * sp * dt * W / (sxSize(G0, o)[1] * 0.5); } }
+      else if (f && o.move === 'still') o.dir = f.fx >= o.fx ? 1 : -1;
+      continue; }
+    if (o.move === 'still') continue;
+    o.turnT -= dt; if (o.turnT <= 0) { o.turnT = 4 + Math.random() * 6; if (Math.random() < 0.5) o.dir = -o.dir; if (o.move === 'walk' && Math.random() < 0.4) o.rest = 1 + Math.random() * 1.5; }
+    if (o.rest > 0) { o.rest = Math.max(0, o.rest - dt); continue; }
+    const k = sxSize(G0, o)[1] / (H * 0.2), sp = { walk: 0.05, roll: 0.08, fly: 0.07, swim: 0.045 }[o.move] * k;
+    const mg = Math.min(0.2, sxSize(G0, o)[0] / W / 2 + 0.01); o.fx += o.dir * sp * dt; if (o.fx < mg) o.dir = 1; else if (o.fx > 1 - mg) o.dir = -1;
+    if (o.move === 'roll') o.rot += o.dir * sp * dt * W / (sxSize(G0, o)[1] * 0.5);
+  }
+}
+/* scene → count (3-2-1) → flash (photo) → proc (cut out, recognise) → review (step 4) or oops → scene */
+function sxPhase(G0, dt, now, P0) {
+  if (G0.phase === 'scene') { if (G0.armed && SXD.hit && !G0.held && G0.t > 1.5) { G0.phase = 'count'; G0.cT = 3.4; G0.beep = 4; SFX.good(); aiEvent('the child holds a drawing up to the camera', 2); } return; }
+  if (G0.phase === 'count') {
+    if (!SXD.ok && SXD.miss > 0.7) { G0.phase = 'scene'; showMsg(t('sxCloser'), 2.5); return; }
+    G0.cT -= dt; const nb = Math.ceil(G0.cT); if (nb < G0.beep && nb >= 1 && nb <= 3) { G0.beep = nb; SFX.beep(); }
+    if (G0.cT <= 0) { G0.shot = sxGrab(SXD.box); G0.armed = false; G0.phase = 'flash'; G0.fT = 0; sxShutter(); sxStartJob(G0); }
+    return; }
+  if (G0.phase === 'frame') {
+    G0.frT -= dt; const nb = Math.ceil(G0.frT); if (nb < G0.beep && nb >= 1) { G0.beep = nb; if (nb <= 3) SFX.beep(); else tone(660, 0.06, 'sine', 0.05); }
+    if (G0.frT <= 0) { G0.shot = sxGrab(SXD.ok && SXD.box ? SXD.box : SX_FRAME); G0.armed = false; G0.phase = 'flash'; G0.fT = 0; sxShutter(); sxStartJob(G0); }
+    return; }
+  if (G0.phase === 'flash') { G0.fT += dt; if (G0.fT > 0.45) { G0.phase = 'proc'; G0.pT = 0; } return; }
+  if (G0.phase === 'proc') { G0.pT += dt; const J = G0.job; G0.pk = (G0.pk || 0) + ((J.done ? 1 : Math.min(0.92, 1 - Math.exp(-G0.pT / 3.2))) - (G0.pk || 0)) * Math.min(1, dt * 3);
+    if (J.done && G0.pT > 2.4) { if (J.err) { G0.phase = 'oops'; G0.oT = 0; G0.err = J.err; SFX.bad(); speak(t(sxErrKey(J.err)) + ' ' + t('sxAgain'), TXT.en.sxAgain); }
+      else { const r0 = J.res; G0.phase = 'review'; G0.rev = { res: r0, move: r0.ai && r0.sure >= 0.5 ? r0.move : 'still', t: 0, hov: null, hold: 0 }; SFX.power(); if (r0.label) speak((S.lang === 'lt' ? r0.label_lt || r0.label : r0.label) + '!', r0.label + '!'); } }
+    return; }
+  if (G0.phase === 'oops') { G0.oT += dt; if (G0.oT > 5) G0.phase = 'scene'; return; }
+  if (G0.phase === 'review') { sxReviewStep(G0, dt, P0); if (G0.phase !== 'review') P0.trig = false; }
+}
+const sxErrKey = e => e === 'nocut' ? 'sxErrCut' : e === 'noart' ? 'sxErrNone' : 'sxErrNet';
+function sxAccept(G0) {
+  const R0 = G0.rev, mv = R0.move, SC = G0.SC, band = mv === 'fly' ? SC.sky : mv === 'swim' ? SC.water : SC.ground;
+  const q = sxAdd(G0, { cv: R0.res.cv, label: R0.res.label || 'a drawing', label_lt: R0.res.label_lt || '', nick: G0.nickN = (G0.nickN || 0) + 1, move: mv, fx: 0.5, fy: (band[0] + band[1]) / 2, born: G0.t });
+  G0.talePend = { o: q, t: 1.1 };
+  G0.phase = 'scene'; G0.rev = null; SFX.good(); showMsg('✨ ' + t('sxNew'), 2); aiEvent(`a new drawing joined the story: ${R0.res.label || 'a drawing'} (${mv})`, 2);
+}
+/* ---------- 2D drawing ---------- */
+function sxSky(c0, c1, hz) { const gr = g.createLinearGradient(0, 0, 0, H * hz); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, W, H * hz + 2); }
+function sxCloud(x, y, s) { g.fillStyle = 'rgba(255,255,255,.92)'; circ(x, y, s); circ(x + s * 0.9, y + s * 0.15, s * 0.8); circ(x - s * 0.9, y + s * 0.2, s * 0.7); circ(x + s * 0.2, y - s * 0.5, s * 0.75); }
+function sxDrawScene(G0, now) {
+  const t = now / 1000, SC = G0.SC, hz = SC.horizon * H;
+  if (G0.sceneId === 'ocean') {
+    sxSky('#1e88e5', '#bfe9ff', SC.horizon); g.fillStyle = '#fff59d'; circ(W * 0.82, H * 0.14, H * 0.06);
+    [0.15, 0.45, 0.7].forEach((x, i) => sxCloud(((x + t * 0.008 * (i + 1)) % 1.2 - 0.1) * W, H * (0.1 + i * 0.06), H * 0.035));
+    g.fillStyle = '#7cb342'; g.beginPath(); g.ellipse(W * 0.2, hz, W * 0.08, H * 0.03, 0, Math.PI, 0); g.fill();
+    g.strokeStyle = '#6d4c41'; g.lineWidth = 5 * F; g.beginPath(); g.moveTo(W * 0.2, hz - H * 0.02); g.quadraticCurveTo(W * 0.21, hz - H * 0.07, W * 0.195, hz - H * 0.1); g.stroke();
+    g.fillStyle = '#2e7d32'; [-1, 1].forEach(s => { g.beginPath(); g.ellipse(W * 0.195 + s * W * 0.015, hz - H * 0.1, W * 0.02, H * 0.008, s * 0.4, 0, Math.PI * 2); g.fill(); });
+    const sea = g.createLinearGradient(0, hz, 0, SC.ground[0] * H); sea.addColorStop(0, '#0d6fb8'); sea.addColorStop(1, '#4fc3f7'); g.fillStyle = sea; g.fillRect(0, hz, W, H - hz);
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 3 * F;
+    for (let r = 0; r < 9; r++) { const y = lerp(hz + 8 * F, SC.ground[0] * H - 10 * F, r / 8), a = lerp(3, 9, r / 8) * F; g.beginPath();
+      for (let x = 0; x <= W; x += 24 * F) g.lineTo(x, y + Math.sin(x / (40 * F) + t * 2 + r) * a); g.stroke(); }
+    const sand = g.createLinearGradient(0, SC.ground[0] * H - 20 * F, 0, H); sand.addColorStop(0, '#ffe0a3'); sand.addColorStop(1, '#f4c27a'); g.fillStyle = sand;
+    g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 20 * F) g.lineTo(x, SC.ground[0] * H - 18 * F + Math.sin(x / (90 * F) + t) * 5 * F); g.lineTo(W, H); g.fill();
+    emoji('🐚', W * 0.12, H * 0.95, 30 * F); emoji('⭐', W * 0.9, H * 0.96, 26 * F);
+    return;
+  }
+  sxSky('#4a9df8', '#d7f0ff', SC.horizon); g.fillStyle = '#fff59d'; circ(W * 0.86, H * 0.12, H * 0.055);
+  [0.1, 0.4, 0.75].forEach((x, i) => sxCloud(((x + t * 0.008 * (i + 1)) % 1.2 - 0.1) * W, H * (0.09 + i * 0.05), H * 0.032));
+  g.fillStyle = '#8bc34a'; g.beginPath(); g.ellipse(W * 0.15, hz + 4, W * 0.3, H * 0.09, 0, Math.PI, 0); g.fill(); g.beginPath(); g.ellipse(W * 0.88, hz + 4, W * 0.3, H * 0.11, 0, Math.PI, 0); g.fill();
+  // the castle stands just behind the moat
+  const cy = SC.castleY * H, ch = H * 0.2, cx = W * 0.5, cw = W * 0.32, stone = '#d7ccc8', dark = '#a1887f';
+  const gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, '#8bc34a'); gr.addColorStop(0.3, '#7cb342'); gr.addColorStop(1, '#558b2f'); g.fillStyle = gr; g.fillRect(0, hz + 2, W, H - hz);
+  g.fillStyle = stone; g.fillRect(cx - cw / 2, cy - ch * 0.6, cw, ch * 0.6);
+  for (let i = 0; i < 9; i++) g.fillRect(cx - cw / 2 + i * cw / 8.5, cy - ch * 0.68, cw / 17, ch * 0.08);
+  [[-0.5, 1], [0.5, 1], [0, 1.25]].forEach(([k, s]) => { const tx = cx + k * cw, tw = cw * 0.13 * s, th = ch * s;
+    g.fillStyle = stone; g.fillRect(tx - tw / 2, cy - th, tw, th); g.fillStyle = '#e53935'; g.beginPath(); g.moveTo(tx - tw * 0.62, cy - th); g.lineTo(tx, cy - th - tw * 1.2); g.lineTo(tx + tw * 0.62, cy - th); g.fill();
+    g.strokeStyle = '#5d4037'; g.lineWidth = 2 * F; g.beginPath(); g.moveTo(tx, cy - th - tw * 1.2); g.lineTo(tx, cy - th - tw * 1.8); g.stroke();
+    g.fillStyle = '#ffeb3b'; g.beginPath(); g.moveTo(tx, cy - th - tw * 1.8); g.lineTo(tx + tw * 0.6 + Math.sin(t * 4 + k) * 3 * F, cy - th - tw * 1.65); g.lineTo(tx, cy - th - tw * 1.5); g.fill();
+    g.fillStyle = '#5d4037'; rr(tx - tw * 0.15, cy - th * 0.7, tw * 0.3, th * 0.15, tw * 0.15); });
+  g.fillStyle = dark; rr(cx - cw * 0.07, cy - ch * 0.35, cw * 0.14, ch * 0.35, cw * 0.07); g.fillStyle = '#4e342e'; rr(cx - cw * 0.055, cy - ch * 0.3, cw * 0.11, ch * 0.3, cw * 0.055);
+  const wy0 = SC.water[0] * H, wy1 = SC.water[1] * H + 12 * F; g.fillStyle = '#4fb3e8'; g.fillRect(0, wy0, W, wy1 - wy0);
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2.5 * F; for (let r = 0; r < 3; r++) { const y = lerp(wy0 + 6 * F, wy1 - 6 * F, r / 2); g.beginPath(); for (let x = 0; x <= W; x += 22 * F) g.lineTo(x, y + Math.sin(x / (30 * F) + t * 2 + r) * 3 * F); g.stroke(); }
+  g.fillStyle = '#8d6e63'; g.fillRect(cx - cw * 0.06, wy0 - 2 * F, cw * 0.12, wy1 - wy0 + 4 * F);   // the drawbridge
+  ['🌼', '🌷', '🌼', '🍄'].forEach((e, i) => emoji(e, W * (0.08 + i * 0.29), H * (0.9 + (i % 2) * 0.05), 24 * F));
+}
+function sxDrawObj(G0, o, now) {
+  const p = sxPose(G0, o, now);
+  if (!o.held && o.move !== 'fly') { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(p.x, p.y, p.w * 0.38, p.h * 0.05, 0, 0, Math.PI * 2); g.fill(); }
+  g.save(); g.translate(p.x, p.y - p.lift); g.rotate(p.tilt); if (p.flip) g.scale(-1, 1);
+  if (o === G0.hover || o.held) { g.shadowColor = o.held ? '#69f0ae' : '#ffeb3b'; g.shadowBlur = 28 * F; }
+  if (p.rot) { g.translate(0, -p.h / 2); g.rotate(p.rot); g.drawImage(o.cv, -p.w / 2, -p.h / 2, p.w, p.h); }
+  else g.drawImage(o.cv, -p.w / 2, -p.h * p.squash, p.w, p.h * p.squash);
+  g.restore();
+}
+function renderStory(now) {
+  const G0 = game, P0 = SXP, in3 = is3D();
+  if (!in3) { sxDrawScene(G0, now); sxOrder(G0).forEach(o => sxDrawObj(G0, o, now)); }
+  else if (G0.hover && !G0.held) { const p = sxPose(G0, G0.hover, now); g.strokeStyle = '#ffeb3b'; g.lineWidth = 5 * F; g.beginPath(); g.roundRect(p.x - p.w / 2 - 10 * F, p.y - p.lift - p.h - 10 * F, p.w + 20 * F, p.h + 20 * F, 18 * F); g.stroke(); }
+  sxDrawPhase(G0, now);
+  if (G0.phase === 'scene') sxDrawTale(G0, now);
+  if (scene === 'play' && !trackOn() && G0.phase === 'scene') { const b = sxUpBtn(); g.fillStyle = 'rgba(30,16,60,.75)'; rr(b.x, b.y, b.w, b.h, b.h / 2); emoji('📁', b.x + b.h * 0.6, b.y + b.h / 2, b.h * 0.53); fitTxt(t('sxAddPic'), b.x + b.w / 2 + b.h * 0.37, b.y + b.h / 2 + 1, b.h * 0.4, b.w - b.h * 1.4, '#fff', 800); }
+  if (scene === 'play' && P0.on && G0.phase === 'scene') {
+    const held = !!G0.held, r = 30 * F; g.fillStyle = held ? 'rgba(105,240,174,.35)' : 'rgba(255,255,255,.3)'; circ(P0.x, P0.y, r * 1.4);
+    emoji(held ? '✊' : '☝️', P0.x, P0.y, r * 1.6);
+    if (G0.hover || held) { const lab = trackOn() ? (held ? t('sxDrop') : t('sxPickUp')) : (held ? t('sxDropKb') : t('sxPickKb')); g.font = `800 ${28 * F}px system-ui,sans-serif`; const lw = g.measureText(lab).width + 70 * F, bx = Math.min(W - lw - 10 * F, Math.max(10 * F, P0.x - lw / 2)), by = P0.y + r * 1.6;
+      g.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, lw, 50 * F, 25 * F); emoji('🙋', bx + 32 * F, by + 25 * F, 30 * F); txt(lab, bx + 56 * F, by + 26 * F, 28 * F, '#fff', 'left', 800); }
+  }
+  const a = G0.phase === 'scene' ? introA(12) : 0; if (a > 0) { g.globalAlpha = a;
+    const lines = trackOn() ? [t('sxHint1'), t('sxHint2'), t('sxShow')] : [t('sxHintKb')];
+    lines.forEach((s, i) => { g.font = `800 ${34 * F}px system-ui,sans-serif`; const lw = g.measureText(s).width + 50 * F; g.fillStyle = 'rgba(0,0,0,.55)'; rr(W / 2 - lw / 2, H * 0.06 + i * 62 * F, lw, 52 * F, 26 * F); txt(s, W / 2, H * 0.06 + 27 * F + i * 62 * F, 34 * F, '#fff'); });
+    g.globalAlpha = 1; }
+  if (G0.msgT > 0 && (G0.phase === 'scene' || G0.phase === 'count')) { g.globalAlpha = Math.min(1, G0.msgT * 2); txt(G0.msg, W / 2, H * 0.3, 60 * F, '#ffeb3b', 'center', 900); g.globalAlpha = 1; }
+}
+const SX_FRAME = { x0: 0.17, y0: 0.08, x1: 0.83, y1: 0.95 };   // the guide frame (fractions of the camera picture) when no paper is seen
+function sxPanel(x, y, w, h, a = 0.72) { g.fillStyle = `rgba(30,16,60,${a})`; rr(x, y, w, h, 28 * F); }
+function sxDrawPhase(G0, now) {
+  const ph = G0.phase, t0 = now / 1000; if (ph === 'scene') return;
+  if (ph === 'count') {
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H);
+    const vw = video.videoWidth || 4, vh = video.videoHeight || 3, pw = Math.min(W * 0.46, H * 0.62 * vw / vh), ph2 = pw * vh / vw, px = W / 2 - pw / 2, py = H * 0.5 - ph2 / 2 + 30 * F;
+    g.save(); g.beginPath(); g.roundRect(px, py, pw, ph2, 24 * F); g.clip(); g.translate(px + pw, py); g.scale(-1, 1); try { g.drawImage(video, 0, 0, pw, ph2); } catch (e) {}
+    const b = SXD.box; if (b) { g.strokeStyle = '#69f0ae'; g.lineWidth = 6 * F; g.strokeRect(b.x0 * pw, b.y0 * ph2, (b.x1 - b.x0) * pw, (b.y1 - b.y0) * ph2); } g.restore();
+    g.strokeStyle = '#fff'; g.lineWidth = 6 * F; g.beginPath(); g.roundRect(px, py, pw, ph2, 24 * F); g.stroke();
+    txt(t('sxHold'), W / 2, py - 42 * F, 56 * F, '#fff', 'center', 900);
+    const n = Math.max(1, Math.ceil(G0.cT)); txt(String(Math.min(3, n)), W / 2, H * 0.5 + 30 * F, 240 * F * (1 + (G0.cT % 1) * 0.25), 'rgba(255,235,59,.92)', 'center', 900);
+    return; }
+  if (ph === 'frame') {
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, W, H);
+    const vw = video.videoWidth || 4, vh = video.videoHeight || 3, pw = Math.min(W * 0.62, H * 0.66 * vw / vh), ph2 = pw * vh / vw, px = W / 2 - pw / 2, py = H * 0.55 - ph2 / 2, live = SXD.ok && SXD.box;
+    g.save(); g.beginPath(); g.roundRect(px, py, pw, ph2, 24 * F); g.clip(); g.translate(px + pw, py); g.scale(-1, 1); try { g.drawImage(video, 0, 0, pw, ph2); } catch (e) {}
+    const f = SX_FRAME, fx = f.x0 * pw, fy = f.y0 * ph2, fw = (f.x1 - f.x0) * pw, fh = (f.y1 - f.y0) * ph2, cl = Math.min(fw, fh) * 0.16;
+    g.strokeStyle = live ? 'rgba(255,255,255,.45)' : '#fff'; g.lineWidth = 7 * F; g.lineCap = 'round'; g.beginPath();
+    for (const [cx, cy, sx, sy] of [[fx, fy, 1, 1], [fx + fw, fy, -1, 1], [fx, fy + fh, 1, -1], [fx + fw, fy + fh, -1, -1]]) { g.moveTo(cx, cy + sy * cl); g.lineTo(cx, cy); g.lineTo(cx + sx * cl, cy); }
+    g.stroke();
+    if (live) { const b = SXD.box; g.strokeStyle = '#69f0ae'; g.lineWidth = 7 * F; g.strokeRect(b.x0 * pw, b.y0 * ph2, (b.x1 - b.x0) * pw, (b.y1 - b.y0) * ph2); }
+    g.restore(); g.strokeStyle = '#fff'; g.lineWidth = 6 * F; g.beginPath(); g.roundRect(px, py, pw, ph2, 24 * F); g.stroke();
+    fitTxt(t('sxFrame'), W / 2, py - 40 * F, 54 * F, W * 0.9, '#fff', 900);
+    fitTxt(live ? t('sxFrameOk') : t('sxFrameHint'), W / 2, py + ph2 + 34 * F, 32 * F, W * 0.9, live ? '#69f0ae' : '#ffeb3b', 800);
+    const n = Math.max(1, Math.ceil(G0.frT)), rx = px + pw - 74 * F, ry = py + 74 * F, rad = 52 * F, kk = 1 - (G0.frT % 1);
+    g.fillStyle = 'rgba(30,16,60,.8)'; circ(rx, ry, rad + 8 * F);
+    g.strokeStyle = '#ffeb3b'; g.lineWidth = 9 * F; g.beginPath(); g.arc(rx, ry, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (G0.frT / 5)); g.stroke();
+    txt(String(n), rx, ry + 2 * F, 64 * F * (1 + (n <= 3 ? (1 - kk) * 0.2 : 0)), '#fff', 'center', 900);
+    return; }
+  if (ph === 'flash') { g.fillStyle = `rgba(255,255,255,${Math.max(0, 1 - G0.fT / 0.45)})`; g.fillRect(0, 0, W, H); return; }
+  if (ph === 'proc') {
+    g.fillStyle = 'rgba(20,10,45,.62)'; g.fillRect(0, 0, W, H);
+    const J = G0.job, k = Math.max(0, Math.min(1, G0.pk || 0));
+    if (G0.shot) { const sh = H * 0.36, sw = sh * G0.shot.width / G0.shot.height; g.save(); g.translate(W / 2, H * 0.34); g.rotate(Math.sin(t0 * 2) * 0.05); g.fillStyle = '#fff'; g.fillRect(-sw / 2 - 12 * F, -sh / 2 - 12 * F, sw + 24 * F, sh + 24 * F); g.drawImage(G0.shot, -sw / 2, -sh / 2, sw, sh); g.restore(); }
+    const bw = Math.min(W * 0.7, 900 * F), bh = 46 * F, bx = W / 2 - bw / 2, by = H * 0.62;
+    g.fillStyle = 'rgba(255,255,255,.18)'; rr(bx, by, bw, bh, bh / 2);
+    const gr = g.createLinearGradient(bx, 0, bx + bw, 0); RAINBOW.forEach((c, i) => gr.addColorStop(i / (RAINBOW.length - 1), c)); g.fillStyle = gr; rr(bx, by, Math.max(bh, bw * k), bh, bh / 2);
+    emoji('🖍️', bx + Math.max(bh, bw * k), by + bh / 2 - Math.abs(Math.sin(t0 * 9)) * 12 * F, 54 * F);
+    for (let i = 0; i < 6; i++) { const a = t0 * 1.5 + i; emoji('✨', W / 2 + Math.cos(a * 1.3) * W * 0.22, H * 0.34 + Math.sin(a) * H * 0.2, (18 + 10 * Math.sin(a * 3)) * F); }
+    const stage = J.done ? 3 : Math.min(3, 1 + Math.floor(G0.pT / 1.6) % 3);
+    txt(t('sxProc' + stage), W / 2, by + bh + 56 * F, 44 * F, '#fff', 'center', 900);
+    txt(Math.round(k * 100) + '%', W / 2, by + bh / 2 + 1 * F, 28 * F, '#24123f', 'center', 900);
+    return; }
+  if (ph === 'oops') {
+    g.fillStyle = 'rgba(20,10,45,.55)'; g.fillRect(0, 0, W, H); const pw = Math.min(W * 0.8, 1000 * F), ph2 = 300 * F; sxPanel(W / 2 - pw / 2, H / 2 - ph2 / 2, pw, ph2, 0.9);
+    emoji('🙈', W / 2, H / 2 - 80 * F, 90 * F); fitTxt(t(sxErrKey(G0.err)), W / 2, H / 2 + 20 * F, 44 * F, pw * 0.9, '#ffccbc', 900); fitTxt(t('sxAgain'), W / 2, H / 2 + 86 * F, 38 * F, pw * 0.9, '#fff', 800);
+    return; }
+  if (ph === 'review' && G0.rev) sxDrawReview(G0, now);
+}
+/* ---------- the scene choice before the game (one hand = choose, both hands = start) ---------- */
+function renderStoryScenePick() {
+  const lt = S.lang === 'lt', cur = sxScene(), u = Math.min(W / 1000, H / 700);
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#5e35b1'); gr.addColorStop(1, '#ff8a65'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  fitTxt(t('sxPick'), W / 2, H * 0.14, Math.max(28, 55 * u), W * 0.85, '#fff', 900);
+  [['castle', 0], ['ocean', 1]].forEach(([id, i]) => { const x = W * (0.25 + i * 0.5), on = cur === id;
+    g.fillStyle = on ? '#ffd54f' : 'rgba(0,0,0,.3)'; rr(x - W * 0.19, H * 0.27, W * 0.38, H * 0.42, 22 * u);
+    emoji(SX_SCENES[id].icon, x, H * 0.43, Math.min(H * 0.2, 130 * u)); fitTxt(t(id === 'castle' ? 'sxCastle' : 'sxOcean'), x, H * 0.61, Math.max(22, 40 * u), W * 0.34, on ? '#3e2463' : '#fff', 900); });
+  fitTxt(lt ? '◀ ▶ arba viena ranka – rinktis · abi rankos / Enter – pradėti' : '◀ ▶ or one hand – choose · both hands / Enter – start', W / 2, H * 0.82, Math.max(16, 26 * u), W * 0.9, '#fff', 900);
+  gear();
+}
+/* ---------- 3D: the same scene with cutouts as paper standees that cast shadows ---------- */
+function buildStoryWorld(THREE, rd) {
+  const sc = new THREE.Scene(), K = kit3(THREE, sc), cam = new THREE.PerspectiveCamera();
+  sc.add(new THREE.HemisphereLight(0xeaf4ff, 0x7a9a5a, 1.15)); const sun = K.sun(0xfff1d6, 2.3);
+  const skies = { castle: K.sky([[0, '#4a9df8'], [0.6, '#a9dbff'], [1, '#e8f6ff']]), ocean: K.sky([[0, '#1e88e5'], [0.6, '#8fd8ff'], [1, '#e6f7ff']]) };
+  const tile = (base, dots, n) => K.tex(256, 256, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { x.fillStyle = dots[i % dots.length]; x.fillRect(Math.random() * w, Math.random() * h, 3, 3); } }, [60, 60]);
+  const C = K.grp(), O = K.grp(), flat = (mat, par) => { const m = K.mesh(new THREE.PlaneGeometry(1, 1), mat, par); m.rotation.x = -Math.PI / 2; m.castShadow = false; return m; };
+  // castle scene
+  const grass = flat(new THREE.MeshStandardMaterial({ map: tile('#7cb342', ['rgba(60,110,30,.5)', 'rgba(190,230,120,.5)'], 2600), roughness: 0.95 }), C);
+  const moat = flat(new THREE.MeshStandardMaterial({ color: 0x45aee6, roughness: 0.12, metalness: 0.15 }), C);
+  const bridge = K.mesh(K.BOX, K.M(0x8d6e63, { roughness: 0.9 }), C);
+  const keep = K.grp(C), stone = K.M(0xd7ccc8, { roughness: 0.85 }), roof = K.M(0xe53935, { roughness: 0.6 }), flagM = K.M(0xffeb3b, { side: THREE.DoubleSide });
+  const wall = K.mesh(K.BOX, stone, keep); wall.scale.set(3.2, 1.2, 0.8); wall.position.set(0, 0.6, 0);
+  for (let i = 0; i < 9; i++) { const m = K.mesh(K.BOX, stone, keep); m.scale.set(0.18, 0.16, 0.82); m.position.set(-1.5 + i * 0.375, 1.28, 0); }
+  const gate = K.mesh(K.BOX, K.M(0x4e342e), keep); gate.scale.set(0.5, 0.75, 0.1); gate.position.set(0, 0.375, 0.42);
+  const flags = [];
+  [[-1.6, 1.9, 0.45], [1.6, 1.9, 0.45], [0, 2.5, 0.55]].forEach(([x, h, r]) => { const tw = K.mesh(K.CYL, stone, keep); tw.scale.set(r, h, r); tw.position.set(x, h / 2, 0);
+    const rf = K.mesh(K.CONE, roof, keep); rf.scale.set(r * 1.3, r * 2.2, r * 1.3); rf.position.set(x, h + r * 1.1, 0);
+    const pole = K.mesh(K.CYL, K.M(0x5d4037), keep); pole.scale.set(0.03, 0.6, 0.03); pole.position.set(x, h + r * 2.2 + 0.3, 0);
+    const fl = K.mesh(new THREE.PlaneGeometry(0.5, 0.3), flagM, keep); fl.position.set(x + 0.25, h + r * 2.2 + 0.45, 0); flags.push(fl); });
+  const hills = [0, 1].map(i => { const m = K.mesh(K.SPH, K.M(i ? 0x9ccc65 : 0x8bc34a, { roughness: 1 }), C); m.castShadow = false; return m; });
+  const trees = [...Array(6)].map((_, i) => { const t0 = K.grp(C), tr = K.mesh(K.CYL, K.M(0x6d4c41), t0); tr.scale.set(0.12, 0.7, 0.12); tr.position.y = 0.35; const cn = K.mesh(K.CONE, K.M([0x2e7d32, 0x388e3c][i % 2], { flatShading: true }), t0); cn.scale.set(0.55, 1.3, 0.55); cn.position.y = 1.2; return t0; });
+  // ocean scene
+  const waveT = K.tex(256, 256, (x, w, h) => { x.fillStyle = '#1976d2'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 3; for (let r = 0; r < 8; r++) { x.beginPath(); for (let i = 0; i <= w; i += 8) x.lineTo(i, r * 32 + 16 + Math.sin(i / 20 + r) * 5); x.stroke(); } }, [30, 30]);
+  const sea = flat(new THREE.MeshStandardMaterial({ map: waveT, color: 0x9fd8ff, roughness: 0.2, metalness: 0.1 }), O);
+  const beach = flat(new THREE.MeshStandardMaterial({ map: tile('#f7d08a', ['rgba(190,140,70,.45)', 'rgba(255,245,215,.6)'], 3000), roughness: 1 }), O);
+  const isle = K.grp(O), isleG = K.mesh(K.SPH, K.M(0x7cb342, { roughness: 1 }), isle); isleG.scale.set(2, 0.45, 1.2); isleG.castShadow = false;
+  const palm = K.mesh(K.CYL, K.M(0x6d4c41), isle); palm.scale.set(0.08, 1.4, 0.08); palm.position.set(0.1, 0.9, 0); palm.rotation.z = -0.15;
+  [0, 1, 2, 3].forEach(i => { const lf = K.mesh(K.SPH, K.M(0x2e7d32, { flatShading: true }), isle); lf.scale.set(0.6, 0.06, 0.18); lf.position.set(0.2 + Math.cos(i * 1.57) * 0.4, 1.6, Math.sin(i * 1.57) * 0.4); lf.rotation.y = -i * 1.57; lf.rotation.z = -0.3; });
+  const sunD = K.mesh(K.SPH, new THREE.MeshBasicMaterial({ color: 0xfff59d })); sunD.castShadow = false; const clouds = K.clouds(5);
+  // the cutouts: a plane each, pivot at the bottom, with a depth material so the shadow has the drawing's shape
+  const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0); const geoC = new THREE.PlaneGeometry(1, 1);
+  const meshes = new Map();
+  function standee(o) {
+    const tex = new THREE.CanvasTexture(o.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.85 });   // the glow brightens the drawing itself, not a flat colour over it
+    const root = K.grp(), m = K.mesh(geo, mat, root), mc = K.mesh(geoC, mat, root);
+    m.customDepthMaterial = mc.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.35 });
+    return { root, m, mc, tex };
+  }
+  let lw = 0, lh = 0, lid = '';
+  const D = () => H * 1.6;
+  const hc = SC => H * (1 - SC.horizon);
+  /* a point on the ground drawn at screen (px, py): how far back it is (z) and how much bigger the world is there (s) */
+  const proj = (SC, py) => { const Yp = H - py, c = hc(SC), s = c / Math.max(1, c - Yp); return { s, z: D() * (1 - s) }; };
+  /* a world point that appears at screen (px, py) at depth z */
+  const at = (SC, z, px, py) => { const s = 1 - z / D(), c = hc(SC); return [W / 2 + s * (px - W / 2), c + s * (H - py - c), s]; };
+  const farOf = SC => { const f = proj(SC, SC.horizon * H + H * 0.015); if (f.z < -80000) { f.z = -80000; f.s = 1 + 80000 / D(); } return f; };
+  const bandPlane = (m, SC, y0, y1, yW) => { const a = proj(SC, y1 * H), b = proj(SC, y0 * H); m.position.set(W / 2, yW, (a.z + b.z) / 2); m.scale.set(W * b.s * 1.6, Math.abs(a.z - b.z), 1); };
+  function layout(G0) {
+    lw = W; lh = H; lid = G0.sceneId; const SC = G0.SC, far = farOf(SC);
+    C.visible = lid === 'castle'; O.visible = lid === 'ocean'; sc.background = skies[lid];
+    sun.position.set(W * 0.2, H * 4, D() * 0.6); sun.target.position.set(W / 2, 0, -H * 2);
+    const scam = sun.shadow.camera; scam.left = -W * 3; scam.right = W * 3; scam.top = H * 8; scam.bottom = -H * 8; scam.near = 1; scam.far = H * 20; scam.updateProjectionMatrix();
+    { const [x, y, s] = at(SC, -H * 20, W * 0.84, H * 0.13); sunD.position.set(x, y, -H * 20); sunD.scale.setScalar(H * 0.055 * s); }
+    if (lid === 'castle') {
+      grass.position.set(W / 2, 0, far.z / 2); grass.scale.set(W * far.s * 2, Math.abs(far.z) * 1.05, 1);
+      bandPlane(moat, SC, SC.water[0], SC.water[1] + 0.012, 3);
+      const cs = proj(SC, SC.castleY * H), u = H * 0.1 * cs.s;   // the wall about 0.12 H tall on screen
+      keep.position.set(W / 2, 0, cs.z - u * 0.6); keep.scale.setScalar(u);
+      const bz = proj(SC, SC.water[1] * H + 12 * F), bz0 = proj(SC, SC.water[0] * H); bridge.position.set(W / 2, 4, (bz.z + bz0.z) / 2); bridge.scale.set(W * 0.035 * bz0.s, 3, Math.abs(bz.z - bz0.z));
+      hills.forEach((m, i) => { const z = far.z * 0.95, [x, y, s] = at(SC, z, W * (i ? 0.88 : 0.15), SC.horizon * H); m.position.set(x, y, z); m.scale.set(W * 0.3 * s, H * (i ? 0.11 : 0.09) * s, W * 0.05 * s); });
+      trees.forEach((t0, i) => { const fy = SC.horizon + 0.03 + (i % 3) * 0.012, p = proj(SC, fy * H), side = i % 2 ? 1 : -1, sx = W / 2 + side * W * (0.3 + (i % 3) * 0.06);
+        t0.position.set(W / 2 + p.s * (sx - W / 2), 0, p.z); t0.scale.setScalar(H * 0.07 * p.s); });
+    } else {
+      const bz = proj(SC, SC.ground[0] * H);
+      sea.position.set(W / 2, 0, far.z / 2); sea.scale.set(W * far.s * 2, Math.abs(far.z) * 1.05, 1);
+      beach.position.set(W / 2, 4, bz.z / 2 + H * 0.6); beach.scale.set(W * bz.s * 3, Math.abs(bz.z) + H * 1.2, 1);
+      const ip = proj(SC, SC.horizon * H + H * 0.03); isle.position.set(W / 2 + ip.s * (W * 0.2 - W / 2), 0, ip.z); isle.scale.setScalar(H * 0.05 * ip.s);
+    }
+  }
+  return { render(G0, now) {
+    if (!G0) return;
+    if (W !== lw || H !== lh || G0.sceneId !== lid) layout(G0);
+    const SC = G0.SC, t = now / 1000, cz = -H * 6, cs = 1 - cz / D();
+    K.placeClouds(clouds, H * 0.035 * cs, at(SC, cz, 0, H * 0.24)[1], at(SC, cz, 0, H * 0.08)[1], cz); clouds.forEach(c => { c.position.x = W / 2 + (c.position.x - W / 2) * cs; });
+    flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 4 + i) * 0.4; });
+    waveT.offset.set(t * 0.01, t * 0.03);
+    const seen = new Set();
+    for (const o of G0.objs) {
+      let M0 = meshes.get(o); if (!M0) { M0 = standee(o); meshes.set(o, M0); } seen.add(o);
+      const p = sxPose(G0, o, now), ground = !o.held && o.move !== 'fly' && p.y > SC.horizon * H + 2;
+      const q = ground ? proj(SC, p.y) : { s: 1, z: 30 }, s = q.s, sink = ground && o.move === 'swim' && G0.sceneId === 'ocean' ? p.h * 0.18 : 0;
+      M0.root.position.set(W / 2 + s * (p.x - W / 2), ground ? (p.lift - sink) * s : H - p.y + p.lift, q.z);
+      M0.root.rotation.set(0, 0, -p.tilt); M0.m.visible = !p.rot; M0.mc.visible = !!p.rot;
+      if (p.rot) { M0.root.scale.set(p.h * s * (p.flip ? -1 : 1), p.h * s, s); M0.mc.scale.set(p.w / p.h, 1, 1); M0.mc.position.set(0, 0.5, 0); M0.mc.rotation.z = -p.rot; }
+      else M0.root.scale.set(p.w * s * (p.flip ? -1 : 1), p.h * s * p.squash, s);
+      const glow = o === G0.hover || o.held; M0.m.material.emissive.setHex(glow ? (o.held ? 0x4a7a4a : 0x5a5236) : 0x000000);
+    }
+    meshes.forEach((M0, o) => { if (!seen.has(o)) { sc.remove(M0.root); M0.tex.dispose(); M0.m.material.dispose(); meshes.delete(o); } });
+    K.offAxis(cam, D(), hc(SC)); rd.render(sc, cam);
+  } };
+}
+
 /* ---------------- who made each game, the loading screen before a game, and the "how to leave" hint ---------------- */
-const AUTHOR = { flight: 'Pavel', coop: 'Gediminas', pac: 'Gediminas', zoo: 'Gediminas', runner: 'Ieva & Pavel' }, author = k => AUTHOR[k] || 'Ieva';
+const AUTHOR = { storyx: 'Gediminas', flight: 'Pavel', coop: 'Gediminas', pac: 'Gediminas', zoo: 'Gediminas', runner: 'Ieva & Pavel' }, author = k => AUTHOR[k] || 'Ieva';
 /* instead of a score: minutes of moving in each game climb through the ages */
 const AGES = [{ m: 0, i: '🪨', en: 'Stone Age', lt: 'Akmens amžius' }, { m: 5, i: '🥉', en: 'Bronze Age', lt: 'Bronzos amžius' }, { m: 15, i: '⚔️', en: 'Iron Age', lt: 'Geležies amžius' },
   { m: 30, i: '🏰', en: 'Castle Age', lt: 'Pilių amžius' }, { m: 60, i: '👑', en: 'Golden Age', lt: 'Aukso amžius' }, { m: 120, i: '🚀', en: 'Space Age', lt: 'Kosmoso amžius' }];
@@ -4102,11 +4922,12 @@ function drawResetHint() {
   txt(t('resetHow') + ': ' + gameName(P.game), W / 2, y + 112 * F, 34 * F, '#fff', 'center', 800);
 }
 const byLine = k => S.lang === 'lt' ? 'Sukūrė ' + author(k).replace(' & ', ' ir ') : 'by ' + author(k);
-const gameName = k => ({ flight: 'Mega Flight Simulator', zoo: t('gameZoo'), runner: t('gameRunner'), eggs: t('gameEggs'), coop: t('gameCoop'), toss: t('gameToss'), tower: t('gameTower'), faces: t('gameFaces'), music: t('gameMusic'), birds: t('gameBirds'), pac: t('gamePac') })[k] || k;
-const GAME_ICON = { flight: '🕊️', zoo: '🦒', runner: '🏎️', eggs: '🐔', coop: '🥚', toss: '👹', tower: '🧱', faces: '🔥', music: '🎵', birds: '🐦', pac: '👻' };
+const gameName = k => ({ flight: 'Mega Flight Simulator', zoo: t('gameZoo'), runner: t('gameRunner'), eggs: t('gameEggs'), coop: t('gameCoop'), toss: t('gameToss'), tower: t('gameTower'), faces: t('gameFaces'), music: t('gameMusic'), birds: t('gameBirds'), pac: t('gamePac'), storyx: 'StoryX' })[k] || k;
+const GAME_ICON = { storyx: '🖍️', flight: '🕊️', zoo: '🦒', runner: '🏎️', eggs: '🐔', coop: '🥚', toss: '👹', tower: '🧱', faces: '🔥', music: '🎵', birds: '🐦', pac: '👻' };
 const SPLASH_SEC = 4.5;
-const SPLASH_BG = { flight: ['#057c83', '#a8e063'], zoo: ['#2e7d32', '#ffca28'], runner: ['#1565c0', '#4fc3f7'], eggs: ['#33691e', '#9ccc65'], coop: ['#5d4037', '#d4a24c'], toss: ['#4a148c', '#4db6ac'], tower: ['#bf360c', '#ffcc80'], faces: ['#b71c1c', '#1565c0'], music: ['#311b92', '#e91e63'], birds: ['#2e7d32', '#81d4fa'], pac: ['#000000', '#1a237e'] };
+const SPLASH_BG = { flight: ['#057c83', '#a8e063'], zoo: ['#2e7d32', '#ffca28'], runner: ['#1565c0', '#4fc3f7'], eggs: ['#33691e', '#9ccc65'], coop: ['#5d4037', '#d4a24c'], toss: ['#4a148c', '#4db6ac'], tower: ['#bf360c', '#ffcc80'], faces: ['#b71c1c', '#1565c0'], music: ['#311b92', '#e91e63'], birds: ['#2e7d32', '#81d4fa'], pac: ['#000000', '#1a237e'], storyx: ['#5e35b1', '#ff8a65'] };
 const SPLASH_LINES = {
+  storyx: { en: ['Sharpening the crayons…', 'Building a sand castle…', 'Teaching the fish to swim…'], lt: ['Drožiami pieštukai…', 'Statoma smėlio pilis…', 'Žuvys mokosi plaukti…'] },
   flight: { lt: ['Gandras mankština sparnus…', 'Varlės slepiasi balose…', 'Kamanės ruošiasi skrydžiui…'], en: ['Stork is stretching his wings…', 'Frogs hide in the ponds…', 'Bumblebees are ready to fly…'] },
   runner: { en: ['Pumping up the tyres…', 'Teaching the kart to beep…', 'Polishing the coins…'], lt: ['Pučiamos padangos…', 'Kartingas mokosi pypsėti…', 'Blizginamos monetos…'] },
   eggs: { en: ['Counting eggs: 1, 2, lots…', 'Hens are doing their warm-up…', 'Hiding the rotten eggs…'], lt: ['Skaičiuojam kiaušinius: 1, 2, daug…', 'Vištos daro mankštą…', 'Slepiami supuvę kiaušiniai…'] },
@@ -4123,7 +4944,8 @@ let splashT = 0;
 /* the little cartoon on each loading screen (drawn around (0,0), u = size unit) */
 function splashGag(k, u, now) {
   const s = now / 1000, ph = s % 3 / 3;
-  if (k === 'flight') { emoji('🕊️', Math.sin(s * 2) * u * 2, -u * 0.3, u * 3); emoji('🐸', u * 3, u * 1.8, u * 1.5); emoji('🐝', -u * 3, Math.sin(s * 3) * u, u); }
+  if (k === 'storyx') { g.fillStyle = '#fffdf5'; g.save(); g.rotate(-0.08); rr(-u * 2.4, -u * 1.7, u * 4.8, u * 3.4, u * 0.2); g.restore(); emoji('🏰', -u * 0.9, u * 0.2, u * 1.8); emoji('🐉', u * 1.1 + Math.sin(s * 2) * u * 0.4, -u * 0.6 + Math.cos(s * 3) * u * 0.2, u * 1.3); emoji('🖍️', u * 2.6, u * 1.4, u * 1.4); }
+  else if (k === 'flight') { emoji('🕊️', Math.sin(s * 2) * u * 2, -u * 0.3, u * 3); emoji('🐸', u * 3, u * 1.8, u * 1.5); emoji('🐝', -u * 3, Math.sin(s * 3) * u, u); }
   else if (k === 'runner') {
     const x = lerp(-u * 6, u * 6, (s * 0.45) % 1), y = u * 0.8;
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-u * 7, y + u * 0.75, u * 14, u * 0.12);
@@ -4280,7 +5102,9 @@ function update(dt, now) {
           if (e === 'left') { P.game = GAMES[(gi - 1 + GAMES.length) % GAMES.length]; SFX.move(); persist(); RS.n = 0; }
           else if (e === 'right') { P.game = GAMES[(gi + 1) % GAMES.length]; SFX.move(); persist(); RS.n = 0; }
           else if (e === 'jump' && trackOn()) menuJump();
-          else if (e === 'hands') { if (P.game === 'runner') { menuLevel = 'worlds'; SFX.good(); } else if(P.game==='flight') enterFlightWorlds(); else startGame(P.game); }
+          else if (e === 'hands') { if (P.game === 'runner') { menuLevel = 'worlds'; SFX.good(); } else if(P.game==='flight') enterFlightWorlds(); else if (P.game === 'storyx') { menuLevel = 'storyscene'; SFX.good(); } else startGame(P.game); }
+        } else if (menuLevel === 'storyscene') {
+          if (e === 'left' || e === 'right') { P.storyScene = e === 'left' ? 'castle' : 'ocean'; persist(); SFX.move(); } else if (e === 'hands') startGame('storyx');
         } else if (menuLevel==='flightcharacter') {
           if(e==='left' || e==='right') { P.flightCharacter=e==='left'?'stork':'bee'; persist(); SFX.move(); } else if(e==='hands') { menuLevel=P.flightCharacter==='bee'?'beemission':'flightworlds'; SFX.good(); }
         } else if (menuLevel==='beemission') {
@@ -4300,11 +5124,11 @@ function update(dt, now) {
       if (n < lastBeep && n >= 1 && n <= 3) { lastBeep = n; SFX.beep(); }
       if (countT <= 0) {
         scene = 'play'; SFX.go(); playT = 0;
-        if (!game.started) { game.started = true; const ik = game.kind === 'flight' ? 'introFlight' : game.kind === 'faces' ? 'introFaces' : game.kind === 'tower' ? 'introTower' : game.kind === 'toss' ? 'introToss' : game.kind === 'coop' ? 'introCoop' : game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : game.kind === 'zoo' ? 'introZoo' : 'intro' + game.wi; if(game.kind==='flight' && game.character==='bee') showMsg(game.beeMission==='race' ? (S.lang==='lt'?'🏁 Skrisk pro žiedus greičiau už varžovę!':'🏁 Fly through the rings before the other bee!') : (S.lang==='lt'?'🐝 Pritūpk prie žiedo, šok, kad pakiltum!':'🐝 Squat by a flower, jump to take off!'),3); else { showMsg(t(ik), 3); say(ik); } }
+        if (!game.started) { game.started = true; const ik = game.kind === 'flight' ? 'introFlight' : game.kind === 'faces' ? 'introFaces' : game.kind === 'tower' ? 'introTower' : game.kind === 'toss' ? 'introToss' : game.kind === 'coop' ? 'introCoop' : game.kind === 'eggs' ? 'introEggs' : game.kind === 'music' ? 'introMusic' : game.kind === 'birds' ? 'introBirds' : game.kind === 'pac' ? 'introPac' : game.kind === 'storyx' ? 'introStory' : game.kind === 'zoo' ? 'introZoo' : 'intro' + game.wi; if(game.kind==='flight' && game.character==='bee') showMsg(game.beeMission==='race' ? (S.lang==='lt'?'🏁 Skrisk pro žiedus greičiau už varžovę!':'🏁 Fly through the rings before the other bee!') : (S.lang==='lt'?'🐝 Pritūpk prie žiedo, šok, kad pakiltum!':'🐝 Squat by a flower, jump to take off!'),3); else { showMsg(t(ik), 3); say(ik); } }
       }
       break;
     }
-    case 'play': if (setOpen) break; playT += dt; if (!trackOn() || T.present) game.activeT = (game.activeT || 0) + dt; if (game.kind === 'flight') flightStep(dt, now, evs); else if (game.kind === 'eggs') eggStep(dt, now, evs); else if (game.kind === 'coop') coopStep(dt, now, evs); else if (game.kind === 'toss') tossStep(dt, now, evs); else if (game.kind === 'tower') towerStep(dt, now, evs); else if (game.kind === 'faces') facesStep(dt, now, evs); else if (game.kind === 'music') musicStep(dt, now, evs); else if (game.kind === 'birds') birdStep(dt, now, evs); else if (game.kind === 'pac') pacStep(dt, now, evs); else if (game.kind === 'zoo') zooStep(dt, now, evs); else stepGame(dt, now, evs); break;
+    case 'play': if (setOpen) break; playT += dt; if (!trackOn() || T.present) game.activeT = (game.activeT || 0) + dt; if (game.kind === 'flight') flightStep(dt, now, evs); else if (game.kind === 'eggs') eggStep(dt, now, evs); else if (game.kind === 'coop') coopStep(dt, now, evs); else if (game.kind === 'toss') tossStep(dt, now, evs); else if (game.kind === 'tower') towerStep(dt, now, evs); else if (game.kind === 'faces') facesStep(dt, now, evs); else if (game.kind === 'music') musicStep(dt, now, evs); else if (game.kind === 'birds') birdStep(dt, now, evs); else if (game.kind === 'pac') pacStep(dt, now, evs); else if (game.kind === 'storyx') storyStep(dt, now, evs); else if (game.kind === 'zoo') zooStep(dt, now, evs); else stepGame(dt, now, evs); break;
     case 'paused':
       if (pauseReason === 'lost' && T.present && now - T.presentSince > 800) startCount();
       if (setOpen) break;
@@ -4802,6 +5626,7 @@ function renderFlightWorldSelect(now) {
 }
 function renderMenu(now) {
   if (menuLevel === 'games') { if (MOBILE) renderGameSelectMobile(); else if (use3D()) renderGameSelect3D(now); else renderGameSelect(now); return; }
+  if (menuLevel === 'storyscene') { renderStoryScenePick(); return; }
   if(menuLevel==='flightcharacter') { renderFlightCharacter(); return; }
   if(menuLevel==='beemission') { renderBeeMission(); return; }
   if(menuLevel==='flightworlds') { renderFlightWorldSelect(now); return; }
@@ -4836,6 +5661,7 @@ function renderGame(now) {
   else if (G0.kind === 'music') { renderMusic(now); drawFrontCurtain(G0); }
   else if (G0.kind === 'birds') renderBirds(now);
   else if (G0.kind === 'pac') renderPac(now);
+  else if (G0.kind === 'storyx') renderStory(now);
   else if (G0.kind === 'zoo') renderZoo(now);
   else {
     if (!is3D()) { const near = drawWorld(G0.w, G0.dist, now, G0.objs); drawPlayer(now); near.forEach(it => it.f()); }
@@ -5790,6 +6616,18 @@ function initThree(THREE) {
     I.anim = t => { fire.position.y = 2.0 + Math.sin(t * 2) * 0.15; cry.position.y = 2.2 + Math.cos(t * 2) * 0.15; fl.forEach((c, i) => { c.scale.y = 1 + Math.sin(t * 12 + i) * 0.3; });
       tears.forEach((d, i) => { const k = (t * 1.2 + i * 0.5) % 1; d.position.y = -0.3 - k * 1.2; d.position.x = (i ? 1 : -1) * (0.15 + k * 0.2); });
       kid.position.x = Math.sin(t * 1.3) * 0.9; lava.scale.y = 1 + Math.sin(t * 3) * 0.3; }; }
+  // storyx: a child's drawing on paper, crayons, a little castle and a paper dragon cutout that hops about
+  { const I = island(0x9ccc65), b = I.body; isl.storyx = I;
+    const paperT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 192; const x = c.getContext('2d'); x.fillStyle = '#fffdf5'; x.fillRect(0, 0, 256, 192);
+      x.lineWidth = 7; x.lineCap = 'round'; x.strokeStyle = '#e53935'; x.beginPath(); x.arc(80, 90, 38, 0, Math.PI * 2); x.stroke(); x.strokeStyle = '#1e88e5'; x.beginPath(); x.moveTo(20, 160); for (let i = 0; i < 9; i++) x.lineTo(30 + i * 25, 150 + (i % 2) * 18); x.stroke();
+      x.strokeStyle = '#fbc02d'; x.beginPath(); x.arc(200, 45, 22, 0, Math.PI * 2); x.stroke(); x.fillStyle = '#43a047'; x.fillRect(150, 100, 60, 40); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const paper = add(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshStandardMaterial({ map: paperT, roughness: 0.9 }), -0.7, 0.27, 0.6, b); paper.rotation.x = -Math.PI / 2; paper.rotation.z = 0.25;
+    [[0xe53935, 0.5], [0x1e88e5, 0.75], [0xfbc02d, 1.0]].forEach(([c, z], i) => { const cr = grp(b, 0.6 + i * 0.12, 0.33, z); add(cyl(0.06, 0.06, 0.6, 8), Mt(c), 0, 0, 0, cr).rotation.z = Math.PI / 2; add(cone(0.06, 0.15, 8), Mt(c), 0.37, 0, 0, cr).rotation.z = -Math.PI / 2; cr.rotation.y = 0.4 + i * 0.3; });
+    const stone = Mt(0xd7ccc8); const cas = grp(b, 0.7, 0.25, -0.8); add(box(1.1, 0.5, 0.4), stone, 0, 0.25, 0, cas);
+    [-0.55, 0.55].forEach(x => { add(cyl(0.18, 0.18, 0.85, 10), stone, x, 0.42, 0, cas); add(cone(0.24, 0.4, 10), Mt(0xe53935), x, 1.05, 0, cas); });
+    const dragT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = '100px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🐉', 64, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const drag = add(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshStandardMaterial({ map: dragT, alphaTest: 0.4, side: THREE.DoubleSide }), 0, 1.2, 0, b);
+    I.anim = t => { const a = t * 0.8; drag.position.set(Math.cos(a) * 1.1, 1.3 + Math.sin(t * 3) * 0.2, Math.sin(a) * 0.7); drag.rotation.y = -a; }; }
   { const I = island(0x1a237e), b = I.body; isl.pac = I;
     const wall = Mt(0x2979ff, { emissive: 0x0d3bd6, emissiveIntensity: 0.55 });
     [[0, -1.3, 3.2, 0.2], [0, 1.3, 3.2, 0.2], [-1.6, 0, 0.2, 2.8], [1.6, 0, 0.2, 2.8], [-0.5, -0.55, 1.4, 0.2], [0.6, 0.55, 1.4, 0.2]].forEach(([x, z, w, d]) => add(box(w, 0.35, d), wall, x, 0.42, z, b));
@@ -6188,7 +7026,7 @@ function buildTowerWorld(THREE, rd) {
   } };
 }
 
-const WORLD3 = { flight: buildFlightWorld, tower: buildTowerWorld, toss: buildTossWorld, eggs: buildEggWorld, runner: buildRunnerWorld, music: buildMusicWorld, birds: buildBirdWorld };
+const WORLD3 = { storyx: buildStoryWorld, flight: buildFlightWorld, tower: buildTowerWorld, toss: buildTossWorld, eggs: buildEggWorld, runner: buildRunnerWorld, music: buildMusicWorld, birds: buildBirdWorld };
 /* which 3D world (if any) draws the current screen */
 function game3D() {
   if (!TH.ready || gfxLevel() === '2d' || setOpen) return null;
@@ -7309,7 +8147,8 @@ function renderGameSelect(now) {
     g.save(); g.translate(cx, cy); g.scale(sc, sc);
     g.fillStyle = sel ? 'rgba(255,235,59,.22)' : 'rgba(255,255,255,.08)'; rr(-cw / 2, -ch / 2, cw, ch, 30 * F);
     if (sel) { g.strokeStyle = '#ffeb3b'; g.lineWidth = 8 * F; g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, 30 * F); g.stroke(); }
-    if (id === 'flight') { emoji('🕊️', 0, -ch * 0.14, ch * 0.27); emoji('🐸', cw * 0.2, ch * 0.12, ch * 0.12); fitTxt(gameName(id), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900); iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082'); }
+    if (id === 'storyx') { g.fillStyle = '#fffdf5'; g.save(); g.rotate(-0.06); rr(-cw * 0.36, -ch * 0.34, cw * 0.72, ch * 0.42, 8 * F); g.restore(); emoji('🏰', -cw * 0.12, -ch * 0.12, ch * 0.17); emoji('🐉', cw * 0.16, -ch * 0.2 + Math.sin(now / 300) * 6 * F, ch * 0.13); emoji('🖍️', cw * 0.25, ch * 0.13, ch * 0.12); fitTxt(gameName(id), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900); iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082'); }
+    else if (id === 'flight') { emoji('🕊️', 0, -ch * 0.14, ch * 0.27); emoji('🐸', cw * 0.2, ch * 0.12, ch * 0.12); fitTxt(gameName(id), 0, ch * 0.3, 26 * F, cw * 0.92, '#fff', 900); iconText(ageOf(actSec(id)).a.i, ageLine(id), 0, ch * 0.41, 26 * F, '#ffe082'); }
     else if (id === 'runner') {
       drawKart(0, ch * 0.12, Math.min(cw * 0.5, ch * 0.45), 1, Math.sin(now / 250) * 0.04, now);
       fitTxt(t('gameRunner'), 0, ch * 0.3, 29 * F, cw * 0.92, '#fff', 900);
@@ -7646,6 +8485,13 @@ const HELP = {
   ]
 };
 function renderHelp() {
+  if (game && game.kind === 'storyx') {
+    const lt = S.lang === 'lt', lines = lt ? ['☝️ Viena ranka – rodyklė', '🙋 Kitą ranką pakelk – paimk, pakelk vėl – padėk', '🦘 Pašok – per 5 s parodyk piešinį rėmelyje (arba tiesiog laikyk jį arti)', '⏳ Palaikyk rodyklę ant kortelės 2 s – rinkis judėjimą', '⌨ Be kameros: spustelk – paimk / padėk · I – paveikslėlis', '🙌 + 🦵 5 s arba Esc – meniu · H – užverti']
+      : ['☝️ One hand = pointer', '🙋 Raise the other hand = pick up, raise it again = put down', '🦘 Jump – then hold the drawing in the frame for 5 s (or just hold it close)', '⏳ Hold the pointer on a card for 2 s to choose how it moves', '⌨ Without a camera: click = pick up / put down · I = picture', '🙌 + 🦵 for 5 s or Esc = menu · H = close'];
+    g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 0, W, H); const pw = Math.min(W * .92, 1000 * F), ph = Math.min(H * .84, 600 * F), x = (W - pw) / 2, y = (H - ph) / 2;
+    g.fillStyle = 'rgba(22,14,52,.97)'; rr(x, y, pw, ph, 24 * F); fitTxt('🖍️ StoryX', W / 2, y + ph * .1, 42 * F, pw * .9, '#ffeb3b', 900);
+    lines.forEach((line, i) => fitTxt(line, W / 2, y + ph * (.24 + i * .12), 28 * F, pw * .9, '#fff', 800)); return;
+  }
   if (game && game.kind === 'flight') {
     const lt=S.lang==='lt', lines=game.character==='bee' ? (lt ? ['🐝 Plasnok – skrisk · nuleisk rankas – sustok', '↔ Pakreipk kūną – pasuk', '🌼 Pritūpk prie žiedo – tūpk ir apdulkink', '⬆ Šok – pakilk, tada vėl plasnok', '⌨ ↑ skrisk · ← → suk · ↓ tūpk · tarpas – pakilk', '✕ Esc – meniu · H – užverti'] : ['🐝 Flap to fly · lower your arms to stop', '↔ Lean your body to turn', '🌼 Squat by a flower to land and pollinate', '⬆ Jump to take off, then flap to fly', '⌨ ↑ fly · ← → turn · ↓ land · Space take off', '✕ Esc – menu · H – close']) : lt ? ['🪽 Plasnok greičiau – skrisk greičiau ir kilk', '↔ Pakreipk kūną – gandras pasvirs ir pasuks', '⬇ Priglausk rankas prie kūno – staigiai žemyn', '↕ Pasilenk pirmyn / atgal – greitis ir aukštis', '⏱ Pradžioje sekundę stovėk tiesiai; C – kalibruok', '🦵 Pakelk koją – lėčiau leiskis prie varlės', '✕ Meniu mygtukas arba Esc – išeiti', '⌨ ↑ kilti · ← → sukti · ↓ leistis · W / S pirmyn / atgal', 'H – užverti'] : ['🪽 Flap faster to fly faster and climb', '↔ Lean your body – the stork banks and turns', '⬇ Hold arms by your sides – dive quickly', '↕ Lean forward / back – speed and height', '⏱ Stand straight for a second at the start; C recalibrates', '🦵 Lift one leg – slow down and land near a frog', '✕ Menu button or Esc – leave the game', '⌨ ↑ climb · ← → turn · ↓ dive · W / S forward / back', 'H – close'];
     g.fillStyle='rgba(0,0,0,.65)'; g.fillRect(0,0,W,H); const pw=Math.min(W*.92,1000*F), ph=Math.min(H*.84,600*F), x=(W-pw)/2, y=(H-ph)/2;
@@ -7715,7 +8561,7 @@ function render(now) {
 window.__wr = { skipCount() { countT = 0.001; }, get TH() { return TH; }, get scene() { return scene; }, get menuLevel() { return menuLevel; }, get AI() { return AI; }, get game() { return game; }, IN, emit, P, S, C, T, GS, CAL, EX,
   feed: lm => { T.ready = true; kbOnly = false; if (scene === 'loading') toMenu(); handlePoses(lm ? [lm] : [], performance.now()); },
   HT, fingers, countFingers, flight: { tile: flightTile, prey: flightHasPrey, menuBtn: () => flightMenuBtn(), get dims() { return { W, H, F }; } }, menuMusic: { make: makeMenuSong, now: () => menuSong, ac: () => ac && ac.state },
-  GFX, gfxLevel, gfxSet, TH,
+  GFX, gfxLevel, gfxSet, TH, story: { get P() { return SXP; }, get D() { return SXD; }, layout: () => sxRevLayout(), upBtn: () => sxUpBtn() },
   feedAll: list => { T.ready = true; kbOnly = false; handlePoses(list, performance.now()); } };
 requestAnimationFrame(frame);
 </script>
