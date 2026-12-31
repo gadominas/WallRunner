@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default}
-  canvas{display:block;width:100vw;height:100vh}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}   /* swipes go to the game, not to page panning */
   #c{position:fixed;inset:0;z-index:1}
   #c3{position:fixed;inset:0;z-index:0;display:none}
   #ai{position:fixed;inset:0;background:rgba(5,8,20,.78);display:flex;align-items:center;justify-content:center;z-index:10;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#eceff1}
@@ -187,7 +187,7 @@ const TXT = {
     turbo: 'Turbo!', plus: 'plius', minus: 'minus', coins: 'Monetos', stars: 'Žvaigždutės', world: 'Pasaulis',
     intro0: 'Žengk į kairę ir į dešinę!', intro1: 'Naujas judesys: šuolis!', intro2: 'Naujas judesys: pritūpimas!',
     intro3: 'Riedantys kamuoliai!', intro4: 'Viskas kartu – greičiau!', intro5: 'Dykuma! Pakelk ranką – skydas!', intro6: 'Piratų įlanka! Pakelk ranką – lobis!', intro7: 'Koralų rifas! Pakelk ranką – burbulai!', intro8: 'Grybų slėnis – visi judesiai kartu!', intro9: 'Kristalų urvas – didysis finalas!', great: 'Šaunu!', record: 'Naujas rekordas!',
-    keyboard: 'Klaviatūros režimas', pickGame: 'Pasirink žaidimą', fingerHint: 'Pirštai irgi groja!', fingerHow: 'kairė – aukštis · dešinė – garsas · plačiai – greičiau', tapPlay: 'paliesk dar kartą – žaidžiam!', gameRunner: 'Kartingų lenktynės', gameEggs: 'Gaudyk kiaušinius',
+    keyboard: 'Klaviatūros režimas', pickGame: 'Pasirink žaidimą', fingerHint: 'Pirštai irgi groja!', fingerHow: 'kairė – aukštis · dešinė – garsas · plačiai – greičiau', tapPlay: 'paliesk dar kartą – žaidžiam!', playBtn: 'Žaisti', swipeHint: 'Braukk į šonus · paliesk kortelę – žaidžiam!', gameRunner: 'Kartingų lenktynės', gameEggs: 'Gaudyk kiaušinius',
     pickGameHint: '✋ Kelk kairę arba dešinę ranką – rinkis žaidimą  ·  🦘🦘🦘 nunulinti', playHint: 'Pakelk abi rankas – žaidžiam!', introEggs: 'Gaudyk kiaušinius! Šok – krepšys pakils!',
     golden: 'Auksinis kiaušinis!', rotten: 'Fui! Supuvęs!', rottenWarn: 'Žalių kiaušinių negaudyk!', big: 'Didelis krepšys!', combo: 'Serija!',
     games: 'Žaidimai', best: 'Rekordas', setTitle: 'Nustatymai', setRun: 'Vykdyti', on: 'ĮJ.', off: 'IŠJ.', gfxAutoOn: 'parenkama automatiškai pagal FPS', gfxHelp: '2D – lengviausia · Gera 3D – subalansuota · Ultra – tikroviška šviesa, šešėliai ir švytėjimas (galingam kompiuteriui)', gfxHelpS: '2D lengviausia · Ultra tikroviškiausia', gfxManual: 'pasirinkta rankiniu būdu', setHint: '↑↓ pasirink · ←→ keisk · Enter vykdyk · Esc uždaryk',
@@ -202,7 +202,7 @@ const TXT = {
     slowMo: 'Sulėtintai…', disco: 'DISKO! Dvigubi taškai!', eggRain: 'Kiaušinių lietus!', hatched: 'Išsirito viščiukas!', airCatch: 'Šuolis +1', auto: 'Automatiškai (naršyklės)', lt: 'Lietuvių', en: 'English', langNow: 'Kalba: lietuvių', tagline: 'Judėk prieš sieną – žaisk visu kūnu!', chips: '12 žaidimų  ·  2 žaidėjai  ·  AI komentatorius  ·  be pultelio', stepHint: '◀ žingsnis kairėn   ·   žingsnis dešinėn ▶',
     gameStory: 'StoryX', introStory: 'Kurkime istoriją! ✨', sxPick: 'Kur vyks tavo istorija?', sxCastle: 'Pilis', sxOcean: 'Vandenynas',
     sxHint1: '☝️ Viena ranka – rodyklė', sxHint2: '🙋 Kitą ranką pakelk – paimk arba padėk', sxHintKb: '🖱️ Spustelk – paimk arba padėk · I – pridėk paveikslėlį', sxAddPic: 'I – pridėti paveikslėlį', sxShow: '✋ Parodyk delną arti kameros 3 s (arba pašok) – fotografuosiu piešinį!', sxPalm: 'Laikyk delną…', sxFreeze: 'SUSTINK!', sxFreeze2: '📸 Ruošk savo piešinį!', sxFreezeSay: 'Sustink! Dabar parodyk savo piešinį!', sxFrame: '📸 Laikyk piešinį rėmelyje!', sxFrameOk: '✅ Matau popierių!', sxFrameHint: 'Laikyk arti, piešiniu į kamerą', sxFrameSay: 'Laikyk piešinį rėmelyje!', sxCloser: 'Laikyk piešinį arčiau ir nejudink!', sxHold: '📸 Nejudink!', sxProc1: '✂️ Iškerpam tavo piešinį…', sxProc2: '🔍 Žiūrim, ką nupiešei…', sxProc3: '✨ Įpučiam gyvybės…',
-    sxErrCut: 'Neradau piešinio ant popieriaus.', sxErrNet: 'Stebuklingas pagalbininkas neatsakė.', sxAgain: 'Parodyk piešinį dar kartą – truputį arčiau!', sxNew: 'Tavo piešinys čia!',
+    sxErrCut: 'Neradau piešinio ant popieriaus.', sxBoxTip: '✏️ Apvesk piešinį rėmeliu – greičiau jį rasiu!', sxErrNet: 'Stebuklingas pagalbininkas neatsakė.', sxAgain: 'Parodyk piešinį dar kartą – truputį arčiau!', sxNew: 'Tavo piešinys čia!',
     sxErrNone: 'Nemačiau piešinio.', sxYours: 'Tavo piešinys!', sxAiIdea: 'AI mintis', sxUse: 'Naudoti piešinį', sxRetry: 'Bandyti dar kartą', sxHoldCard: '☝️ Palaikyk rodyklę ant kortelės 2 sekundes', sxClickCard: '🖱️ Spustelk kortelę',
     sxMv_still: 'Stovi', sxMv_roll: 'Rieda', sxMv_walk: 'Vaikšto', sxMv_fly: 'Skrenda', sxMv_swim: 'Plaukia',
     sxPickKb: 'Spustelk – paimk', sxDropKb: 'Spustelk – padėk', sxPickUp: 'Pakelk kitą ranką – paimk', sxDrop: 'Pakelk kitą ranką – padėk',
@@ -232,7 +232,7 @@ const TXT = {
     turbo: 'Turbo!', plus: 'plus', minus: 'minus', coins: 'Coins', stars: 'Stars', world: 'World',
     intro0: 'Step left and right!', intro1: 'New move: jump!', intro2: 'New move: squat!',
     intro3: 'Rolling balls!', intro4: 'Everything together – faster!', intro5: 'Desert! Raise a hand for a shield!', intro6: 'Pirate Bay! Raise a hand for treasure!', intro7: 'Coral Reef! Raise a hand to pop bubbles!', intro8: 'Mushroom Valley – all the moves together!', intro9: 'Crystal Cavern – the grand finale!', great: 'Great!', record: 'New record!',
-    keyboard: 'Keyboard mode', pickGame: 'Pick a game', fingerHint: 'Fingers play too!', fingerHow: 'left = pitch · right = sound · wide = faster', tapPlay: 'tap again to play!', gameRunner: 'Kart Runner', gameEggs: 'Egg Catch',
+    keyboard: 'Keyboard mode', pickGame: 'Pick a game', fingerHint: 'Fingers play too!', fingerHow: 'left = pitch · right = sound · wide = faster', tapPlay: 'tap again to play!', playBtn: 'Play', swipeHint: 'Swipe to pick · tap the card to play!', gameRunner: 'Kart Runner', gameEggs: 'Egg Catch',
     pickGameHint: '✋ Raise your left or right hand to pick a game  ·  🦘🦘🦘 reset', playHint: "Raise both hands – let's play!", introEggs: 'Catch the eggs! Jump to lift the basket!',
     golden: 'Golden egg!', rotten: 'Yuck! Rotten egg!', rottenWarn: "Don't catch the green eggs!", big: 'Big basket!', combo: 'Combo!',
     games: 'Games', best: 'Best', setTitle: 'Settings', setRun: 'Run', on: 'ON', off: 'OFF', gfxAutoOn: 'picked automatically from FPS', gfxHelp: '2D – lightest · Good 3D – balanced · Ultra – realistic light, shadows and glow (for a strong computer)', gfxHelpS: '2D lightest · Ultra most realistic', gfxManual: 'set by you', setHint: '↑↓ select · ←→ change · Enter run · Esc close',
@@ -247,7 +247,7 @@ const TXT = {
     slowMo: 'Slow motion…', disco: 'DISCO! Double points!', eggRain: 'Egg rain!', hatched: 'A chick hatched!', airCatch: 'Jump +1', auto: 'Automatic (browser)', lt: 'Lietuvių', en: 'English', langNow: 'Language: English', tagline: 'Move in front of the wall – play with your whole body!', chips: '12 games  ·  2 players  ·  AI commentator  ·  no controller', stepHint: '◀ step left   ·   step right ▶',
     gameStory: 'StoryX', introStory: "Let's tell a story! ✨", sxPick: 'Where does your story happen?', sxCastle: 'Castle', sxOcean: 'Ocean',
     sxHint1: '☝️ One hand = pointer', sxHint2: '🙋 Raise the other hand = pick up / put down', sxHintKb: '🖱️ Click = pick up / put down · I = add a picture', sxAddPic: 'I – add a picture', sxShow: '✋ Open hand close to the camera for 3 s (or jump) = photo of your drawing!', sxPalm: 'Keep your hand up…', sxFreeze: 'FREEZE!', sxFreeze2: '📸 Get your drawing ready!', sxFreezeSay: 'Freeze! Now show me your drawing!', sxFrame: '📸 Hold your drawing in the frame!', sxFrameOk: '✅ I can see the paper!', sxFrameHint: 'Hold it close, with the drawing facing the camera', sxFrameSay: 'Hold your drawing in the frame!', sxCloser: 'Hold your drawing closer and keep it still!', sxHold: '📸 Hold still!', sxProc1: '✂️ Cutting out your drawing…', sxProc2: '🔍 Looking at what you drew…', sxProc3: '✨ Bringing it to life…',
-    sxErrCut: "I couldn't find the drawing on the paper.", sxErrNet: 'The magic helper did not answer.', sxAgain: 'Show your drawing again – a little closer!', sxNew: 'Your drawing is here!',
+    sxErrCut: "I couldn't find the drawing on the paper.", sxBoxTip: '✏️ Draw a box around your drawing – I find it faster!', sxErrNet: 'The magic helper did not answer.', sxAgain: 'Show your drawing again – a little closer!', sxNew: 'Your drawing is here!',
     sxErrNone: "I couldn't see a drawing.", sxYours: 'Your drawing!', sxAiIdea: 'AI idea', sxUse: 'Use drawing', sxRetry: 'Try again', sxHoldCard: '☝️ Hold the pointer on a card for 2 seconds', sxClickCard: '🖱️ Click a card',
     sxMv_still: 'Stand still', sxMv_roll: 'Roll', sxMv_walk: 'Walk', sxMv_fly: 'Fly', sxMv_swim: 'Swim',
     sxPickKb: 'Click to pick up', sxDropKb: 'Click to put down', sxPickUp: 'Raise your other hand to pick up', sxDrop: 'Raise your other hand to put down',
@@ -670,13 +670,14 @@ addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene ==
     if (game.phase === 'mode') { const c = ZOOHIT.find(r => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h); if (c) { zooSetMode(game, c.m); return; } } }
   if (scene === 'results') { const b = RCHIT.find(r => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h); if (b && resT > 1.5) { b.fn(); return; } }
   if (scene === 'calib') { const sb = calSkipBtn(); if (sb && e.clientX >= sb.x && e.clientX <= sb.x + sb.w && e.clientY >= sb.y && e.clientY <= sb.y + sb.h) { calLeave(); return; } }
-  if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 60 * F), e.clientY - 60 * F) < 45 * F) openSettings();
-  if ((scene === 'menu' || scene === 'paused') && Math.hypot(e.clientX - (W - 150 * F), e.clientY - 60 * F) < 45 * F) { openAI(); return; }
+  if (scene === 'menu' || scene === 'paused') { const G = gearGeo();
+    if (Math.hypot(e.clientX - G.gx, e.clientY - G.y) < G.r * 1.15) { openSettings(); return; }
+    if (Math.hypot(e.clientX - G.ax, e.clientY - G.y) < G.r * 1.15) { openAI(); return; } }
   if (scene === 'menu' && menuLevel === 'storyscene') { if (e.clientY < H * .19 && e.clientX < W * .28) menuLevel = 'games'; else { const c = sxSceneCards().find(q => e.clientX >= q.x && e.clientX <= q.x + q.w && e.clientY >= q.y && e.clientY <= q.y + q.h); if (c) { if (sxScene() === c.id) emit('hands'); else { P.storyScene = c.id; persist(); SFX.move(); } } } return; }
   if (scene === 'menu' && menuLevel === 'flightcharacter') { if (e.clientY < H*.19 && e.clientX < W*.28) menuLevel='games'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'stork':'bee'; if ((P.flightCharacter==='bee'?'bee':'stork')===choice) emit('hands'); else { P.flightCharacter=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
   if (scene === 'menu' && menuLevel === 'beemission') { if(e.clientY<H*.19 && e.clientX<W*.28) menuLevel='flightcharacter'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'nectar':'race'; if ((P.beeMission==='race'?'race':'nectar')===choice) emit('hands'); else { P.beeMission=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
   if (scene === 'menu' && menuLevel === 'flightworlds') { if (e.clientY < H*.19 && e.clientX < W*.28) { menuLevel=P.flightCharacter==='bee'?'beemission':'flightcharacter'; SFX.move(); } else if (e.clientY > H*.2 && e.clientY < H*.88) { if(e.clientX<W*.28) emit('left'); else if(e.clientX>W*.72) emit('right'); else emit('hands'); } return; }
-  if (scene === 'menu' && menuLevel === 'games' && MOBILE) { mobileTap(e.clientX, e.clientY); return; }
+  if (scene === 'menu' && menuLevel === 'games' && MOBILE) { mobileDown(e.clientX, e.clientY); return; }
   if (scene === 'menu' && menuLevel === 'games' && e.clientY > H * 0.25 && e.clientY < H * 0.85) { if (e.clientX < W * 0.3) emit('left'); else if (e.clientX > W * 0.7) emit('right'); else emit('hands'); } });
 
 /* ---------------- worlds ---------------- */
@@ -4617,6 +4618,22 @@ function sxComp(mask, w, h, pick) {
 }
 function sxLumSat(d, n) { const lum = new Float32Array(n), sat = new Float32Array(n);
   for (let i = 0; i < n; i++) { const r = d[i * 4], gg = d[i * 4 + 1], bb = d[i * 4 + 2]; lum[i] = 0.3 * r + 0.59 * gg + 0.11 * bb; sat[i] = Math.max(r, gg, bb) - Math.min(r, gg, bb); } return { lum, sat }; }
+/* the paper's brightness per B×B block: the 90th percentile of the paper-like pixels only (grey and fairly bright), so a block
+   that is all crayon or marker does not count as paper; blocks without paper take the brightness of the blocks around them */
+function sxPaperLevel(lum, sat, w, h, B) {
+  const n = w * h, gw = Math.ceil(w / B), gh = Math.ceil(h / B), lv = new Float32Array(gw * gh).fill(-1);
+  const all = Array.from(lum).filter((v, i) => sat[i] < 45).sort((a, b) => a - b), top = all.length ? all[Math.floor(all.length * 0.9)] : 200;
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const v = []; let tot = 0;
+    for (let y = gy * B; y < Math.min(h, gy * B + B); y++) for (let xx = gx * B; xx < Math.min(w, gx * B + B); xx++) { tot++; const i = y * w + xx; if (sat[i] < 45 && lum[i] > top * 0.55) v.push(lum[i]); }
+    if (v.length >= tot * 0.12) { v.sort((a, b) => a - b); lv[gy * gw + gx] = v[Math.floor(v.length * 0.9)]; } }
+  for (let pass = 0, miss = 1; miss && pass < gw + gh; pass++) { miss = 0; const nx = lv.slice();
+    for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const j = gy * gw + gx; if (lv[j] >= 0) continue; let s0 = 0, c0 = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = gx + dx, Y = gy + dy; if (X >= 0 && Y >= 0 && X < gw && Y < gh && lv[Y * gw + X] >= 0) { s0 += lv[Y * gw + X]; c0++; } }
+      if (c0) nx[j] = s0 / c0; else miss = 1; }
+    lv.set(nx); }
+  for (let j = 0; j < lv.length; j++) if (lv[j] < 0) lv[j] = top;
+  return { lv, gw, gh };
+}
 function sxPaper(d, w, h) {   // the biggest bright, grey region (paper) and how much is drawn inside it
   const n = w * h, { lum, sat } = sxLumSat(d, n), srt = Array.from(lum).sort((a, b) => a - b), thr = Math.max(115, srt[Math.floor(n * 0.8)] * 0.82);
   const pap = new Uint8Array(n); for (let i = 0; i < n; i++) pap[i] = lum[i] >= thr && sat[i] < 42 ? 1 : 0;
@@ -4650,8 +4667,7 @@ function sxCutout(src, hint) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
   const img = x.getImageData(0, 0, w, h), d = img.data, { lum, sat } = sxLumSat(d, n);
   // paper is lit unevenly: compare each pixel with the bright paper near it (90th percentile per block, widened to the neighbours)
-  const B = 24, gw = Math.ceil(w / B), gh = Math.ceil(h / B), lv = new Float32Array(gw * gh), lv2 = new Float32Array(gw * gh);
-  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const v = []; for (let y = gy * B; y < Math.min(h, gy * B + B); y++) for (let xx = gx * B; xx < Math.min(w, gx * B + B); xx++) v.push(lum[y * w + xx]); v.sort((a, b) => a - b); lv[gy * gw + gx] = v[Math.floor(v.length * 0.9)]; }
+  const B = 24, { lv, gw, gh } = sxPaperLevel(lum, sat, w, h, B), lv2 = new Float32Array(gw * gh);
   for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = gx + i, Y = gy + j; if (X >= 0 && Y >= 0 && X < gw && Y < gh) m = Math.max(m, lv[Y * gw + X]); } lv2[gy * gw + gx] = m; }
   const level = new Float32Array(n);
   for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { const fx = Math.max(0, Math.min(gw - 1.001, xx / B - 0.5)), fy = Math.max(0, Math.min(gh - 1.001, y / B - 0.5)), ix = fx | 0, iy = fy | 0, ax = fx - ix, ay = fy - iy;
@@ -4689,9 +4705,53 @@ function sxCutout(src, hint) {
   o._map = { w, h, x0, y0 };   // photo fraction (fx, fy) → cutout pixel (fx * w - x0, fy * h - y0)
   return o;
 }
+/* a box the child drew with a marker around the drawing: find it and keep only what is inside it, so the cutout
+   and the AI see the drawing and not the hands, the paper edge or the room. Returns null when there is no clear box. */
+function sxFrameBox(src) {
+  const k = Math.min(1, 360 / Math.max(src.width, src.height)), w = Math.max(32, Math.round(src.width * k)), h = Math.max(32, Math.round(src.height * k)), n = w * h;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
+  const { lum, sat } = sxLumSat(x.getImageData(0, 0, w, h).data, n);
+  // the paper's brightness near each pixel (90th percentile in 24 px blocks): lines are clearly darker or clearly coloured
+  const B = 24, { lv, gw, gh } = sxPaperLevel(lum, sat, w, h, B);
+  const lvl = i => lv[Math.min(gh - 1, ((i / w) | 0) / B | 0) * gw + Math.min(gw - 1, (i % w) / B | 0)];
+  const ink = new Uint8Array(n); for (let i = 0; i < n; i++) { const L = lvl(i); ink[i] = lum[i] < L * 0.62 || (sat[i] > 60 && lum[i] < L * 0.95) ? 1 : 0; }
+  // close small gaps in a wobbly marker line
+  const dil = new Uint8Array(n); for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { let on = 0; for (let j = -1; j <= 1 && !on; j++) for (let i = -1; i <= 1; i++) { const X = xx + i, Y = y + j; if (X >= 0 && Y >= 0 && X < w && Y < h && ink[Y * w + X]) { on = 1; break; } } dil[y * w + xx] = on; }
+  const { lab } = sxComp(dil, w, h); let nl = 0; for (let i = 0; i < n; i++) if (lab[i] > nl) nl = lab[i];
+  const cnt = new Int32Array(nl + 1), bx0 = new Int32Array(nl + 1).fill(w), by0 = new Int32Array(nl + 1).fill(h), bx1 = new Int32Array(nl + 1), by1 = new Int32Array(nl + 1);
+  for (let i = 0; i < n; i++) { const l = lab[i]; if (!l) continue; const xx = i % w, y = (i / w) | 0; cnt[l]++; if (xx < bx0[l]) bx0[l] = xx; if (xx > bx1[l]) bx1[l] = xx; if (y < by0[l]) by0[l] = y; if (y > by1[l]) by1[l] = y; }
+  let best = null;
+  for (let l = 1; l <= nl; l++) {
+    const x0 = bx0[l], y0 = by0[l], x1 = bx1[l], y1 = by1[l], bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (bw < w * 0.3 || bh < h * 0.3 || (best && bw * bh <= best.a)) continue;
+    const b = Math.max(3, Math.round(Math.min(bw, bh) * 0.09));
+    // a box: nearly all of its line lies along the four edges, and every edge is mostly drawn
+    let band = 0; const top = new Uint8Array(bw), bot = new Uint8Array(bw), lef = new Uint8Array(bh), rig = new Uint8Array(bh);
+    for (let y = y0; y <= y1; y++) for (let xx = x0; xx <= x1; xx++) { if (lab[y * w + xx] !== l) continue;
+      const t0 = y < y0 + b, b0 = y > y1 - b, l0 = xx < x0 + b, r0 = xx > x1 - b; if (t0 || b0 || l0 || r0) band++;
+      if (t0) top[xx - x0] = 1; if (b0) bot[xx - x0] = 1; if (l0) lef[y - y0] = 1; if (r0) rig[y - y0] = 1; }
+    const cov = a => a.reduce((s0, v) => s0 + v, 0) / a.length;
+    if (band / cnt[l] < 0.8 || Math.min(cov(top), cov(bot), cov(lef), cov(rig)) < 0.6) continue;
+    // and something is drawn inside it that is not the box itself
+    const ix0 = x0 + b, iy0 = y0 + b, ix1 = x1 - b, iy1 = y1 - b; let inside = 0;
+    for (let y = iy0; y <= iy1; y++) for (let xx = ix0; xx <= ix1; xx++) { const i = y * w + xx; if (ink[i] && lab[i] !== l) inside++; }
+    if (inside < (ix1 - ix0 + 1) * (iy1 - iy0 + 1) * 0.008) continue;
+    best = { l, a: bw * bh, x0, y0, x1, y1, b };
+  }
+  if (!best) return null;
+  // cut the photo to the inside of the box and paint over any part of the box line that wobbles into it
+  const { l, x0, y0, x1, y1, b } = best, m = Math.round(b * 1.1), cx0 = x0 + m, cy0 = y0 + m, cx1 = x1 - m, cy1 = y1 - m, K = 1 / k;
+  const o = document.createElement('canvas'); o.width = Math.round((cx1 - cx0 + 1) * K); o.height = Math.round((cy1 - cy0 + 1) * K);
+  const ox = o.getContext('2d'); ox.drawImage(src, -cx0 * K, -cy0 * K);
+  for (let y = cy0; y <= cy1; y++) for (let xx = cx0; xx <= cx1; xx++) { const i = y * w + xx; if (lab[i] !== l) continue; const L = Math.round(lvl(i)); ox.fillStyle = `rgb(${L},${L},${L})`; ox.fillRect((xx - cx0 - 1) * K, (y - cy0 - 1) * K, 3 * K, 3 * K); }
+  o._frame = { x0: cx0 / w, y0: cy0 / h, x1: (cx1 + 1) / w, y1: (cy1 + 1) / h };
+  return o;
+}
 /* the work after the photo: the AI names the drawing and finds it (if an adult allowed it), then the device cuts it out */
 function sxStartJob(G0) {
-  const J = G0.job = { stage: 0, done: false, res: null, err: null, model: sxImgOn() ? ai().img : '', ctl: new AbortController() }, shot = G0.shot;
+  const J = G0.job = { stage: 0, done: false, res: null, err: null, model: sxImgOn() ? ai().img : '', ctl: new AbortController() };
+  let fr = null; try { fr = sxFrameBox(G0.shot); } catch (e) { console.warn('StoryX: box search failed', e); }
+  if (fr) G0.shot = fr; J.framed = !!fr; const shot = G0.shot;   // with a box, everything after this sees only the inside of the box
   (async () => {
     try {
       await new Promise(r => setTimeout(r, 60)); J.stage = 1;
@@ -4705,7 +4765,7 @@ function sxStartJob(G0) {
       J.by = cut ? J.model : 'device';
       if (!cut) cut = sxCutout(shot, ai && ai.box); if (!cut) throw new Error('nocut');
       let pup = null; try { pup = sxPuppet(cut, ai ? sxRigHint(ai.rig, cut._map) : null); } catch (e) { console.warn('StoryX: no puppet parts', e); }
-      J.res = { cv: cut, by: J.by, cutErr: J.cutErr || '', pup, face: ai && ai.facing === 'left' ? -1 : 1, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
+      J.res = { cv: cut, by: J.by, framed: J.framed, cutErr: J.cutErr || '', pup, face: ai && ai.facing === 'left' ? -1 : 1, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
     } catch (e) { J.err = e.message || 'fail'; }
     J.done = true; })();
 }
@@ -4856,7 +4916,7 @@ function sxDrawReview(G0, now) {
   fitTxt('✨ ' + (name ? name.charAt(0).toUpperCase() + name.slice(1) + '!' : t('sxYours')), W / 2, H * 0.09, 56 * F, W * 0.9, '#ffeb3b', 900);
   const pv = L.prev; sxMiniStage(pv, R0.move, 26 * F); g.save(); g.globalAlpha = k; sxActOut(cv, R0.move, pv, now, true, R0.res.pup, R0.res.face); g.restore();
   g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4 * F; g.beginPath(); g.roundRect(pv.x, pv.y, pv.w, pv.h, 26 * F); g.stroke();
-  { const by0 = R0.res.by, lab0 = by0 && by0 !== 'device' ? '✂️ AI: ' + by0 : '✂️ ' + (lt ? 'Iškirpta įrenginyje' : 'Cut out on this device') + (R0.res.cutErr ? ' (AI ✗)' : '');
+  { const by0 = R0.res.by, lab0 = (R0.res.framed ? '🔲 ' : '') + (by0 && by0 !== 'device' ? '✂️ AI: ' + by0 : '✂️ ' + (lt ? 'Iškirpta įrenginyje' : 'Cut out on this device') + (R0.res.cutErr ? ' (AI ✗)' : ''));
     g.font = `800 ${20 * F}px system-ui,sans-serif`; const cw0 = Math.min(pv.w - 24 * F, g.measureText(lab0).width + 28 * F);
     g.fillStyle = by0 && by0 !== 'device' ? 'rgba(124,77,255,.92)' : 'rgba(0,0,0,.55)'; rr(pv.x + 12 * F, pv.y + 12 * F, cw0, 34 * F, 17 * F);
     fitTxt(lab0, pv.x + 12 * F + cw0 / 2, pv.y + 29 * F, 20 * F, cw0 - 20 * F, '#fff', 800); }
@@ -5216,7 +5276,7 @@ function renderStory(now) {
       g.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, lw, 50 * F, 25 * F); emoji('🙋', bx + 32 * F, by + 25 * F, 30 * F); txt(lab, bx + 56 * F, by + 26 * F, 28 * F, '#fff', 'left', 800); }
   }
   const a = G0.phase === 'scene' ? introA(12) : 0; if (a > 0) { g.globalAlpha = a;
-    const lines = trackOn() ? [t('sxHint1'), t('sxHint2'), t('sxShow')] : [t('sxHintKb')];
+    const lines = trackOn() ? [t('sxHint1'), t('sxHint2'), t('sxShow'), t('sxBoxTip')] : [t('sxHintKb'), t('sxBoxTip')];
     lines.forEach((s, i) => { g.font = `800 ${34 * F}px system-ui,sans-serif`; const lw = g.measureText(s).width + 50 * F; g.fillStyle = 'rgba(0,0,0,.55)'; rr(W / 2 - lw / 2, H * 0.06 + i * 62 * F, lw, 52 * F, 26 * F); txt(s, W / 2, H * 0.06 + 27 * F + i * 62 * F, 34 * F, '#fff'); });
     g.globalAlpha = 1; }
   if (G0.msgT > 0 && (G0.phase === 'scene' || G0.phase === 'count')) { g.globalAlpha = Math.min(1, G0.msgT * 2); txt(G0.msg, W / 2, H * 0.3, 60 * F, '#ffeb3b', 'center', 900); g.globalAlpha = 1; }
@@ -5284,8 +5344,8 @@ function sxDrawPhase(G0, now) {
     if (J.model) fitTxt(`✂️ AI: ${J.model} · ${Math.floor(G0.pT)} s`, W / 2, by + bh + 108 * F, 26 * F, W * 0.8, '#d1c4e9', 800);
     return; }
   if (ph === 'oops') {
-    g.fillStyle = 'rgba(20,10,45,.55)'; g.fillRect(0, 0, W, H); const pw = Math.min(W * 0.8, 1000 * F), ph2 = 300 * F; sxPanel(W / 2 - pw / 2, H / 2 - ph2 / 2, pw, ph2, 0.9);
-    emoji('🙈', W / 2, H / 2 - 80 * F, 90 * F); fitTxt(t(sxErrKey(G0.err)), W / 2, H / 2 + 20 * F, 44 * F, pw * 0.9, '#ffccbc', 900); fitTxt(t('sxAgain'), W / 2, H / 2 + 86 * F, 38 * F, pw * 0.9, '#fff', 800);
+    g.fillStyle = 'rgba(20,10,45,.55)'; g.fillRect(0, 0, W, H); const pw = Math.min(W * 0.8, 1000 * F), ph2 = 370 * F; sxPanel(W / 2 - pw / 2, H / 2 - ph2 / 2 + 10 * F, pw, ph2, 0.9);
+    emoji('🙈', W / 2, H / 2 - 80 * F, 90 * F); fitTxt(t(sxErrKey(G0.err)), W / 2, H / 2 + 20 * F, 44 * F, pw * 0.9, '#ffccbc', 900); fitTxt(t('sxAgain'), W / 2, H / 2 + 86 * F, 38 * F, pw * 0.9, '#fff', 800); fitTxt(t('sxBoxTip'), W / 2, H / 2 + 140 * F, 30 * F, pw * 0.9, '#ffe082', 700);
     return; }
   if (ph === 'review' && G0.rev) sxDrawReview(G0, now);
 }
@@ -8649,47 +8709,98 @@ function renderGameSelect3D(now) {
   gear();
 }
 
-/* ---------------- game select on phones: a still grid, tap a tile to pick it, tap it again to play ---------------- */
-function mGrid() {
-  const land = W >= H, cols = land ? 5 : 3, rows = Math.ceil(GAMES.length / cols), gap = Math.min(W, H) * 0.025;
-  const top = H * (land ? 0.15 : 0.12), bot = H * (land ? 0.76 : 0.775);
-  const cw = (W * 0.96 - gap * (cols - 1)) / cols, ch = (bot - top - gap * (rows - 1)) / rows;
-  return GAMES.map((id, i) => { const r = Math.floor(i / cols), c = i % cols, n = Math.min(cols, GAMES.length - r * cols);
-    const x0 = W / 2 - (n * cw + (n - 1) * gap) / 2; return { id, x: x0 + c * (cw + gap), y: top + r * (ch + gap), w: cw, h: ch }; });
-}
-const mInfo = () => { const land = W >= H, y = H * (land ? 0.79 : 0.8), h = land ? H * 0.98 - y : H * 0.12; return { x: W * 0.02, y, w: W * 0.96, h }; };
+/* ---------------- game select on phones: a swipe strip of big cards. Swipe or tap a side card to pick a game,
+   tap the middle card or ▶ Play to play. Body gestures and the arrow keys move the same strip. ---------------- */
 function fitTxt(s, x, y, size, maxW, col, wt = 900) { g.font = `${wt} ${size}px system-ui,sans-serif`; const w = g.measureText(s).width; txt(s, x, y, w > maxW ? size * maxW / w : size, col, 'center', wt); }
+const MS = { pos: null, drag: null, img: {}, last: 0 };
+const mShot = id => { let im = MS.img[id]; if (!im) { im = MS.img[id] = new Image(); im.src = '../assets/screens/' + id + '.png'; } return im.complete && im.naturalWidth ? im : null; };
+const mWrap = d => { const N = GAMES.length; return d - Math.round(d / N) * N; };
+function mStrip() {
+  const land = W > H * 1.15, u = Math.min(W, H) / 100, G = gearGeo();
+  const titleS = land ? Math.min(7 * u, H * 0.08) : Math.min(8 * u, W * 0.09);
+  const titleY = land ? G.y : G.y + G.r + titleS * 0.9;            // portrait: the title goes under the buttons
+  const fb = fsBtn(), res = fsShow() ? fb.r * 2 + Math.max(10, 16 * F) + u : 2 * u;   // keep the dots and the hint above the full-screen button
+  const top = titleY + titleS * (land ? 0.8 : 0.9), dotsY = H - res - (land ? 4.5 : 6) * u;
+  const ch = dotsY - top - 4 * u, cw = Math.min(land ? ch * 1.3 : W * 0.74, land ? W * 0.46 : ch * 0.78);
+  const step = cw * 0.93, cy = top + ch / 2, pbH = Math.max(46, ch * (land ? 0.15 : 0.11)), pbW = cw * 0.64;
+  return { land, u, G, titleS, titleY, top, dotsY, ch, cw, step, cy, imgH: ch * (land ? 0.46 : 0.56),
+    play: { x: W / 2 - pbW / 2, y: cy + ch / 2 - pbH - ch * 0.045, w: pbW, h: pbH }, dot: Math.min(2.6 * u, (W * 0.8) / GAMES.length) };
+}
+function mCard(L, id, d, sel) {
+  const ad = Math.min(2, Math.abs(d)), sc = 1 - 0.16 * Math.min(1, ad), cw = L.cw, ch = L.ch, x = W / 2 + d * L.step, rad = Math.min(cw, ch) * 0.07;
+  g.save(); g.translate(x, L.cy); g.scale(sc, sc); g.translate(-cw / 2, -ch / 2);
+  const [a, b] = SPLASH_BG[id] || ['#333', '#555'];
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
+  const cg = g.createLinearGradient(0, 0, 0, ch); cg.addColorStop(0, a); cg.addColorStop(1, b); g.fillStyle = cg; rr(0, 0, cw, ch, rad);
+  g.shadowColor = 'transparent';
+  // the game's own screenshot on top, with a soft fade into the card colour
+  const im = Math.abs(d) < 2.5 ? mShot(id) : null, ih = L.imgH;
+  g.save(); g.beginPath(); g.roundRect(0, 0, cw, ih, [rad, rad, 0, 0]); g.clip();
+  if (im) { const k = Math.max(cw / im.naturalWidth, ih / im.naturalHeight); g.drawImage(im, (cw - im.naturalWidth * k) / 2, (ih - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k); }
+  else { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, 0, cw, ih); }
+  const fg = g.createLinearGradient(0, ih * 0.55, 0, ih); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, a); g.fillStyle = fg; g.fillRect(0, ih * 0.55, cw, ih * 0.45);
+  g.restore();
+  // icon badge on the edge of the picture, age badge in the corner
+  const br = Math.min(cw, ch) * 0.11; g.fillStyle = 'rgba(20,10,50,.85)'; circ(cw / 2, ih, br); g.strokeStyle = sel ? '#ffeb3b' : 'rgba(255,255,255,.6)'; g.lineWidth = Math.max(3, br * 0.1); g.beginPath(); g.arc(cw / 2, ih, br, 0, 7); g.stroke();
+  g.fillStyle = '#fff'; emoji(GAME_ICON[id], cw / 2, ih + br * 0.06, br * 1.15);
+  const ar = Math.min(cw, ch) * 0.065; g.fillStyle = 'rgba(0,0,0,.45)'; circ(cw - ar * 1.5, ar * 1.5, ar); g.fillStyle = '#fff'; emoji(ageOf(actSec(id)).a.i, cw - ar * 1.5, ar * 1.55, ar * 1.2);
+  // name, time and age, author
+  const tY = ih + br * 1.05, room = L.play.y - (L.cy - ch / 2) - tY, ns = Math.min(ch * 0.07, room * 0.34), ty0 = tY + Math.max(0, (room - ns * 2.9) / 2);
+  fitTxt(gameName(id), cw / 2, ty0 + ns * 0.75, ns, cw * 0.9, '#fff');
+  fitTxt(ageLine(id) + '  ·  ' + ageName(ageOf(actSec(id)).a), cw / 2, ty0 + ns * 1.75, ns * 0.5, cw * 0.88, '#ffe082', 800);
+  fitTxt('✏️ ' + byLine(id), cw / 2, ty0 + ns * 2.45, ns * 0.45, cw * 0.88, 'rgba(255,255,255,.85)', 700);
+  // ▶ Play on the middle card
+  const pa = Math.max(0, 1 - Math.abs(d) * 2);
+  if (pa > 0) { const P0 = L.play, px = P0.x - (W / 2 - cw / 2), py = P0.y - (L.cy - ch / 2); g.globalAlpha = pa;
+    g.fillStyle = '#ffeb3b'; rr(px, py, P0.w, P0.h, P0.h / 2); fitTxt('▶  ' + t('playBtn'), cw / 2, py + P0.h / 2 + 1, P0.h * 0.46, P0.w * 0.86, '#1a1240'); g.globalAlpha = 1; }
+  if (ad > 0.02) { g.fillStyle = `rgba(10,5,40,${0.4 * Math.min(1, ad)})`; rr(0, 0, cw, ch, rad); }
+  else if (sel) { g.strokeStyle = '#ffeb3b'; g.lineWidth = Math.max(3, L.u * 0.9); g.beginPath(); g.roundRect(0, 0, cw, ch, rad); g.stroke(); }
+  g.restore();
+}
 function renderGameSelectMobile() {
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#283593'); gr.addColorStop(1, '#6a1b9a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  const u = Math.min(W, H) / 100;
-  fitTxt(t('pickGame'), W / 2, H * (W >= H ? 0.075 : 0.06), 8 * u, W * 0.6, '#ffeb3b');
-  mGrid().forEach(c => {
-    const sel = c.id === P.game, [a, b] = SPLASH_BG[c.id] || ['#333', '#555'], cx = c.x + c.w / 2, rad = Math.min(c.w, c.h) * 0.12;
-    const cg = g.createLinearGradient(0, c.y, 0, c.y + c.h); cg.addColorStop(0, a); cg.addColorStop(1, b); g.fillStyle = cg; rr(c.x, c.y, c.w, c.h, rad);
-    if (sel) { g.strokeStyle = '#ffeb3b'; g.lineWidth = Math.max(3, 1.2 * u); g.beginPath(); g.roundRect(c.x, c.y, c.w, c.h, rad); g.stroke(); }
-    else { g.fillStyle = 'rgba(0,0,0,.25)'; rr(c.x, c.y, c.w, c.h, rad); }
-    g.fillStyle = '#fff'; // emoji take the fill alpha
-    emoji(GAME_ICON[c.id], cx, c.y + c.h * 0.4, Math.min(c.h * 0.42, c.w * 0.4));
-    emoji(ageOf(actSec(c.id)).a.i, c.x + c.w - Math.min(c.w, c.h) * 0.14, c.y + Math.min(c.w, c.h) * 0.14, Math.min(c.w, c.h) * 0.16);
-    fitTxt(gameName(c.id), cx, c.y + c.h * 0.82, Math.min(c.h * 0.14, c.w * 0.13), c.w * 0.9, '#fff');
-  });
-  const I = mInfo(); g.fillStyle = 'rgba(10,5,40,.5)'; rr(I.x, I.y, I.w, I.h, Math.min(I.h * 0.3, 3 * u));
-  const lh = I.h / 3;
-  fitTxt('▶  ' + gameName(P.game) + '  –  ' + t('tapPlay'), W / 2, I.y + lh * 0.75, Math.min(lh * 0.8, 5 * u), I.w * 0.94, '#fff');
-  fitTxt(ageLine(P.game) + '  ·  ' + ageName(ageOf(actSec(P.game)).a) + '   ·   ' + byLine(P.game), W / 2, I.y + lh * 1.75, Math.min(lh * 0.6, 3.6 * u), I.w * 0.94, '#ffe082', 800);
-  if (trackOn()) fitTxt(t('pickGameHint'), W / 2, I.y + lh * 2.5, Math.min(lh * 0.5, 3 * u), I.w * 0.94, 'rgba(255,255,255,.75)', 600);
-  emoji('🪙', 6 * u, 6 * u, 5 * u); txt(String(P.coins), 10 * u, 6.2 * u, 5 * u, '#ffe082', 'left', 900);
+  const now = performance.now(), dt = Math.min(0.05, MS.last ? (now - MS.last) / 1000 : 0.016); MS.last = now;
+  const N = GAMES.length, sel = Math.max(0, GAMES.indexOf(P.game)), L = mStrip(), u = L.u;
+  if (MS.pos === null) MS.pos = sel;
+  if (MS.drag) MS.pos = MS.drag.pos0 - MS.drag.dx / L.step;
+  else MS.pos += mWrap(sel - MS.pos) * Math.min(1, dt * 9);
+  MS.pos = ((MS.pos % N) + N) % N;
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1d1b5e'); gr.addColorStop(0.55, '#4a1f8c'); gr.addColorStop(1, '#8e3a9e'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 40; i++) { const sx = (i * 97.13 % 1) * W, sy = (i * 0.618 % 0.6) * H; g.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(now / 900 + i)); circ(sx, sy, 1 + (i % 3) * 0.6); } g.globalAlpha = 1;
+  const G = L.G; fitTxt(t('pickGame'), W / 2, L.titleY, L.titleS, L.land ? (G.ax - G.r * 1.6) * 2 - W : W * 0.9, '#ffeb3b');
+  // cards, far ones first
+  const list = GAMES.map((id, i) => ({ id, d: mWrap(i - MS.pos) })).filter(c => Math.abs(c.d) < 2.2).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  list.forEach(c => mCard(L, c.id, c.d, c.id === P.game));
+  // dots: where you are in the loop; tap one to jump
+  GAMES.forEach((id, i) => { const on = i === sel; g.fillStyle = on ? '#ffeb3b' : 'rgba(255,255,255,.35)'; circ(W / 2 + (i - (N - 1) / 2) * L.dot * 1.9, L.dotsY, (on ? 0.62 : 0.4) * L.dot); });
+  fitTxt(trackOn() ? t('pickGameHint') : t('swipeHint'), W / 2, L.dotsY + 4.5 * u, 2.9 * u, W * 0.9, 'rgba(255,255,255,.75)', 700);
+  emoji('🪙', G.r * 0.9 + 6, G.y, G.r * 1.0); txt(String(P.coins), G.r * 1.7 + 10, G.y + 1, G.r * 0.95, '#ffe082', 'left', 900);
   gear();
 }
+function mobileDown(x, y) { MS.drag = { x0: x, y0: y, dx: 0, pos0: MS.pos === null ? Math.max(0, GAMES.indexOf(P.game)) : MS.pos, moved: false, lx: x, lt: performance.now(), v: 0 }; }
+function mobilePick(i) { const N = GAMES.length, id = GAMES[((i % N) + N) % N]; if (id !== P.game) { P.game = id; SFX.move(); persist(); RS.n = 0; } }
 function mobileTap(x, y) {
-  const c = mGrid().find(c => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h), I = mInfo();
-  if (c) { if (c.id === P.game) emit('hands'); else { P.game = c.id; SFX.move(); persist(); RS.n = 0; } return; }
-  if (y >= I.y && y <= I.y + I.h) emit('hands');
+  const L = mStrip(), P0 = L.play, N = GAMES.length, sel = Math.max(0, GAMES.indexOf(P.game));
+  if (x >= P0.x && x <= P0.x + P0.w && y >= P0.y - 6 && y <= P0.y + P0.h + 6) { emit('hands'); return; }
+  if (Math.abs(y - L.dotsY) < Math.max(22, L.dot * 1.5)) { const i = Math.round((x - W / 2) / (L.dot * 1.9) + (N - 1) / 2); if (i >= 0 && i < N) mobilePick(i); return; }
+  if (Math.abs(y - L.cy) > L.ch / 2) return;
+  const d = Math.round((x - W / 2) / L.step);
+  if (d === 0) { if (Math.abs(x - W / 2) <= L.cw / 2) emit('hands'); } else mobilePick(sel + Math.max(-2, Math.min(2, d)));
 }
+addEventListener('pointermove', e => { const D = MS.drag; if (!D) return; D.dx = e.clientX - D.x0; if (Math.abs(D.dx) > 12) D.moved = true;
+  const now = performance.now(); D.v = 0.7 * D.v + 0.3 * (e.clientX - D.lx) / Math.max(1, now - D.lt); D.lx = e.clientX; D.lt = now; });
+addEventListener('pointerup', () => { const D = MS.drag; if (!D) return; MS.drag = null;
+  if (scene !== 'menu' || menuLevel !== 'games' || !MOBILE || setOpen || aiOpen) return;
+  if (!D.moved) { mobileTap(D.x0, D.y0); return; }
+  // every swipe moves at least one game, further only for a long swipe (children swipe fast)
+  const L = mStrip(), n = Math.max(1, Math.min(3, Math.round(Math.abs(D.dx) / L.step))), base = Math.round(D.pos0);
+  mobilePick(base - Math.sign(D.dx) * n); });
+addEventListener('pointercancel', () => { MS.drag = null; });
 
 /* ---------------- game select ---------------- */
-function gear() { g.fillStyle = 'rgba(0,0,0,.35)'; circ(W - 60 * F, 60 * F, 40 * F); emoji('⚙️', W - 60 * F, 62 * F, 50 * F);
-  g.fillStyle = ai().on && S.ai.key ? 'rgba(105,240,174,.45)' : 'rgba(0,0,0,.35)'; circ(W - 150 * F, 60 * F, 40 * F); emoji('🎙️', W - 150 * F, 62 * F, 46 * F); }
+// ⚙ settings and 🎙️ AI buttons: never smaller than a finger (about 46 px), also on a narrow portrait screen
+function gearGeo() { const r = Math.max(40 * F, 23), y = Math.max(60 * F, r + 10); return { r, y, gx: W - Math.max(60 * F, r + 12), ax: W - Math.max(150 * F, r * 3.3 + 12) }; }
+function gear() { const G = gearGeo(); g.fillStyle = 'rgba(0,0,0,.35)'; circ(G.gx, G.y, G.r); emoji('⚙️', G.gx, G.y + G.r * 0.05, G.r * 1.25);
+  g.fillStyle = ai().on && S.ai.key ? 'rgba(105,240,174,.45)' : 'rgba(0,0,0,.35)'; circ(G.ax, G.y, G.r); emoji('🎙️', G.ax, G.y + G.r * 0.05, G.r * 1.15); }
 function renderGameSelect(now) {
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#283593'); gr.addColorStop(1, '#6a1b9a');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
