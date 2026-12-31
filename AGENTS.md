@@ -46,7 +46,7 @@ framework, bundler, or server requirement for a routine feature or fix.
   cap and existing smoothing/debouncing so slower devices and pose jitter do not
   cause repeated actions or large simulation jumps.
 - Load expensive features only when needed: three.js for non-2D graphics, Ultra
-  assets for Ultra, and hand tracking for Music Stage and How Many?. Asset/model failures must
+  assets for Ultra, and hand tracking for Music Stage, How Many? and StoryX (its open-hand photo trigger). Asset/model failures must
   leave a usable fallback wherever the current implementation provides one.
 - Sound effects and music are synthesized with Web Audio. Preserve separate sound,
   background music, and voice settings and browser user-gesture audio startup.
@@ -126,7 +126,7 @@ StoryX).
 
 | ID | Game | Core interaction / exception | Author |
 | --- | --- | --- | --- |
-| `storyx` | StoryX | Open playground (no score, no timer): scene-selection step (castle/ocean); jump → 5 s framing screen → photo (or hold a drawing close → 3-2-1 → photo) → cutout on the device (paper removed); review with five movement cards (still/roll/walk/fly/swim) and Use/Try again, chosen by a 2 s pointer hover; one hand points, raising the other picks up / puts down; puppets: the drawing is split into parts (wheels, legs, arms, head, wings, tail, crown) that animate by distance moved or time; the AI only suggests parts inside the opt-in photo request and every hint is snapped to the pixels or dropped, a local detector finds wheels and legs, and no confident parts means whole-drawing motion (`D` shows the parts); a new drawing (or one put down next to another) starts a short story: narrator banner, speech bubbles and a connection line between two characters, AI-written or built-in (LT/EN); cap of 12 drawings; K mode: mouse plus `I` to load a picture file; state, helpers and text keys use the `sx` prefix (`STORY` is the splash photos) | Gediminas |
+| `storyx` | StoryX | Open playground (no score, no timer): scene-selection step (castle, ocean, forest, farm, space, snowland, city; the five newer ones share the `look` data drawer in 2D and 3D); open hand (5 fingers) close to the camera for 3 s → freeze (ice overlay, nothing moves) → 5 s framing screen, or jump → 5 s framing screen → photo (or hold a drawing close → 3-2-1 → photo) → cutout by the chosen OpenAI image model when the photo opt-in is on (checked against the drawing's place, otherwise or on failure the device cutout), with a label on the review screen; device cutout (paper removed) otherwise; review with five movement cards (still/roll/walk/fly/swim) and Use/Try again, chosen by a 2 s pointer hover; one hand points, raising the other picks up / puts down; puppets: the drawing is split into parts (wheels, legs, arms, head, wings, tail, crown) that animate by distance moved or time; the AI only suggests parts inside the opt-in photo request and every hint is snapped to the pixels or dropped, a local detector finds wheels and legs, and no confident parts means whole-drawing motion (`D` shows the parts); a new drawing (or one put down next to another) starts a short story: narrator banner, speech bubbles and a connection line between two characters, AI-written or built-in (LT/EN); cap of 12 drawings; K mode: mouse plus `I` to load a picture file; state, helpers and text keys use the `sx` prefix (`STORY` is the splash photos) | Gediminas |
 | `flight` | Mega Flight Simulator | Stork or bumblebee. Stork: flap arms to climb, lean to turn and change speed, arms in to dive, lift a leg to land by frogs/fish; world-selection step; 17 worlds unlocked by XP (`P.flightXP`), generated landscape per flight; bumblebee hovers, flaps forward, squats to pollinate, jumps to take off, with Nectar or Race (ten bees, rings) modes; exit via Menu button or `Esc` (no exit pose) | Pavel |
 | `zoo` | How Many? | Count the parading animals and show the number with fingers (hand tracking); 1 player vs. Professor Owl or 2 players race; 🖐/`D` hand debug window | Gediminas |
 | `faces` | Tears & Embers | Carry crying faces to extinguish fire over lava; 1–2 players share lava and score | Ieva |
@@ -167,7 +167,20 @@ Ieva's notebook story and image when editing Tears & Embers presentation.
   cutout runs on the device only and the movement defaults to Stand still.
 - StoryX stories (`S.ai.tales`, on by default) send only character names, kinds and
   recent story lines to OpenAI, and only when a key is set. Built-in stories are the
-  fallback. The AI panel's key check calls `/v1/models` and one tiny chat request.
+  fallback. StoryX AI voices (`S.ai.taleVoice`, on by default) send only the story lines
+  to make speech; the browser voice is the fallback. `S.ai.sxHints` and `S.ai.sxRobot` (both default on) let the
+  browser voice speak StoryX hints and read stories without an AI voice; StoryX speaks hints only
+  through `sxSpeak()`. With `S.ai.storyCam` on, the image
+  model in `S.ai.img` cuts out the drawing (empty = on the device only). The AI panel's
+  key check calls `/v1/models` and one tiny chat request.
+- Model choices (`S.ai.model`, `S.ai.tts`, `S.ai.img`) are drop-downs filled from
+  `/v1/models` (cached in `S.ai.models`). A `gpt-realtime…` voice model speaks through the
+  Realtime API (`/v1/realtime/client_secrets`, then a WebSocket, from the browser);
+  `/v1/audio/speech` models shut down on 6 Jan 2027. Both paths go through `aiVoiceBuf()`.
+- Game AI profiles (`AI_PROFILES`, user edits in `S.ai.profs`, switch `S.ai.prof`) are
+  applied at game start (`aiApplyProfile()`, also from `startCount()`) into `AIX`; read
+  the effective settings with `ai()`, never write profiles into `S.ai`. A profile can only
+  turn a feature off, never on, and never touches `storyCam` or `cam`.
 - Camera snapshots are a separate, default-off AI setting. If enabled, the
   commentator can send small images to OpenAI. Preserve explicit opt-in and do
   not claim camera images never leave the device without noting this exception.
