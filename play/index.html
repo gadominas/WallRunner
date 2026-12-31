@@ -8815,7 +8815,7 @@ function drawMini(now) {
 
 /* ---------------- camera & movement settings (key A or ⚙) ---------------- */
 const pct = v => Math.round(v * 100) + '%', sgn = v => (v > 0 ? '+' : '') + Math.round(v * 100);
-const SET_TABS = [{ id: 'game', i: '🎨', en: 'Game', lt: 'Žaidimas' }, { id: 'moves', i: '🏃', en: 'Movement', lt: 'Judesiai' }, { id: 'cam', i: '📷', en: 'Camera', lt: 'Kamera' }];
+const SET_TABS = [{ id: 'game', i: '🎨', en: 'Game', lt: 'Žaidimas' }, { id: 'moves', i: '🏃', en: 'Movement', lt: 'Judesiai' }, { id: 'cam', i: '📷', en: 'Camera', lt: 'Kamera' }, { id: 'ai', i: '🤖', en: 'AI', lt: 'AI' }];
 const ROWS = [
   { k: 'gfx', type: 'gfx', tab: 'game', lt: 'Grafika', en: 'Graphics' },
   { k: 'langMode', type: 'choice', opts: ['auto', 'lt', 'en'], tab: 'game', lt: 'Kalba', en: 'Language' },
@@ -8834,8 +8834,20 @@ const ROWS = [
   { k: 'zoom', tab: 'cam', lt: 'Kameros priartinimas', en: 'Camera zoom', min: 1, max: 2.5, step: 0.1, fmt: v => '×' + v.toFixed(1) },
   { k: 'panX', tab: 'cam', lt: 'Kamera kairėn / dešinėn', en: 'Camera pan left / right', min: -1, max: 1, step: 0.1, fmt: sgn },
   { k: 'panY', tab: 'cam', lt: 'Kamera aukštyn / žemyn', en: 'Camera pan up / down', min: -1, max: 1, step: 0.1, fmt: sgn },
-  { k: 'mirror', type: 'bool', tab: 'cam', lt: 'Veidrodis', en: 'Mirror' }
+  { k: 'mirror', type: 'bool', tab: 'cam', lt: 'Veidrodis', en: 'Mirror' },
+  // AI: quick switches here; the key, models, voices and the photo/camera opt-ins stay in the full AI panel (O)
+  { type: 'aikey', tab: 'ai', lt: 'OpenAI raktas', en: 'OpenAI key' },
+  { k: 'on', obj: 'AI', type: 'bool', tab: 'ai', lt: 'AI komentatorius', en: 'AI commentator' },
+  { k: 'prof', obj: 'AI', def: true, type: 'bool', tab: 'ai', lt: 'Žaidimų AI profiliai', en: 'Game AI profiles' },
+  { k: 'tales', obj: 'AI', def: true, type: 'bool', tab: 'ai', lt: 'StoryX AI pasakojimai', en: 'StoryX AI stories' },
+  { k: 'taleVoice', obj: 'AI', def: true, type: 'bool', tab: 'ai', lt: 'StoryX AI balsai', en: 'StoryX AI voices' },
+  { k: 'sxHints', obj: 'AI', def: true, type: 'bool', tab: 'ai', lt: 'StoryX balso patarimai', en: 'StoryX voice hints' },
+  { k: 'sxRobot', obj: 'AI', def: true, type: 'bool', tab: 'ai', lt: 'StoryX naršyklės balsas', en: 'StoryX browser voice' },
+  { k: 'mel', obj: 'AI', def: true, type: 'bool', tab: 'ai', lt: 'Muzikos scena: AI melodijos', en: 'Music Stage: AI melodies' },
+  { action: 'ai', tab: 'ai', lt: 'Visi AI nustatymai', en: 'All AI settings' }
 ];
+const rowObj = r => r.obj === 'C' ? C : r.obj === 'AI' ? S.ai : S;
+const rowVal = r => r.def ? rowObj(r)[r.k] !== false : rowObj(r)[r.k];   // def: a missing AI switch counts as on
 let setTab = 0, SETHIT = [];
 const tabRows = () => ROWS.filter(r => r.tab === SET_TABS[setTab].id);
 function openSettings() { setOpen = true; showHelp = false; if (scene === 'play') pause('key'); }
@@ -8849,13 +8861,14 @@ function resetMovement() {
   C.jumpThr = S.jumpThr; if (P.calib) P.calib.jumpThr = C.jumpThr; rebuildFilters(); toast(t('resetDone'));
 }
 function adjustRow(r, d) {
+  if (r.action === 'ai' || r.type === 'aikey') { closeSettings(); openAI(); return; }
   if (r.action) {
     if (r.action === 'recal') { closeSettings(); if (trackOn()) startCalib(); } else resetMovement();
     persist(); return;
   }
-  const obj = r.obj === 'C' ? C : S;
+  const obj = rowObj(r);
   if (r.type === 'gfx') { const i = GFX_OPTS.indexOf(S.gfx || 'auto'); gfxSet(GFX_OPTS[(i + d + GFX_OPTS.length) % GFX_OPTS.length]); SFX.move(); return; }
-  if (r.type === 'bool') { obj[r.k] = !obj[r.k]; if (r.k === 'mirror') flipCalib(); }
+  if (r.type === 'bool') { obj[r.k] = !rowVal(r); if (r.k === 'mirror') flipCalib(); if (r.obj === 'AI' && AIPid) aiApplyProfile(AIPid); }
   else if (r.type === 'choice') { const i = r.opts.indexOf(obj[r.k]); obj[r.k] = r.opts[(i + d + r.opts.length) % r.opts.length]; }
   else obj[r.k] = Math.max(r.min, Math.min(r.max, +(obj[r.k] + d * r.step).toFixed(3)));
   if (r.k === 'smooth') rebuildFilters();
@@ -8868,7 +8881,7 @@ function settingsKey(e) {
   if (k === 'Escape' || k.toLowerCase() === 'a') closeSettings();
   const R = tabRows(); setSel = Math.min(setSel, R.length - 1);
   if (k === 'Tab' || k === 'PageDown') { setTab = (setTab + (e.shiftKey ? SET_TABS.length - 1 : 1)) % SET_TABS.length; setSel = 0; SFX.move(); }
-  else if (/^[1-3]$/.test(k)) { setTab = +k - 1; setSel = 0; SFX.move(); }
+  else if (/^[1-4]$/.test(k)) { setTab = +k - 1; setSel = 0; SFX.move(); }
   else if (k === 'ArrowUp') setSel = (setSel + R.length - 1) % R.length;
   else if (k === 'ArrowDown') setSel = (setSel + 1) % R.length;
   else if (k === 'ArrowLeft') adjustRow(R[setSel], -1);
@@ -8901,7 +8914,7 @@ function renderSettings(now) {
   const top = (inline ? hh : hh + th) + pad * 0.8, hint = touchDev() ? '' : t('setHint') + '  ·  Tab', bottom = H - pad - (hint ? fs * 1.2 : 0);
   if (hint) txt(hint, W / 2, H - pad - fs * 0.5, fs * 0.72, 'rgba(255,255,255,.5)', 'center', 600);
   // areas: list (+ camera preview on the movement and camera tabs)
-  const prev = SET_TABS[setTab].id !== 'game';
+  const prev = ['moves', 'cam'].includes(SET_TABS[setTab].id);
   let lx = pad, lw = Math.min(W - pad * 2, fs * 40), ly = top, lh = bottom - top;
   if (!prev) lx = (W - lw) / 2;
   else if (!port) { lw = W * 0.5 - pad * 1.5; const pw = W - lw - pad * 3, ph = Math.min(pw * 0.75, lh); drawCamPreview(lx + lw + pad, top, pw, ph); }
@@ -8925,9 +8938,10 @@ function renderSettings(now) {
       GFX_OPTS.forEach((o, k) => setBtn(lx + fs * 0.7 + k * (bw + gap), by, bw, bh, gfxName(o), fs * (bw < fs * 5 ? 0.8 : 0.95), o === cur, () => { setSel = i; gfxSet(o); SFX.move(); }));
       g.font = `700 ${fs * 0.72}px system-ui,sans-serif`; const hl = g.measureText(t('gfxHelp')).width > (lw - fs * 1.4) * 1.35 ? t('gfxHelpS') : t('gfxHelp');
       fitTxt(hl, lx + lw / 2, by + bh + (y + h - 4 - by - bh) / 2, fs * 0.72, lw - fs * 1.4, 'rgba(255,255,255,.7)', 700);
-    } else if (r.action) setBtn(xL, mid - bh / 2, cw, bh, t('setRun') + ' ⏎', fs * 0.95, false, () => { setSel = i; adjustRow(r, 1); });
+    } else if (r.action) setBtn(xL, mid - bh / 2, cw, bh, (r.action === 'ai' ? '🤖 ' : '') + t('setRun') + ' ⏎', fs * 0.95, false, () => { setSel = i; adjustRow(r, 1); });
+    else if (r.type === 'aikey') { const k0 = S.ai.key; setBtn(xL, mid - bh / 2, cw, bh, k0 ? '✅ ••••' + keyTail(k0) : '⚠ ' + (S.lang === 'lt' ? 'nėra' : 'none'), fs * 0.95, false, () => { setSel = i; adjustRow(r, 1); }, k0 ? '#69f0ae' : '#ffcc80'); }
     else {
-      const val = (r.obj === 'C' ? C : S)[r.k];
+      const val = rowVal(r);
       const v = r.type === 'bool' ? (val ? t('on') : t('off')) : r.type === 'choice' ? (r.k === 'langMode' && val === 'auto' ? `Auto · ${t(S.lang)}` : t(val)) : r.fmt(val);
       if (r.type === 'bool') setBtn(xL, mid - bh / 2, cw, bh, (val ? '✅ ' : '⬜ ') + v, fs * 0.95, !!val, () => { setSel = i; adjustRow(r, 1); });
       else {
