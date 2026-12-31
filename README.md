@@ -31,6 +31,8 @@
 
 ![StoryX review screen: the cut-out drawing with five movement cards](assets/screens/storyx-review.png)
 
+▶ **[Watch the 2-minute StoryX video](https://gadominas.github.io/WallRunner/#storyx-card-video)** on the game site (with captions): three children’s drawings join a snowy scene and talk to each other in a story that the AI writes as it goes.
+
 StoryX is an open playground for children aged about 6–9. There are no points and no time limit: the child makes a story with their own drawings. The hands are the only controls.
 
 - **Pick a scene:** castle, ocean, forest, farm, space, snowland or city. One hand up moves to the previous or next scene; both hands up start. Three characters that suit the scene are already there (for example a horse, a tree and a dragon at the castle, or an alien, a planet and a flying saucer in space).
