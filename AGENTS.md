@@ -79,8 +79,10 @@ framework, bundler, or server requirement for a routine feature or fix.
 - Preserve tracking-loss pauses and the return-to-frame prompt. Once the player
   returns and is stable, resume through the countdown. Opening settings or the AI
   panel pauses active play.
-- Settings use Game, Movement, and Camera tabs, support touch and keyboard input,
-  and show a live camera/zone preview where appropriate. Keep controls readable
+- Settings use Game, Movement, Camera, and AI tabs, support touch and keyboard input,
+  and show a live camera/zone preview where appropriate. The AI tab holds quick
+  `S.ai` switches and the key status; the key, models and the photo/camera opt-ins
+  stay in the full AI panel (`openAI()`). Keep controls readable
   and reachable in portrait and landscape layouts.
 
 ### Clear, playful presentation
