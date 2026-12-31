@@ -4204,6 +4204,152 @@ function sxEmojiCut(ch) {
   x.font = '200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 128, 140);
   return sxSticker(sxTrim(c));
 }
+/* ---------- puppets: a drawing split into parts (wheels, legs, arms, head, wings, tail, tree crown) that move by themselves.
+   The AI (only with the drawing-photo setting) suggests the parts; the pixels decide: every hint is snapped to the drawing
+   or dropped. Without the AI a small detector finds dark round wheels and legs. No confident parts = the whole drawing
+   moves as before. ---------- */
+const SX_LIMBS = ['leg', 'arm', 'head', 'wing', 'tail', 'fin', 'crown'], SX_PUP_MAX = 384;
+function sxBlobs(on, w, h, minN) {   // 4-connected pieces of a mask, with their box and centre
+  const n = w * h, lab = new Int32Array(n), st = new Int32Array(n), out = []; let id = 0;
+  for (let i = 0; i < n; i++) {
+    if (!on[i] || lab[i]) continue; id++; let sp = 0, c = 0, sx = 0, sy = 0, x0 = w, y0 = h, x1 = 0, y1 = 0; lab[i] = id; st[sp++] = i;
+    while (sp) { const j = st[--sp], x = j % w, y = (j / w) | 0; c++; sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && on[j - 1] && !lab[j - 1]) { lab[j - 1] = id; st[sp++] = j - 1; } if (x < w - 1 && on[j + 1] && !lab[j + 1]) { lab[j + 1] = id; st[sp++] = j + 1; }
+      if (y > 0 && on[j - w] && !lab[j - w]) { lab[j - w] = id; st[sp++] = j - w; } if (y < h - 1 && on[j + w] && !lab[j + w]) { lab[j + w] = id; st[sp++] = j + w; } }
+    if (c >= minN) out.push({ id, n: c, cx: sx / c, cy: sy / c, x0, y0, x1, y1 });
+  }
+  return { lab, out };
+}
+function sxWheelMask(B, lab, w, h) {   // a dark ring or disc with its hub (the holes inside) filled
+  const bw = B.x1 - B.x0 + 1, bh = B.y1 - B.y0 + 1, outside = new Uint8Array(bw * bh), st = [], inB = (x, y) => lab[(B.y0 + y) * w + B.x0 + x] === B.id;
+  const push = (x, y) => { const k = y * bw + x; if (!outside[k] && !inB(x, y)) { outside[k] = 1; st.push(k); } };
+  for (let x = 0; x < bw; x++) { push(x, 0); push(x, bh - 1); } for (let y = 0; y < bh; y++) { push(0, y); push(bw - 1, y); }
+  while (st.length) { const k = st.pop(), x = k % bw, y = (k / bw) | 0; if (x > 0) push(x - 1, y); if (x < bw - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < bh - 1) push(x, y + 1); }
+  const m = new Uint8Array(w * h); let c = 0, sx = 0, sy = 0;
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if (!outside[y * bw + x]) { m[(B.y0 + y) * w + B.x0 + x] = 1; c++; sx += B.x0 + x; sy += B.y0 + y; }
+  return { m, n: c, cx: sx / Math.max(1, c), cy: sy / Math.max(1, c), bw, bh };
+}
+/* the AI's parts, in fractions of the photo, moved into the cutout's pixels; anything malformed is dropped */
+function sxRigHint(o, map) {
+  if (!o || typeof o !== 'object' || !map) return null;
+  const num = v => typeof v === 'number' && isFinite(v) && v > -0.2 && v < 1.2, pt = a => Array.isArray(a) && a.length === 2 && a.every(num), P2 = (fx, fy) => [fx * map.w - map.x0, fy * map.h - map.y0];
+  const wheels = (Array.isArray(o.wheels) ? o.wheels : []).filter(q => q && pt(q.c) && num(q.r) && q.r > 0.005 && q.r < 0.5).slice(0, 6).map(q => ({ c: P2(q.c[0], q.c[1]), r: q.r * map.w }));
+  const parts = (Array.isArray(o.parts) ? o.parts : []).filter(q => q && SX_LIMBS.includes(q.part) && Array.isArray(q.box) && q.box.length === 4 && q.box.every(num) && pt(q.joint)).slice(0, 8)
+    .map(q => { const a = P2(q.box[0], q.box[1]), b = P2(q.box[2], q.box[3]); return { part: q.part, box: [a[0], a[1], b[0], b[1]], joint: P2(q.joint[0], q.joint[1]) }; });
+  return wheels.length || parts.length ? { kind: String(o.kind || '').slice(0, 20), wheels, parts } : null;
+}
+/* cut: the cutout canvas; hint: the AI's parts in cutout pixels (or null). Returns a puppet, or null when nothing is sure. */
+function sxPuppet(cut, hint) {
+  const k = Math.min(1, SX_PUP_MAX / Math.max(cut.width, cut.height)), w = Math.max(8, Math.round(cut.width * k)), h = Math.max(8, Math.round(cut.height * k)), n = w * h;
+  const base = document.createElement('canvas'); base.width = w; base.height = h; const bx = base.getContext('2d', { willReadFrequently: true }); bx.drawImage(cut, 0, 0, w, h);
+  const d = bx.getImageData(0, 0, w, h).data, A = new Uint8Array(n), dark = new Uint8Array(n); let opaque = 0;
+  for (let i = 0; i < n; i++) { const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2]; A[i] = d[i * 4 + 3] > 128 ? 1 : 0; opaque += A[i];
+    dark[i] = A[i] && 0.299 * r + 0.587 * gg + 0.114 * b < 95 && Math.max(r, gg, b) - Math.min(r, gg, b) < 70 ? 1 : 0; }
+  if (opaque < 200) return null;
+  const parts = [], used = new Uint8Array(n);
+  const addPart = (type, m, pv, extra) => {   // a part must be real drawing, not too small or big, and not mostly another part
+    if (parts.length >= 8) return false; let c = 0, ov = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let i = 0; i < n; i++) if (m[i] && A[i]) { c++; if (used[i]) ov++; const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (c < opaque * 0.004 || c > opaque * 0.4 || ov > c * 0.3) return false;
+    for (let i = 0; i < n; i++) if (m[i] && A[i]) used[i] = 1;
+    parts.push(Object.assign({ type, m, pv, x0, y0, x1, y1, n: c }, extra)); return true;
+  };
+  const { lab, out: blobs } = sxBlobs(dark, w, h, Math.max(12, n * 0.002));
+  const wheelOf = B => { const fm = sxWheelMask(B, lab, w, h), ar = fm.bw / fm.bh; return ar > 0.6 && ar < 1.6 && fm.n / (fm.bw * fm.bh) > 0.55 && Math.max(fm.bw, fm.bh) > Math.max(w, h) * 0.06 ? fm : null; };
+  const addWheel = fm => addPart('wheel', fm.m, [fm.cx, fm.cy], { r: Math.sqrt(fm.n / Math.PI) });
+  let src = null, kind = '';
+  if (hint) {
+    kind = hint.kind;
+    for (const q of hint.wheels) {   // snap each wheel to a dark round piece near it; a plain circle only over a solid, dark area
+      const cx = q.c[0] * k, cy = q.c[1] * k, r = q.r * k; if (!(r > 2)) continue;
+      let best = null, bd = 1e9;
+      for (const B of blobs) { const dd = Math.hypot(B.cx - cx, B.cy - cy), br = Math.max(B.x1 - B.x0, B.y1 - B.y0) / 2; if (dd < Math.max(r * 1.2, w * 0.06) && br > r * 0.45 && br < r * 1.9 && dd < bd) { const fm = wheelOf(B); if (fm) { bd = dd; best = fm; } } }
+      if (best) { addWheel(best); continue; }
+      const m = new Uint8Array(n); let tot = 0, on = 0, dk = 0;
+      for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(h - 1, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(w - 1, cx + r); x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) { const i = y * w + x; m[i] = 1; tot++; on += A[i]; dk += dark[i]; }
+      if (tot > 20 && on > tot * 0.85 && dk > tot * 0.25) addPart('wheel', m, [cx, cy], { r });
+    }
+    for (const q of hint.parts) {   // a limb = the drawing inside its box; the joint stays near the box
+      let [x0, y0, x1, y1] = q.box.map(v => v * k); if (x1 < x0) [x0, x1] = [x1, x0]; if (y1 < y0) [y0, y1] = [y1, y0];
+      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(w - 1, Math.ceil(x1)); y1 = Math.min(h - 1, Math.ceil(y1));
+      if (x1 - x0 < 3 || y1 - y0 < 3 || (x1 - x0) * (y1 - y0) > n * 0.35) continue;
+      const ex = (x1 - x0) * 0.15, ey = (y1 - y0) * 0.15, jx = Math.max(x0 - ex, Math.min(x1 + ex, q.joint[0] * k)), jy = Math.max(y0 - ey, Math.min(y1 + ey, q.joint[1] * k));
+      const m = new Uint8Array(n); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y * w + x] = 1;
+      addPart(q.part, m, [jx, jy]);
+    }
+    if (parts.length) src = 'ai';
+  }
+  if (!parts.length) {   // no AI, or nothing it said fits the pixels: look for wheels, then legs
+    const wl = []; for (const B of blobs) if (B.cy > h * 0.45) { const fm = wheelOf(B); if (fm) wl.push(fm); }
+    wl.sort((a, b) => b.n - a.n); if (wl.length >= 2) { wl.slice(0, 4).forEach(addWheel); kind = 'vehicle'; }
+    if (!parts.length) {
+      const yb = Math.floor(h * 0.94), runs = []; let a = -1;
+      for (let x = 0; x <= w; x++) { const on = x < w && A[yb * w + x]; if (on && a < 0) a = x; if (!on && a >= 0) { runs.push([a, x - 1]); a = -1; } }
+      const legs = runs.filter(([x0, x1]) => x1 - x0 + 1 >= w * 0.025 && x1 - x0 + 1 <= w * 0.3);
+      if (legs.length >= 2 && legs.length <= 4 && runs.length <= 5) {
+        const found = [];
+        for (const [x0, x1] of legs) {
+          const wr = x1 - x0 + 1, cx = Math.round((x0 + x1) / 2); let top = yb;
+          for (let y = yb; y >= h * 0.45; y--) { if (!A[y * w + cx]) break; let l = cx, r = cx; while (l > 0 && A[y * w + l - 1]) l--; while (r < w - 1 && A[y * w + r + 1]) r++; if (r - l + 1 > Math.max(wr * 2.2, wr + w * 0.08)) break; top = y; }
+          if (yb - top >= h * 0.12) found.push([x0, top, x1, cx]);
+        }
+        if (found.length >= 2) { for (const [x0, top, x1, cx] of found) { const m = new Uint8Array(n); for (let y = Math.max(0, top - 2); y < h; y++) for (let x = Math.max(0, x0 - 2); x <= Math.min(w - 1, x1 + 2); x++) m[y * w + x] = 1; addPart('leg', m, [cx, top]); } kind = 'legs'; }
+      }
+    }
+    if (parts.length) src = 'auto';
+  }
+  if (!parts.length) return null;
+  // walking rhythm: neighbouring legs (and arms) swing in turn
+  [['leg', 0], ['arm', Math.PI]].forEach(([ty, off]) => parts.filter(p => p.type === ty).sort((p, q) => p.pv[0] - q.pv[0]).forEach((p, i) => { p.ph = off + (i % 2 ? Math.PI : 0); }));
+  for (const p of parts) { if (p.ph == null) p.ph = 0; p.sgn = (p.x0 + p.x1) / 2 < p.pv[0] ? 1 : -1; p.back = ['leg', 'arm', 'tail', 'fin', 'head'].includes(p.type); }
+  // a limb takes the white paper edge around it along, so no ghost outline stays on the body
+  { const b = Math.max(2, Math.round(Math.max(w, h) * 0.03)), own = new Uint8Array(n); parts.forEach((p, pi) => { for (let i = 0; i < n; i++) if (p.m[i] && A[i]) own[i] = pi + 1; });
+    parts.forEach((p, pi) => { if (p.type === 'wheel') return;
+      const X0 = Math.max(0, p.x0 - b), Y0 = Math.max(0, p.y0 - b), X1 = Math.min(w - 1, p.x1 + b), Y1 = Math.min(h - 1, p.y1 + b);
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) { const i = y * w + x; if (!A[i] || own[i]) continue;
+        const r = d[i * 4], gg = d[i * 4 + 1], bl = d[i * 4 + 2]; if (0.299 * r + 0.587 * gg + 0.114 * bl < 200 || Math.max(r, gg, bl) - Math.min(r, gg, bl) > 40) continue;   // only paper-white
+        let near = false; for (let yy = Math.max(Y0, y - b); yy <= Math.min(Y1, y + b) && !near; yy++) for (let xx = Math.max(X0, x - b); xx <= Math.min(X1, x + b); xx++) if (own[yy * w + xx] === pi + 1 && d[(yy * w + xx) * 4] + d[(yy * w + xx) * 4 + 1] + d[(yy * w + xx) * 4 + 2] < 600) { near = true; break; }
+        if (near && Math.hypot(x - p.pv[0], y - p.pv[1]) > Math.max(2, Math.min(p.x1 - p.x0, p.y1 - p.y0) * 0.35)) { p.m[i] = 1; own[i] = -1; if (x < p.x0) p.x0 = x; if (x > p.x1) p.x1 = x; if (y < p.y0) p.y0 = y; if (y > p.y1) p.y1 = y; } }
+      for (let i = 0; i < n; i++) if (own[i] === -1) own[i] = pi + 1; }); }
+  // each part gets its own picture; the body loses the parts but keeps a small disc at each joint, so no hole opens when a limb swings
+  const bodyD = new ImageData(new Uint8ClampedArray(d), w, h);
+  for (const p of parts) {
+    const pw = p.x1 - p.x0 + 1, ph = p.y1 - p.y0 + 1, pd = new ImageData(pw, ph), jr = p.type === 'wheel' ? 0 : Math.max(2, Math.min(pw, ph) * 0.35);
+    for (let y = p.y0; y <= p.y1; y++) for (let x = p.x0; x <= p.x1; x++) { const i = y * w + x; if (!p.m[i] || !A[i]) continue;
+      pd.data.set(d.subarray(i * 4, i * 4 + 4), ((y - p.y0) * pw + x - p.x0) * 4); if (!jr || Math.hypot(x - p.pv[0], y - p.pv[1]) > jr) bodyD.data[i * 4 + 3] = 0; }
+    p.cv = document.createElement('canvas'); p.cv.width = pw; p.cv.height = ph; p.cv.getContext('2d').putImageData(pd, 0, 0); delete p.m;
+  }
+  const body = document.createElement('canvas'); body.width = w; body.height = h; body.getContext('2d').putImageData(bodyD, 0, 0);
+  const pad = Math.round(Math.max(w, h) * 0.14), acv = document.createElement('canvas'); acv.width = w + pad * 2; acv.height = h + pad;   // room to swing at the sides and the top (feet stay on the ground)
+  const P = { acv, body, parts, w, h, pad, src, kind, last: '', padK: acv.height / h, hint: hint && { k, wheels: hint.wheels.map(q => [q.c.map(Math.round), Math.round(q.r)]), parts: hint.parts.length } };
+  sxPupFrame(P, { gait: 0, go: 0, t: 0, talk: false, fly: false, face: 1 }); return P;
+}
+function sxPartAngle(P, p, st) {
+  const step = st.gait * Math.PI * 2 / 0.55, t = st.t;
+  switch (p.type) {
+    case 'wheel': return st.gait * P.h / Math.max(2, p.r) * (st.face || 1);   // rolls exactly as far as the drawing moves
+    case 'leg': return 0.42 * st.go * Math.sin(step + p.ph);
+    case 'arm': return 0.45 * st.go * Math.sin(step + p.ph) + (st.talk ? 0.3 * Math.sin(t * 7 + p.ph) : 0);
+    case 'head': return 0.05 * Math.sin(t * 1.7) + (st.talk ? 0.1 * Math.sin(t * 9) : 0);
+    case 'wing': return p.sgn * (st.fly ? 0.6 : 0.18) * Math.sin(t * (st.fly ? 10 : 3) + p.ph);
+    case 'tail': case 'fin': return 0.3 * Math.sin(t * (st.go > 0.3 ? 8 : 3) + p.ph);
+    case 'crown': return 0.05 * Math.sin(t * 1.4 + p.ph);
+  }
+  return 0;
+}
+/* draw the puppet's current pose into its canvas; false when nothing changed (no texture upload needed) */
+function sxPupFrame(P, st) {
+  const ang = P.parts.map(p => sxPartAngle(P, p, st)), key = ang.map(a => a.toFixed(2)).join() + (S.debug ? 'd' : '');
+  if (key === P.last) return false; P.last = key;
+  const c = P.acv, x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+  const draw = (p, a) => { x.save(); x.translate(P.pad + p.pv[0], P.pad + p.pv[1]); x.rotate(a); x.drawImage(p.cv, p.x0 - p.pv[0], p.y0 - p.pv[1]);
+    if (S.debug) { x.strokeStyle = p.type === 'wheel' ? '#00e5ff' : '#ff4081'; x.lineWidth = 2; x.strokeRect(p.x0 - p.pv[0], p.y0 - p.pv[1], p.cv.width, p.cv.height); x.fillStyle = '#ffeb3b'; x.beginPath(); x.arc(0, 0, 4, 0, Math.PI * 2); x.fill(); }
+    x.restore(); };
+  P.parts.forEach((p, i) => { if (p.back) draw(p, ang[i]); });
+  x.drawImage(P.body, P.pad, P.pad);
+  P.parts.forEach((p, i) => { if (!p.back) draw(p, ang[i]); });
+  return true;
+}
 function newStoryGame(id) {
   const SC = SX_SCENES[id] || SX_SCENES.castle;
   const G0 = { kind: 'storyx', sceneId: id, SC, t: 0, started: false, msg: '', msgT: 0, phase: 'scene', objs: [], nid: 1, hover: null, held: null, ver: 0, armed: true };
@@ -4220,14 +4366,14 @@ const sxBand = (G0, o) => o.move === 'fly' ? G0.SC.sky : o.move === 'swim' ? G0.
 function sxSize(G0, o) {   // height in pixels: nearer the bottom of the screen = bigger
   const hz = G0.SC.horizon, k = Math.max(0, Math.min(1, (o.fy - hz) / (1 - hz)));
   const pk = o.born != null ? Math.min(1, (G0.t - o.born) * 2.5) - 1 : 0, pop = 1 + 2.7 * pk * pk * pk + 1.7 * pk * pk;
-  let h = H * (o.fy < hz ? 0.15 : lerp(0.09, 0.25, k)) * (o.held ? 1.12 : 1) * Math.max(0.05, pop);
+  let h = H * (o.fy < hz ? 0.15 : lerp(0.09, 0.25, k)) * (o.held ? 1.12 : 1) * Math.max(0.05, pop) * (o.padK || 1);
   const ar = o.cv.width / o.cv.height; if (h * ar > W * 0.3) h = W * 0.3 / ar; return [h * ar, h];
 }
 /* the drawn pose of an object (shared by 2D and 3D): feet position, lift, tilt, roll and flip */
 function sxPose(G0, o, now) {
-  const t = now / 1000, [w, h] = sxSize(G0, o), p = { x: o.fx * W, y: o.fy * H, w, h, lift: 0, tilt: 0, rot: 0, flip: o.dir < 0 && o.move !== 'still', squash: 1 };
+  const t = now / 1000, [w, h] = sxSize(G0, o), p = { x: o.fx * W, y: o.fy * H, w, h, lift: 0, tilt: 0, rot: 0, flip: o.dir * (o.face || 1) < 0 && o.move !== 'still', squash: 1 };
   if (o.held) { p.tilt = Math.sin(t * 9) * 0.08; p.lift = h * 0.05; return p; }
-  if (o.move === 'walk' && !o.rest) { p.lift = Math.abs(Math.sin(t * 7 + o.ph)) * h * 0.06; p.tilt = Math.sin(t * 7 + o.ph) * 0.09; }
+  if (o.move === 'walk' && !o.rest && !o.talk) { const lg = o.pup && o.pup.parts.some(q => q.type === 'leg') ? 0.35 : 1; p.lift = Math.abs(Math.sin(t * 7 + o.ph)) * h * 0.06 * lg; p.tilt = Math.sin(t * 7 + o.ph) * 0.09 * lg; }
   else if (o.move === 'roll') { if (sxRound(o.cv)) p.rot = o.rot; else { p.lift = Math.abs(Math.sin(t * 14 + o.ph)) * h * 0.02; p.tilt = Math.sin(t * 14 + o.ph) * 0.025; } }
   else if (o.move === 'fly') { p.lift = Math.sin(t * 1.6 + o.ph) * H * 0.025; p.tilt = Math.cos(t * 1.6 + o.ph) * 0.1 * (o.dir || 1); p.squash = 1 + Math.sin(t * 11 + o.ph) * 0.05; }
   else if (o.move === 'swim') { p.lift = Math.sin(t * 2.2 + o.ph) * H * 0.01; p.tilt = Math.sin(t * 2.2 + o.ph) * 0.12; }
@@ -4358,7 +4504,9 @@ function sxCutout(src, hint) {
   // paper to white, colours kept: divide by the paper's own brightness
   for (let i = 0; i < n; i++) { const on = K0.lab[i] === K0.best, s0 = 238 / level[i]; d[i * 4] = Math.min(255, d[i * 4] * s0); d[i * 4 + 1] = Math.min(255, d[i * 4 + 1] * s0); d[i * 4 + 2] = Math.min(255, d[i * 4 + 2] * s0); d[i * 4 + 3] = on ? 255 : 0; }
   x.putImageData(img, 0, 0);
-  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); return o;
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0);
+  o._map = { w, h, x0, y0 };   // photo fraction (fx, fy) → cutout pixel (fx * w - x0, fy * h - y0)
+  return o;
 }
 /* the work after the photo: the AI names the drawing and finds it (if an adult allowed it), then the device cuts it out */
 function sxStartJob(G0) {
@@ -4369,7 +4517,8 @@ function sxStartJob(G0) {
       if (sxAIOn()) { try { ai = await sxAsk(shot); } catch (e) { console.warn('StoryX: no answer from the AI, cutting out on the device only', e); } }
       if (ai && !ai.found) throw new Error('noart');
       J.stage = 2; const cut = sxCutout(shot, ai && ai.box); if (!cut) throw new Error('nocut');
-      J.res = { cv: cut, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
+      let pup = null; try { pup = sxPuppet(cut, ai ? sxRigHint(ai.rig, cut._map) : null); } catch (e) { console.warn('StoryX: no puppet parts', e); }
+      J.res = { cv: cut, pup, face: ai && ai.facing === 'left' ? -1 : 1, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
     } catch (e) { J.err = e.message || 'fail'; }
     J.done = true; })();
 }
@@ -4383,11 +4532,15 @@ async function sxAsk(shot) {
     'Reply with JSON only: {"found": true|false, "label": "short English name, e.g. red car", "label_lt": "the same in Lithuanian", "move": "still|roll|walk|fly|swim", "sure": 0..1, "box": [x0, y0, x1, y1]}',
     'box: the drawing\'s box as fractions (0..1) of the photo width and height.',
     'move: things with wheels and balls roll; animals and people walk; birds, planes, butterflies, dragons, balloons and rockets fly; fish, boats, whales and ducks swim; houses, trees, flowers and everything else stay still.',
-    'If you cannot tell what it is, use move "still" and sure below 0.5. If there is no drawing at all, found is false.'].join('\n');
-  const o = await sxJSON(sys, [{ type: 'text', text: 'What did the child draw?' }, { type: 'image_url', image_url: { url: img, detail: 'low' } }], 600, 25000);
+    'If you cannot tell what it is, use move "still" and sure below 0.5. If there is no drawing at all, found is false.',
+    'Also add "facing": "left" or "right" (the way the drawing looks or drives), and "rig": how to split the drawing into moving parts, like a cartoon puppet.',
+    'rig: {"kind": "vehicle|biped|quadruped|bird|fish|plant|none", "wheels": [{"c": [x, y], "r": radius as a fraction of the photo width}], "parts": [{"part": "leg|arm|head|wing|tail|fin|crown", "box": [x0, y0, x1, y1], "joint": [x, y]}]}. Coordinates are fractions of the photo, like box.',
+    'Wheels: every visible wheel, its centre and radius. Legs and arms: a tight box around each limb, joint at the hip or shoulder. Head: a box around the head, joint at the neck. Wings: joint where the wing meets the body. Tail or fin: joint at its base. Tree: "crown" box around the leaves, joint at the top of the trunk.',
+    'Do not include the main body. At most 8 parts. If you are not sure about the parts, use kind "none" with empty lists.'].join('\n');
+  const o = await sxJSON(sys, [{ type: 'text', text: 'What did the child draw?' }, { type: 'image_url', image_url: { url: img, detail: 'high' } }], 1500, 30000);
   const b = Array.isArray(o.box) && o.box.length === 4 && o.box.every(v => typeof v === 'number') ? o.box.map(v => Math.max(0, Math.min(1, v > 1.5 ? v / 100 : v))) : null;
   return { found: o.found !== false, label: String(o.label || '').slice(0, 40), label_lt: String(o.label_lt || '').slice(0, 40), move: SX_MOVES.includes(o.move) ? o.move : 'still', sure: +o.sure || 0,
-    box: b && b[2] > b[0] && b[3] > b[1] ? { x0: b[0], y0: b[1], x1: b[2], y1: b[3] } : null };
+    box: b && b[2] > b[0] && b[3] > b[1] ? { x0: b[0], y0: b[1], x1: b[2], y1: b[3] } : null, facing: o.facing === 'left' ? 'left' : 'right', rig: o.rig && typeof o.rig === 'object' ? o.rig : null };
 }
 /* ---------- review: a big preview, five movement cards and Use / Try again; hold the pointer on a card for 2 s ---------- */
 const SX_HOLD = 2;
@@ -4416,12 +4569,14 @@ function sxReviewStep(G0, dt, P0) {
 }
 const sxMoveName = m => t('sxMv_' + m);
 /* the cutout acting out a movement inside a box */
-function sxActOut(cv, move, bx, now, big) {
+function sxActOut(cv, move, bx, now, big, pup, face = 1) {
+  if (pup) { const u = now / 1000 * 0.9, kk = Math.floor(u / Math.PI), fr = u - kk * Math.PI;   // walked distance of the sweep below, for wheels and legs
+    sxPupFrame(pup, { gait: move === 'still' ? 0 : (2 * kk + 1 - Math.cos(fr)) * 0.42 * (bx.w / bx.h) * 1.6, go: move === 'still' ? 0 : Math.min(1, Math.abs(Math.cos(u)) * 2), t: now / 1000, talk: false, fly: move === 'fly', face }); cv = pup.acv; }
   const t0 = now / 1000, ar = cv.width / cv.height; let h = bx.h * (big ? 0.55 : 0.5), w = h * ar; if (w > bx.w * (big ? 0.6 : 0.62)) { w = bx.w * (big ? 0.6 : 0.62); h = w / ar; }
   const gy = bx.y + bx.h * (move === 'fly' ? 0.62 : move === 'swim' ? 0.8 : 0.88), sweep = Math.sin(t0 * 0.9) * (bx.w - w) * 0.42, dir = Math.cos(t0 * 0.9) >= 0 ? 1 : -1;
   let x = bx.x + bx.w / 2, y = gy, tilt = 0, rot = 0, flip = false;
   if (move === 'still') { g.save(); g.translate(x, y); g.scale(1, 1 + Math.sin(t0 * 2) * 0.03); g.drawImage(cv, -w / 2, -h, w, h); g.restore(); return; }
-  x += sweep; flip = dir < 0;
+  x += sweep; flip = dir * face < 0;
   if (move === 'walk') { y -= Math.abs(Math.sin(t0 * 7)) * h * 0.08; tilt = Math.sin(t0 * 7) * 0.1; }
   if (move === 'roll') { if (sxRound(cv)) rot = sweep / (h * 0.5); else { y -= Math.abs(Math.sin(t0 * 14)) * h * 0.03; tilt = Math.sin(t0 * 14) * 0.03; } }
   if (move === 'fly') { y -= Math.sin(t0 * 1.8) * bx.h * 0.12; tilt = Math.cos(t0 * 1.8) * 0.12 * dir; }
@@ -4442,13 +4597,13 @@ function sxDrawReview(G0, now) {
   g.fillStyle = 'rgba(30,16,60,.82)'; g.fillRect(0, 0, W, H);
   const name = (lt ? R0.res.label_lt : R0.res.label) || '';
   fitTxt('✨ ' + (name ? name.charAt(0).toUpperCase() + name.slice(1) + '!' : t('sxYours')), W / 2, H * 0.09, 56 * F, W * 0.9, '#ffeb3b', 900);
-  const pv = L.prev; sxMiniStage(pv, R0.move, 26 * F); g.save(); g.globalAlpha = k; sxActOut(cv, R0.move, pv, now, true); g.restore();
+  const pv = L.prev; sxMiniStage(pv, R0.move, 26 * F); g.save(); g.globalAlpha = k; sxActOut(cv, R0.move, pv, now, true, R0.res.pup, R0.res.face); g.restore();
   g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4 * F; g.beginPath(); g.roundRect(pv.x, pv.y, pv.w, pv.h, 26 * F); g.stroke();
   for (const c of L.cards) {
     const isMv = SX_MOVES.includes(c.id), on = isMv && c.id === R0.move, hov = R0.hov === c.id, col = c.id === 'use' ? '#43a047' : c.id === 'again' ? '#fb8c00' : on ? '#ffd54f' : 'rgba(255,255,255,.14)';
     g.fillStyle = col; rr(c.x, c.y, c.w, c.h, 20 * F);
     if (hov) { g.strokeStyle = '#fff'; g.lineWidth = 5 * F; g.beginPath(); g.roundRect(c.x, c.y, c.w, c.h, 20 * F); g.stroke(); }
-    if (isMv) { const ib = { x: c.x + 8 * F, y: c.y + 8 * F, w: c.w - 16 * F, h: c.h * 0.66 }; sxMiniStage(ib, c.id, 14 * F); sxActOut(cv, c.id, ib, now, false);
+    if (isMv) { const ib = { x: c.x + 8 * F, y: c.y + 8 * F, w: c.w - 16 * F, h: c.h * 0.66 }; sxMiniStage(ib, c.id, 14 * F); sxActOut(cv, c.id, ib, now, false, R0.res.pup, R0.res.face);
       fitTxt(SX_MOVE_ICON[c.id] + ' ' + sxMoveName(c.id), c.x + c.w / 2, c.y + c.h * 0.85, 28 * F, c.w * 0.9, on ? '#3e2463' : '#fff', 900);
       if (R0.res.ai && R0.res.sure >= 0.5 && c.id === R0.res.move) { /* an unsure AI gives no idea: the card stays on Stand still */ g.fillStyle = '#7c4dff'; rr(c.x + c.w - 96 * F, c.y - 14 * F, 104 * F, 34 * F, 17 * F); txt('⭐ ' + t('sxAiIdea'), c.x + c.w - 44 * F, c.y + 3 * F, 20 * F, '#fff', 'center', 900); } }
     else { emoji(c.id === 'use' ? '✅' : '🔄', c.x + c.w / 2, c.y + c.h * 0.38, Math.min(c.h * 0.4, 70 * F)); fitTxt(t(c.id === 'use' ? 'sxUse' : 'sxRetry'), c.x + c.w / 2, c.y + c.h * 0.78, 38 * F, c.w * 0.9, '#fff', 900); }
@@ -4607,7 +4762,7 @@ function storyStep(dt, now, evs) {
     G0.phase = 'frame'; G0.frT = 5; G0.beep = 6; SFX.power(); speak(t('sxFrameSay'), TXT.en.sxFrameSay); aiEvent('the child jumped to take a photo of a drawing', 2); }
   const P0 = sxPointer(now); sxPhase(G0, dt, now, P0);
   if (G0.talePend && (G0.talePend.t -= dt) <= 0) { const q = G0.talePend.o; G0.talePend = null; if (G0.objs.includes(q)) sxTell(G0, q, 'new'); }
-  sxTaleStep(G0, dt);
+  sxTaleStep(G0, dt); sxPupStep(G0, dt);
   const live = G0.phase === 'scene';
   let hov = null; if (live && P0.on && !G0.held) for (const o of sxOrder(G0).reverse()) if (sxHit(G0, o, P0.x, P0.y, now)) { hov = o; break; }
   G0.hover = hov;
@@ -4637,6 +4792,13 @@ function storyStep(dt, now, evs) {
     if (o.move === 'roll') o.rot += o.dir * sp * dt * W / (sxSize(G0, o)[1] * 0.5);
   }
 }
+function sxPupStep(G0, dt) {
+  const T0 = G0.tale;
+  for (const o of G0.objs) { if (!o.pup) continue;
+    const dpx = o.lfx == null ? 0 : Math.abs(o.fx - o.lfx) * W; o.lfx = o.fx; const hD = sxSize(G0, o)[1] / (o.padK || 1);
+    o.gait = (o.gait || 0) + dpx / Math.max(1, hD); o.go = (o.go || 0) + ((dt > 0 && dpx / dt > 6 && !o.held ? 1 : 0) - (o.go || 0)) * Math.min(1, dt * 5);
+    if (sxPupFrame(o.pup, { gait: o.gait, go: o.go, t: G0.t + o.ph, talk: !!(T0 && T0.cur && T0.cur.who === o), fly: o.move === 'fly', face: o.face || 1 })) o.pupDirty = true; }
+}
 /* scene → count (3-2-1) → flash (photo) → proc (cut out, recognise) → review (step 4) or oops → scene */
 function sxPhase(G0, dt, now, P0) {
   if (G0.phase === 'scene') { if (G0.armed && SXD.hit && !G0.held && G0.t > 1.5) { G0.phase = 'count'; G0.cT = 3.4; G0.beep = 4; SFX.good(); aiEvent('the child holds a drawing up to the camera', 2); } return; }
@@ -4660,7 +4822,8 @@ function sxPhase(G0, dt, now, P0) {
 const sxErrKey = e => e === 'nocut' ? 'sxErrCut' : e === 'noart' ? 'sxErrNone' : 'sxErrNet';
 function sxAccept(G0) {
   const R0 = G0.rev, mv = R0.move, SC = G0.SC, band = mv === 'fly' ? SC.sky : mv === 'swim' ? SC.water : SC.ground;
-  const q = sxAdd(G0, { cv: R0.res.cv, label: R0.res.label || 'a drawing', label_lt: R0.res.label_lt || '', nick: G0.nickN = (G0.nickN || 0) + 1, move: mv, fx: 0.5, fy: (band[0] + band[1]) / 2, born: G0.t });
+  const pup = R0.res.pup;
+  const q = sxAdd(G0, { cv: pup ? pup.acv : R0.res.cv, pup, padK: pup ? pup.padK : 1, face: R0.res.face || 1, label: R0.res.label || 'a drawing', label_lt: R0.res.label_lt || '', nick: G0.nickN = (G0.nickN || 0) + 1, move: mv, fx: 0.5, fy: (band[0] + band[1]) / 2, born: G0.t });
   G0.talePend = { o: q, t: 1.1 };
   G0.phase = 'scene'; G0.rev = null; SFX.good(); showMsg('✨ ' + t('sxNew'), 2); aiEvent(`a new drawing joined the story: ${R0.res.label || 'a drawing'} (${mv})`, 2);
 }
@@ -4717,6 +4880,7 @@ function renderStory(now) {
   if (!in3) { sxDrawScene(G0, now); sxOrder(G0).forEach(o => sxDrawObj(G0, o, now)); }
   else if (G0.hover && !G0.held) { const p = sxPose(G0, G0.hover, now); g.strokeStyle = '#ffeb3b'; g.lineWidth = 5 * F; g.beginPath(); g.roundRect(p.x - p.w / 2 - 10 * F, p.y - p.lift - p.h - 10 * F, p.w + 20 * F, p.h + 20 * F, 18 * F); g.stroke(); }
   sxDrawPhase(G0, now);
+  if (S.debug && G0.phase === 'scene') for (const o of G0.objs) if (o.pup) { const p = sxPose(G0, o, now); txt(`🧩 ${o.pup.src === 'ai' ? 'AI' : 'auto'}: ${o.pup.parts.map(q => q.type).join(', ')}`, p.x, p.y + 18 * F, 18 * F, '#fff', 'center', 800); }   // D: which parts each puppet has
   if (G0.phase === 'scene') sxDrawTale(G0, now);
   if (scene === 'play' && !trackOn() && G0.phase === 'scene') { const b = sxUpBtn(); g.fillStyle = 'rgba(30,16,60,.75)'; rr(b.x, b.y, b.w, b.h, b.h / 2); emoji('📁', b.x + b.h * 0.6, b.y + b.h / 2, b.h * 0.53); fitTxt(t('sxAddPic'), b.x + b.w / 2 + b.h * 0.37, b.y + b.h / 2 + 1, b.h * 0.4, b.w - b.h * 1.4, '#fff', 800); }
   if (scene === 'play' && P0.on && G0.phase === 'scene') {
@@ -4873,6 +5037,7 @@ function buildStoryWorld(THREE, rd) {
     const seen = new Set();
     for (const o of G0.objs) {
       let M0 = meshes.get(o); if (!M0) { M0 = standee(o); meshes.set(o, M0); } seen.add(o);
+      if (o.pupDirty) { M0.tex.needsUpdate = true; o.pupDirty = false; }
       const p = sxPose(G0, o, now), ground = !o.held && o.move !== 'fly' && p.y > SC.horizon * H + 2;
       const q = ground ? proj(SC, p.y) : { s: 1, z: 30 }, s = q.s, sink = ground && o.move === 'swim' && G0.sceneId === 'ocean' ? p.h * 0.18 : 0;
       M0.root.position.set(W / 2 + s * (p.x - W / 2), ground ? (p.lift - sink) * s : H - p.y + p.lift, q.z);
