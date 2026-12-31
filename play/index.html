@@ -41,6 +41,8 @@
   #ai .keyrow .ico{width:46px;padding:0}
   #ai .checks{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
   #ai .checks li{padding:4px 0;color:#cfd8dc}
+  #ai #aiGuide.flash{animation:aiflash 1.2s ease 2}
+  @keyframes aiflash{50%{box-shadow:0 0 0 4px #ffd54f}}
   #ai .checks li.ok{color:#69f0ae} #ai .checks li.bad{color:#ff8a80} #ai .checks li.warn{color:#ffd180}
   #ai .kbadge{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:#37474f;color:#cfd8dc;white-space:nowrap}
   #ai button.ghost{background:#37474f;color:#eceff1;padding:6px 12px;font-size:13px;border-radius:8px;min-height:0;width:auto;box-shadow:none}
@@ -67,6 +69,15 @@
 <video id="v" playsinline muted></video>
 <div id="ai" class="hide"><div class="box">
   <div class="aihead"><h2>🤖 AI nustatymai · AI settings</h2><span id="aiBadge" class="kbadge">…</span><button class="x" id="aiX" title="Uždaryti · Close">✕</button></div>
+  <section class="card" id="aiGuide">
+    <h3>🧭 AI būsena ir patarimai · AI status and tips</h3>
+    <ul id="aiGuideList" class="checks"></ul>
+    <p class="note"><b>Rekomenduojami modeliai · Recommended models</b><br>
+      🧠 <b>gpt-5.4-mini</b> – teksto ir vaizdo modelis: greitas ir pigus, atpažįsta piešinį ir rašo pasakas · text and vision: fast and low cost, recognises the drawing and writes the stories.<br>
+      🔊 <b>gpt-realtime-2.1-mini</b> – balso modelis: natūralūs balsai per Realtime API. Nesirink tts-1 ar gpt-4o-mini-tts: senoji Speech API išjungiama 2027-01-06 · voice: natural voices through the Realtime API. Do not pick tts-1 or gpt-4o-mini-tts: the old Speech API shuts down on 6 Jan 2027.<br>
+      ✂️ <b>gpt-image-2.6-flare</b> – piešinio iškirpimas; arba „Tik įrenginyje“: nemokama, nuotrauka iškerpama įrenginyje · drawing cutout; or "On this device only": free, the cutout is made on the device.</p>
+    <p class="note"><button type="button" id="aiRec" class="ghost">⭐ Pasirinkti rekomenduojamus · Pick the recommended models</button> <span id="aiRecOut"></span></p>
+  </section>
   <section class="card">
     <h3>🔑 OpenAI API raktas · API key</h3>
     <div class="keyrow"><input type="password" id="aiKey" placeholder="sk-..." autocomplete="off" spellcheck="false"><button class="sec ico" id="aiShow" title="Rodyti / slėpti · Show / hide">👁</button><button class="sec chk" id="aiCheck">🔍 Patikrinti raktą · Check key</button></div>
@@ -583,12 +594,12 @@ const fsBtn = () => { const r = Math.max(touchDev() ? 30 : 22, 34 * F); return {
 const touchUI = () => MOBILE || touchDev();
 const inBox = (b, x, y) => !!b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 const pauseBtn = () => { const f = fsBtn(); return { x: f.x, y: f.y - f.r * 2.6, r: f.r }; };   // just above the full-screen button
-const pauseShow = () => touchUI() && game && game.kind !== 'flight' && (scene === 'play' || scene === 'count') && !setOpen && !showHelp;
+const pauseShow = () => game && game.kind !== 'flight' && !(game.kind === 'storyx' && game.phase !== 'scene') && (scene === 'play' || scene === 'count') && !setOpen && !showHelp;
 function drawPauseBtn() { if (!pauseShow()) return; const b = pauseBtn(); g.fillStyle = 'rgba(0,0,0,.5)'; circ(b.x, b.y, b.r); g.fillStyle = '#fff';
   const bw = b.r * 0.2, bh = b.r * 0.8; g.fillRect(b.x - bw * 1.5, b.y - bh / 2, bw, bh); g.fillRect(b.x + bw * 0.5, b.y - bh / 2, bw, bh); }
 let PAUSEHIT = [];
 const backChip = () => { const G = gearGeo(), h = G.r * 2; return { x: Math.max(10, 16 * F), y: G.y - G.r, w: Math.max(h * 2.7, 150 * F), h }; };
-function drawBackChip() { if (!touchUI()) return; const b = backChip(); g.fillStyle = 'rgba(0,0,0,.45)'; rr(b.x, b.y, b.w, b.h, b.h / 2);
+function drawBackChip() { const b = backChip(); g.fillStyle = 'rgba(0,0,0,.45)'; rr(b.x, b.y, b.w, b.h, b.h / 2);
   fitTxt('◀ ' + (S.lang === 'lt' ? 'Atgal' : 'Back'), b.x + b.w / 2, b.y + b.h / 2 + 1, b.h * 0.42, b.w * 0.85, '#fff', 900); }
 const fsShow = () => scene !== 'start' && scene !== 'loading' && !setOpen && !showHelp && !(standalone() && !fsApi());
 function drawFSBtn() {
@@ -676,7 +687,8 @@ addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene ==
   if (game && game.kind === 'flight' && ['play','count','paused'].includes(scene) && !showHelp) { const b = flightMenuBtn(); if (e.clientX >= b.x && e.clientX <= b.x+b.w && e.clientY >= b.y && e.clientY <= b.y+b.h) { toMenu(); return; } }
   if (fsShow()) { const b = fsBtn(); if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r * 1.3) { toggleFS(); return; } }
   if (touchDev() && !fsEl() && !fsOptOut) enterFS();
-  if (pauseShow()) { const b = pauseBtn(); if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r * 1.3) { pause('touch'); SFX.move(); return; } }
+  if (showHelp) { showHelp = false; return; }   // a click closes the help
+  if (pauseShow()) { const b = pauseBtn(); if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r * 1.3 || (scene === 'play' && inBox(EXHIT, e.clientX, e.clientY))) { pause('touch'); SFX.move(); return; } }
   if (scene === 'paused' && !setOpen) { const b = PAUSEHIT.find(q => inBox(q, e.clientX, e.clientY)); if (b) { b.fn(); return; } }
   if (scene === 'splash') { if (splashT > 1) emit('hands'); return; }
   if (scene === 'play' && game && game.kind === 'zoo') {
@@ -687,6 +699,7 @@ addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene ==
   if (scene === 'menu' || scene === 'paused') { const G = gearGeo();
     if (Math.hypot(e.clientX - G.gx, e.clientY - G.y) < G.r * 1.15) { openSettings(); return; }
     if (Math.hypot(e.clientX - G.ax, e.clientY - G.y) < G.r * 1.15) { openAI(); return; } }
+  if (scene === 'menu' && menuLevel === 'storyscene' && inBox(SXSTAT, e.clientX, e.clientY)) { openAI(true); return; }
   if (scene === 'menu' && menuLevel === 'storyscene') { if (e.clientY < H * .19 && e.clientX < W * .28) menuLevel = 'games'; else { const c = sxSceneCards().find(q => e.clientX >= q.x && e.clientX <= q.x + q.w && e.clientY >= q.y && e.clientY <= q.y + q.h); if (c) { if (sxScene() === c.id) emit('hands'); else { P.storyScene = c.id; persist(); SFX.move(); } } } return; }
   if (scene === 'menu' && menuLevel === 'flightcharacter') { if (e.clientY < H*.19 && e.clientX < W*.28) menuLevel='games'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'stork':'bee'; if ((P.flightCharacter==='bee'?'bee':'stork')===choice) emit('hands'); else { P.flightCharacter=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
   if (scene === 'menu' && menuLevel === 'beemission') { if(e.clientY<H*.19 && e.clientX<W*.28) menuLevel='flightcharacter'; else if(e.clientY>H*.27 && e.clientY<H*.69) { const choice=e.clientX<W*.5?'nectar':'race'; if ((P.beeMission==='race'?'race':'nectar')===choice) emit('hands'); else { P.beeMission=choice; persist(); SFX.move(); } } else if(e.clientY>H*.69 && e.clientY<H*.92) emit('hands'); return; }
@@ -694,6 +707,9 @@ addEventListener('pointerdown', e => { if (aiOpen) return; audio(); if (scene ==
   if (scene === 'menu' && menuLevel === 'worlds') { if (inBox(backChip(), e.clientX, e.clientY) || (e.clientY < H * .19 && e.clientX < W * .28)) { menuLevel = 'games'; SFX.move(); }
     else if (e.clientY > H * .2 && e.clientY < H * .92) { if (e.clientX < W * .28) emit('left'); else if (e.clientX > W * .72) emit('right'); else emit('hands'); } return; }
   if (scene === 'menu' && menuLevel === 'games' && MOBILE) { mobileDown(e.clientX, e.clientY); return; }
+  if (scene === 'menu' && menuLevel === 'games' && !MOBILE) { const N = GAMES.length;
+    if (use3D() && Math.abs(e.clientY - H * 0.175) < 24 * F + 8) { const i = Math.round((e.clientX - W / 2) / (34 * F) + (N - 1) / 2); if (i >= 0 && i < N) { if (GAMES[i] !== P.game) { P.game = GAMES[i]; SFX.move(); persist(); RS.n = 0; } return; } }
+    if (!use3D() && e.clientY > H * 0.2 && e.clientY < H * 0.72) { const i = Math.floor(e.clientX / (W / N)); if (i >= 0 && i < N) { if (GAMES[i] === P.game) emit('hands'); else { P.game = GAMES[i]; SFX.move(); persist(); RS.n = 0; } return; } } }
   if (scene === 'menu' && menuLevel === 'games' && e.clientY > H * 0.25 && e.clientY < H * 0.85) { if (e.clientX < W * 0.3) emit('left'); else if (e.clientX > W * 0.7) emit('right'); else emit('hands'); } });
 
 /* ---------------- worlds ---------------- */
@@ -825,7 +841,7 @@ function fixSpan() {
   if (C.rx - C.lx < 0.16) { const m = (C.rx + C.lx) / 2; C.lx = m - 0.08; C.rx = m + 0.08; }
   if (C.cx < C.lx + 0.04 || C.cx > C.rx - 0.04) C.cx = (C.lx + C.rx) / 2;
 }
-function toMenu() { AIX = null; AIPid = null; if (game) recordActivity(game); if (game && game.kind === 'storyx' && game.tale) sxTaleStop(game); calThen = null; scene = 'menu'; game = null; IN.ev = []; setFilter(false); P.world = Math.min(P.world, WORLDS.length - 1); }
+function toMenu() { AIX = null; AIPid = null; if (game) recordActivity(game); if (game && game.kind === 'storyx') { sxTorch(false); if (game.tale) sxTaleStop(game); } calThen = null; scene = 'menu'; game = null; IN.ev = []; setFilter(false); P.world = Math.min(P.world, WORLDS.length - 1); }
 function pickWorld(d) { const n = Math.max(0, Math.min(WORLDS.length - 1, P.world + d)); if (n !== P.world) { P.world = n; SFX.move(); persist(); } }
 function enterFlightWorlds() { flightCursor=flightSelection(); menuLevel='flightcharacter'; SFX.good(); }
 function pickFlightWorld(d) { const n=Math.max(0,Math.min(FLIGHT_LEVELS.length-1,flightCursor+d)); if(n!==flightCursor) { flightCursor=n; SFX.move(); } }
@@ -3953,14 +3969,41 @@ function drawSubtitle() {
 const $ = id => document.getElementById(id);
 $('aiVoice').innerHTML = AI_VOICES.map(v => `<option value="${v}">${v}</option>`).join('');
 $('aiStyle').innerHTML = Object.entries(AI_STYLES).map(([k, v]) => `<option value="${k}">${v.lt} · ${v.en}</option>`).join('');
-function openAI() {
+/* what runs with the AI and what runs on this device: from the saved settings, or from the open AI panel */
+function aiAvail(fromPanel) {
+  const P0 = fromPanel ? { key: $('aiKey').value.trim(), taleVoice: $('aiTaleVoice').checked, storyCam: $('aiStory').checked, tts: $('aiTts').value, img: $('aiImg').value, model: $('aiModel').value, on: $('aiOn').checked }
+                       : { key: S.ai.key, taleVoice: S.ai.taleVoice !== false && ai().taleVoice !== false, storyCam: !!S.ai.storyCam, tts: S.ai.tts, img: S.ai.img, model: S.ai.model, on: !!S.ai.on };
+  const lt = S.lang === 'lt', now = performance.now();
+  const voiceWhy = !P0.key ? (lt ? 'nėra rakto' : 'no key') : !P0.taleVoice ? (lt ? 'išjungta „StoryX AI balsai“' : '"StoryX AI voices" is off') : !S.voice ? (lt ? 'išjungti balso patarimai (Nustatymai → Žaidimas)' : 'voice prompts are off (Settings → Game)') : !P0.tts ? (lt ? 'nepasirinktas balso modelis' : 'no voice model') : '';
+  const photoWhy = !P0.key ? (lt ? 'nėra rakto' : 'no key') : !P0.storyCam ? (lt ? 'išjungtas „StoryX piešinių atpažinimas“' : '"StoryX drawing recognition" is off') : '';
+  return { ...P0, voice: !voiceWhy, voiceWhy, photo: !photoWhy, photoWhy, voiceBad: SXAI.voiceBad && now - SXAI.voiceBad < 120000, photoBad: SXAI.photoBad && now - SXAI.photoBad < 120000 };
+}
+const SXAI = { voiceBad: 0, photoBad: 0 };   // when the AI voice / photo AI last failed (the corner icons turn orange for 2 minutes)
+function aiGuideFill() {
+  const st = aiAvail(true), lt = S.lang === 'lt', li = (c, s0) => `<li class="${c}">${s0}</li>`, esc = v => String(v || '').replace(/[<>&"]/g, '');
+  $('aiGuideList').innerHTML = [
+    st.key ? li('ok', `✅ ${lt ? 'Raktas įvestas' : 'Key entered'} (••••${esc(keyTail(st.key))})`) : li('bad', `🔑 ${lt ? 'Įvesk OpenAI raktą žemiau ir paspausk „Patikrinti raktą“' : 'Paste your OpenAI key below and press "Check key"'}`),
+    st.voice ? li('ok', `🔊 ${lt ? 'AI balsas veikia' : 'AI voice is on'}: ${esc(st.tts)}${/realtime/.test(st.tts) ? '' : ' ⚠ ' + (lt ? 'senoji Speech API – rinkis gpt-realtime…' : 'old Speech API – pick gpt-realtime…')}`)
+             : li('warn', `💻 ${lt ? 'Balsas – naršyklės (įrenginyje)' : 'Voice runs in the browser (on this device)'}: ${st.voiceWhy}`),
+    st.photo ? li('ok', `📷 ${lt ? 'AI atpažįsta piešinius' : 'AI recognises the drawings'} (${esc(st.model)}); ${lt ? 'iškirpimas' : 'cutout'}: ${st.img ? esc(st.img) : (lt ? 'įrenginyje' : 'on this device')}`)
+             : li('warn', `💻 ${lt ? 'Piešinių nuotraukos apdorojamos tik įrenginyje' : 'Drawing photos are processed on this device only'}: ${st.photoWhy}`),
+  ].join('');
+}
+function aiPickRecommended() {
+  const pick = (id, prefs) => { const el = $(id), vals = [...el.options].map(o => o.value); for (const re of prefs) { const v = vals.find(x => x && re.test(x)); if (v) { el.value = v; return v; } } return null; };
+  const a = pick('aiModel', [/^gpt-5\.4-mini$/, /^gpt-5[\w.-]*-mini$/, /mini/]), b = pick('aiTts', [/^gpt-realtime-2\.1-mini$/, /^gpt-realtime[\w.-]*mini/, /^gpt-realtime/]), c = pick('aiImg', [/^gpt-image-2\.6-flare$/, /^gpt-image[\w.-]*flare/, /^gpt-image/]);
+  $('aiRecOut').textContent = '✓ ' + [a, b, c].filter(Boolean).join(' · '); aiGuideFill();
+}
+function openAI(guide) {
   const A = S.ai; aiOpen = true; showHelp = false; if (scene === 'play') pause('key');
   $('aiOn').checked = A.on; $('aiKey').value = A.key; $('aiLang').value = A.lang; $('aiVoice').value = A.voice; $('aiFreq').value = A.freq;
   $('aiP1').value = A.p1; $('aiP2').value = A.p2; $('aiStyle').value = A.style; $('aiPrompt').value = A.prompt; $('aiCam').checked = A.cam; $('aiStory').checked = !!A.storyCam; $('aiTales').checked = A.tales !== false; $('aiTaleVoice').checked = A.taleVoice !== false; $('aiProf').checked = A.prof !== false; $('aiSxHints').checked = A.sxHints !== false; $('aiSxRobot').checked = A.sxRobot !== false;
   $('aiProfGame').innerHTML = GAMES.map(k => `<option value="${k}">${gameName(k)}</option>`).join(''); $('aiProfGame').value = game && AI_PROFILES[game.kind] ? game.kind : P.game && AI_PROFILES[P.game] ? P.game : GAMES[0]; aiProfFields(); $('aiKey').type = 'password'; $('aiCheckOut').innerHTML = ''; $('aiMel').checked = A.mel !== false;
   aiFillModels(); if (A.key && (!A.models || A.models.tail !== keyTail(A.key) || Date.now() - A.models.at > 864e5)) aiLoadModels(A.key).then(aiFillModels, () => {});
   $('aiVol').value = String(A.vol); $('aiSpeed').value = String(A.speed);
-  $('aiStatus').textContent = AI.err ? '⚠ ' + AI.err : ''; aiBadge(); $('ai').classList.remove('hide'); if (!A.key) setTimeout(() => $('aiKey').focus(), 50);
+  $('aiStatus').textContent = AI.err ? '⚠ ' + AI.err : ''; aiBadge(); $('ai').classList.remove('hide'); aiGuideFill();
+  if (guide === true) { const gd = $('aiGuide'); gd.scrollIntoView({ block: 'start' }); gd.classList.remove('flash'); void gd.offsetWidth; gd.classList.add('flash'); }
+  else if (!A.key) setTimeout(() => $('aiKey').focus(), 50);
 }
 function readAI() {
   Object.assign(S.ai, { on: $('aiOn').checked, key: $('aiKey').value.trim(), lang: $('aiLang').value, voice: $('aiVoice').value, freq: $('aiFreq').value,
@@ -3970,6 +4013,8 @@ function readAI() {
 }
 function closeAI() { readAI(); aiOpen = false; $('ai').classList.add('hide'); if (game && game.players) game.players.forEach(p => { p.label = (S.ai[p.id ? 'p2' : 'p1'] || '').slice(0, 10) || String(p.id + 1); }); }
 $('aiClose').onclick = closeAI; $('aiX').onclick = closeAI;
+$('aiRec').onclick = aiPickRecommended;
+['aiKey', 'aiTaleVoice', 'aiStory', 'aiTts', 'aiImg', 'aiModel', 'aiOn'].forEach(id => { $(id).addEventListener('input', aiGuideFill); $(id).addEventListener('change', aiGuideFill); });
 $('aiShow').onclick = () => { const k = $('aiKey'); k.type = k.type === 'password' ? 'text' : 'password'; };
 $('aiKey').oninput = () => { $('aiCheckOut').innerHTML = ''; aiBadge(); };
 $('aiModel').onchange = aiBadge;
@@ -3992,6 +4037,7 @@ function aiFillModels() {
     el.innerHTML = opts.join(''); el.value = cur || ''; };
   fill('aiModel', 'text', S.ai.model); fill('aiTts', 'voice', S.ai.tts); fill('aiImg', 'img', S.ai.img, '📱 Tik įrenginyje · On this device only');
   $('aiModelsOut').textContent = M ? `✓ ${M.length} modeliai · models` : '';
+  if (aiOpen) aiGuideFill();
 }
 /* game profiles: the best AI settings for each game (only behaviour, models and features - never the camera opt-ins) */
 const AI_PROFILES = {
@@ -4315,6 +4361,7 @@ const HANDS_MENU_MS = 1500;
 const EX = { t: 0, gap: 0, HOLD: 5, GRACE: 0.35 };
 function exitGesture(dt) {
   if (game && game.kind === 'flight') { EX.t = 0; EX.gap = 0; return; }
+  if (game && game.kind === 'storyx' && game.phase !== 'scene' && game.phase !== 'review') { EX.t = 0; EX.gap = 0; return; }   // holding a drawing up must not count as the exit pose
   const inGame = scene === 'play' || scene === 'count' || scene === 'paused' || scene === 'splash';
   const on = inGame && !setOpen && !aiOpen && trackOn() && T.present && IN.lhUp && IN.rhUp && (exitFeet() ? !IN.legUp : IN.legUp);
   if (on) { EX.t += dt; EX.gap = 0; } else if (EX.t > 0 && (EX.gap += dt) > EX.GRACE) EX.t = 0;
@@ -4607,21 +4654,24 @@ function sxPointer(now) {
 addEventListener('pointermove', e => { if (game && game.kind === 'storyx') { SXP.mx = e.clientX; SXP.my = e.clientY; } });
 addEventListener('pointerdown', e => { if (!game || game.kind !== 'storyx' || scene !== 'play' || setOpen || aiOpen) return;
   if (sxCanCancel(game) && inBox(backChip(), e.clientX, e.clientY)) { sxCancel(game); return; }
+  if (game.phase === 'scene' && inBox(SXSTAT, e.clientX, e.clientY)) { openAI(true); return; }
   if (pauseShow() && Math.hypot(e.clientX - pauseBtn().x, e.clientY - pauseBtn().y) < pauseBtn().r * 1.3) return;
   const b = sxUpBtn(), onB = game.phase === 'scene' && inBox(b, e.clientX, e.clientY);
   if (!trackOn()) { SXP.mx = e.clientX; SXP.my = e.clientY; if (onB) sxUpload(); else SXP.click = [e.clientX, e.clientY]; return; }
-  if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
-  if (onB) { sxPhotoNow(game); return; }   // with the camera: the button takes a photo (5 s to hold the drawing in the frame)
+  if (onB) { sxPhotoNow(game); return; }   // a tap or a mouse click   // with the camera: the button takes a photo (5 s to hold the drawing in the frame)
   SXP.click = [e.clientX, e.clientY]; });
-const SX_CANCEL = ['count', 'freeze', 'frame', 'flash', 'proc'];
+const SX_CANCEL = ['count', 'freeze', 'frame', 'light', 'flash', 'proc'];
 const sxCanCancel = G0 => !!G0 && G0.kind === 'storyx' && scene === 'play' && SX_CANCEL.includes(G0.phase);
-function sxCancel(G0, key = 'sxCancelled') { if (!G0) return; if (G0.job && G0.job.ctl && !G0.job.done) G0.job.ctl.abort();
+function sxCancel(G0, key = 'sxCancelled') { if (!G0) return; sxTorch(false); G0.cands = null; if (G0.job && G0.job.ctl && !G0.job.done) G0.job.ctl.abort();
   G0.job = null; G0.phase = 'scene'; G0.frSeen = 0; SXH.t = 0; SXH.open = false; SXH.force = 0; G0.restUntil = performance.now() + 1200; G0.armed = false;   // a short rest before the next open hand counts
   SFX.move(); showMsg(t(key), 2.5); }
-function drawSxCancel() { const G0 = game; if (!sxCanCancel(G0) || setOpen || showHelp) return; const b = backChip(); g.fillStyle = 'rgba(0,0,0,.6)'; rr(b.x, b.y, b.w, b.h, b.h / 2);
+function drawSxLight() { const G0 = game; if (!G0 || G0.kind !== 'storyx' || scene !== 'play' || G0.phase !== 'light' || setOpen) return;
+  g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);   // full white over everything: the screen is the flash
+  fitTxt(t('sxHold'), W / 2, H / 2, Math.max(22, 60 * F), W * 0.8, '#c8c8c8', 900); }
+function drawSxCancel() { const G0 = game; if (!sxCanCancel(G0) || setOpen || showHelp || G0.phase === 'light') return; const b = backChip(); g.fillStyle = 'rgba(0,0,0,.6)'; rr(b.x, b.y, b.w, b.h, b.h / 2);
   fitTxt('✕ ' + t('sxCancelBtn'), b.x + b.w / 2, b.y + b.h / 2 + 1, b.h * 0.42, b.w * 0.85, '#fff', 900); }
 function sxPhotoNow(G0) { if (!G0 || G0.phase !== 'scene' || G0.held || !video.videoWidth) return;
-  G0.phase = 'frame'; G0.frT = 5; G0.beep = 6; SFX.power(); sxSpeak(t('sxFrameSay'), TXT.en.sxFrameSay); aiEvent('the child tapped the photo button to take a photo of a drawing', 2); }
+  G0.phase = 'frame'; G0.frT = 5; G0.beep = 6; G0.frExt = false; G0.frSeen = 0; SFX.power(); sxSpeak(t('sxFrameSay'), TXT.en.sxFrameSay); aiEvent('the child tapped the photo button to take a photo of a drawing', 2); }
 /* for an adult without a camera (keyboard mode): choose a picture file instead of showing a drawing */
 const sxUpBtn = () => { const w = Math.max(300 * F, 190), h = Math.max(64 * F, 44); return { x: W - w - 30 * F, y: Math.max(120 * F, 56), w, h }; };
 let sxFile = null;
@@ -4686,6 +4736,15 @@ function sxDetect(now) {
   else { SXD.stable = 0; SXD.last = null; SXD.miss += dt; }
   SXD.ok = ok; SXD.hit = ok && SXD.stable >= 0.45; SXD.loose = !!r && r.area > 0.15 && r.paper > 0.08 && r.ink > 0.01 && r.ink < 0.7;
 }
+/* how sharp a photo is (variance of the Laplacian on a small grey copy): the screen flash keeps the sharpest of a few frames */
+function sxSharp(c) { const k = Math.min(1, 256 / Math.max(c.width, c.height)), w = Math.max(8, Math.round(c.width * k)), h = Math.max(8, Math.round(c.height * k));
+  const t0 = document.createElement('canvas'); t0.width = w; t0.height = h; const x = t0.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h); for (let i = 0; i < w * h; i++) L[i] = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
+  let s0 = 0, s1 = 0, n = 0; for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) { const i = y * w + xx, v = 4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w]; s0 += v; s1 += v * v; n++; }
+  return n ? s1 / n - (s0 / n) ** 2 : 0; }
+/* the camera's own torch, if it has one (most front cameras do not; the white screen is the light then) */
+function sxTorch(on) { try { const tr = video.srcObject && video.srcObject.getVideoTracks && video.srcObject.getVideoTracks()[0];
+  if (tr && tr.getCapabilities && tr.getCapabilities().torch) tr.applyConstraints({ advanced: [{ torch: !!on }] }).catch(() => {}); } catch (e) { /* no torch */ } }
 /* the camera picture (not mirrored: drawings keep their real direction) cut to the paper, at most 1024 px */
 function sxGrab(box) {
   const vw = video.videoWidth, vh = video.videoHeight, m = 0.03, x0 = Math.max(0, box.x0 - m) * vw, y0 = Math.max(0, box.y0 - m) * vh, x1 = Math.min(1, box.x1 + m) * vw, y1 = Math.min(1, box.y1 + m) * vh;
@@ -4779,6 +4838,38 @@ function sxFrameBox(src) {
   o._frame = { x0: cx0 / w, y0: cy0 / h, x1: (cx1 + 1) / w, y1: (cy1 + 1) / h };
   return o;
 }
+/* when the AI does not work, say so clearly: an orange banner says what failed, why, and what the game does in its place */
+function sxAiReason(m) { const lt = S.lang === 'lt'; m = String(m || '');
+  if (/no key/i.test(m)) return lt ? 'nėra rakto' : 'no key';
+  if (/\b401\b|invalid_api_key|incorrect api key/i.test(m)) return lt ? 'raktas netinka' : 'the key was not accepted';
+  if (/\b429\b|quota|rate limit/i.test(m)) return lt ? 'pasiektas limitas' : 'limit or credit reached';
+  if (/abort|timeout|timed out/i.test(m)) return lt ? 'per ilgai laukta' : 'too slow';
+  if (/failed to fetch|networkerror|network|load failed/i.test(m)) return lt ? 'nėra interneto' : 'no internet';
+  if (/\b5\d\d\b/.test(m)) return lt ? 'OpenAI serverio klaida' : 'OpenAI server problem';
+  if (/aicut/i.test(m)) return lt ? 'rezultatas neatitiko piešinio' : 'the result did not match the drawing';
+  if (/\b40[034]\b|model/i.test(m)) return lt ? 'modelis nepasiekiamas' : 'model not available';
+  return lt ? 'klaida' : 'error'; }
+function sxAiWarn(G0, kind, err) { if (!G0) return; const lt = S.lang === 'lt';
+  const what = { cut: lt ? 'AI neiškirpo piešinio – iškirpta įrenginyje' : 'AI could not cut out the drawing – cut out on this device',
+    ask: lt ? 'AI neatpažino piešinio – judesį pasirink pats' : 'AI did not recognise the drawing – choose the movement yourself',
+    tale: lt ? 'AI nesukūrė pokalbio – pasakoju savo istoriją' : 'AI did not write the dialogue – telling a built-in story',
+    voice: lt ? 'AI balsas neveikia – kalba naršyklės balsas' : 'AI voice did not work – using the browser voice' }[kind];
+  if (kind === 'voice') SXAI.voiceBad = performance.now(); else if (kind === 'cut' || kind === 'ask') SXAI.photoBad = performance.now();
+  G0.aiWarn = { s: '⚠️ ' + what + ' (' + sxAiReason(err) + ')', t: 7 }; console.warn('StoryX AI:', kind, err); }
+/* the small AI status icons in the corner: 🔊 AI voice and 📷 AI photo, or 💻 when everything runs on this device; click = AI settings guide */
+let SXSTAT = null;
+function sxStatRect(st) { const fs = Math.max(14, 24 * F), h = fs * 1.9, lt = S.lang === 'lt';
+  const items = !st.voice && !st.photo ? [{ s: '💻 ' + (lt ? 'Viskas įrenginyje' : 'All on this device'), c: 'rgba(0,0,0,.55)' }]
+    : [{ s: '🔊 ' + (st.voice ? (st.voiceBad ? 'AI ⚠️' : 'AI') : '💻'), c: st.voice ? (st.voiceBad ? 'rgba(230,81,0,.92)' : 'rgba(46,125,50,.9)') : 'rgba(0,0,0,.55)' },
+       { s: '📷 ' + (st.photo ? (st.photoBad ? 'AI ⚠️' : 'AI') : '💻'), c: st.photo ? (st.photoBad ? 'rgba(230,81,0,.92)' : 'rgba(46,125,50,.9)') : 'rgba(0,0,0,.55)' }];
+  g.font = `800 ${fs}px system-ui,sans-serif`; let w = 0; items.forEach(it => { it.w = g.measureText(it.s).width + fs * 1.2; w += it.w; }); w += (items.length - 1) * fs * 0.35;
+  return { fs, h, items, w }; }
+function drawSxStatus(x, y) { const st = aiAvail(false), R = sxStatRect(st); let xx = x; SXSTAT = { x, y, w: R.w, h: R.h };
+  R.items.forEach(it => { g.fillStyle = it.c; rr(xx, y, it.w, R.h, R.h / 2); fitTxt(it.s, xx + it.w / 2, y + R.h / 2 + 1, R.fs, it.w - R.fs * 0.6, '#fff', 800); xx += it.w + R.fs * 0.35; }); }
+function drawSxAiWarn() { const G0 = game; if (!G0 || G0.kind !== 'storyx' || scene !== 'play' || !G0.aiWarn || G0.aiWarn.t <= 0 || setOpen || G0.phase === 'light') return;
+  const top = G0.phase === 'review', a = Math.min(1, G0.aiWarn.t), fs = top ? Math.max(14, 26 * F) : Math.max(15, 30 * F), h = fs * 2, maxW = W * 0.9; g.font = `800 ${fs}px system-ui,sans-serif`;
+  const w = Math.min(maxW, g.measureText(G0.aiWarn.s).width + fs * 2), y = top ? Math.max(4, 6 * F) : H - h - Math.max(70, 110 * F);   // on the review screen: at the top, clear of the buttons
+  g.globalAlpha = a; g.fillStyle = 'rgba(230,81,0,.94)'; rr(W / 2 - w / 2, y, w, h, h / 2); fitTxt(G0.aiWarn.s, W / 2, y + h / 2 + 1, fs, w - fs * 1.2, '#fff', 800); g.globalAlpha = 1; }
 /* the work after the photo: the AI names the drawing and finds it (if an adult allowed it), then the device cuts it out */
 function sxStartJob(G0) {
   const J = G0.job = { stage: 0, done: false, res: null, err: null, model: sxImgOn() ? ai().img : '', ctl: new AbortController() };
@@ -4788,7 +4879,7 @@ function sxStartJob(G0) {
     try {
       await new Promise(r => setTimeout(r, 60)); J.stage = 1;
       // the AI names the drawing while the image model cuts it out; both run at once
-      const askP = sxAIOn() ? sxAsk(shot).catch(e => { console.warn('StoryX: no answer from the AI, cutting out on the device only', e); return null; }) : Promise.resolve(null);
+      const askP = sxAIOn() ? sxAsk(shot).catch(e => { console.warn('StoryX: no answer from the AI, cutting out on the device only', e); J.askErr = e.message || 'error'; return null; }) : Promise.resolve(null);
       const cutP = J.model ? sxAICut(shot, J.model, J.ctl.signal).catch(e => { console.warn('StoryX: the image model did not cut it out, cutting out on the device', e); J.cutErr = e.message; return null; }) : Promise.resolve(null);
       const ai = await askP;
       if (ai && !ai.found) { J.ctl.abort(); throw new Error('noart'); }
@@ -4797,8 +4888,12 @@ function sxStartJob(G0) {
       J.by = cut ? J.model : 'device';
       if (!cut) cut = sxCutout(shot, ai && ai.box); if (!cut) throw new Error('nocut');
       let pup = null; try { pup = sxPuppet(cut, ai ? sxRigHint(ai.rig, cut._map) : null); } catch (e) { console.warn('StoryX: no puppet parts', e); }
-      J.res = { cv: cut, by: J.by, framed: J.framed, cutErr: J.cutErr || '', pup, face: ai && ai.facing === 'left' ? -1 : 1, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
+      J.res = { cv: cut, by: J.by, framed: J.framed, cutErr: J.cutErr || '', askErr: J.askErr || '', pup, face: ai && ai.facing === 'left' ? -1 : 1, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
     } catch (e) { J.err = e.message || 'fail'; }
+    if (G0.job === J) {   // not after a Cancel
+      if (S.ai.storyCam && !S.ai.key) sxAiWarn(G0, 'ask', 'no key');   // the adult turned the photo AI on, but there is no key
+      else if (J.askErr) sxAiWarn(G0, 'ask', J.askErr);
+      else if (J.cutErr && !/abort/i.test(J.cutErr)) sxAiWarn(G0, 'cut', J.cutErr); }
     J.done = true; })();
 }
 /* ---------- the image model cuts the drawing out of the photo (same adult opt-in as recognition; a device cutout is the fallback) ---------- */
@@ -4948,9 +5043,9 @@ function sxDrawReview(G0, now) {
   fitTxt('✨ ' + (name ? name.charAt(0).toUpperCase() + name.slice(1) + '!' : t('sxYours')), W / 2, H * 0.09, 56 * F, W * 0.9, '#ffeb3b', 900);
   const pv = L.prev; sxMiniStage(pv, R0.move, 26 * F); g.save(); g.globalAlpha = k; sxActOut(cv, R0.move, pv, now, true, R0.res.pup, R0.res.face); g.restore();
   g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4 * F; g.beginPath(); g.roundRect(pv.x, pv.y, pv.w, pv.h, 26 * F); g.stroke();
-  { const by0 = R0.res.by, lab0 = (R0.res.framed ? '🔲 ' : '') + (by0 && by0 !== 'device' ? '✂️ AI: ' + by0 : '✂️ ' + (lt ? 'Iškirpta įrenginyje' : 'Cut out on this device') + (R0.res.cutErr ? ' (AI ✗)' : ''));
+  { const by0 = R0.res.by, aiBad = !!(R0.res.cutErr || R0.res.askErr), lab0 = (R0.res.framed ? '🔲 ' : '') + (by0 && by0 !== 'device' ? '✂️ AI: ' + by0 : '✂️ ' + (lt ? 'Iškirpta įrenginyje' : 'Cut out on this device') + (aiBad ? ' · ⚠️ AI: ' + sxAiReason(R0.res.cutErr || R0.res.askErr) : ''));
     g.font = `800 ${20 * F}px system-ui,sans-serif`; const cw0 = Math.min(pv.w - 24 * F, g.measureText(lab0).width + 28 * F);
-    g.fillStyle = by0 && by0 !== 'device' ? 'rgba(124,77,255,.92)' : 'rgba(0,0,0,.55)'; rr(pv.x + 12 * F, pv.y + 12 * F, cw0, 34 * F, 17 * F);
+    g.fillStyle = aiBad ? 'rgba(230,81,0,.94)' : by0 && by0 !== 'device' ? 'rgba(124,77,255,.92)' : 'rgba(0,0,0,.55)'; rr(pv.x + 12 * F, pv.y + 12 * F, cw0, 34 * F, 17 * F);
     fitTxt(lab0, pv.x + 12 * F + cw0 / 2, pv.y + 29 * F, 20 * F, cw0 - 20 * F, '#fff', 800); }
   for (const c of L.cards) {
     const isMv = SX_MOVES.includes(c.id), on = isMv && c.id === R0.move, hov = R0.hov === c.id, col = c.id === 'use' ? '#43a047' : c.id === 'again' ? '#fb8c00' : on ? '#ffd54f' : 'rgba(255,255,255,.14)';
@@ -5015,7 +5110,7 @@ async function sxJSON(sys, content, maxTok, ms) {
   try {
     let r = await call();
     if (r.status === 400) { const msg = await r.text(); if (/reasoning|max_completion|unsupported/i.test(msg)) { delete body.reasoning_effort; if (/max_completion/i.test(msg)) { delete body.max_completion_tokens; body.max_tokens = Math.min(400, maxTok); } r = await call(); } else throw new Error('net'); }
-    if (!r.ok) throw new Error('net');
+    if (!r.ok) throw new Error('net ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 120));   // the status says why (401 key, 429 limit, …)
     const j = await r.json(), tx = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
     return JSON.parse(tx.slice(tx.indexOf('{'), tx.lastIndexOf('}') + 1));
   } finally { clearTimeout(to); }
@@ -5051,7 +5146,7 @@ function sxTell(G0, a, kind) {
   if (b && S.ai.key && ai().tales !== false) {
     T0.wait = { t: 0 };
     sxAskTale(G0, a, b, kind).then(q => { if (T0.tok === tok) { T0.wait = null; T0.q = q; } },
-      e => { console.warn('StoryX: no story from the AI, telling a built-in one', e); if (T0.tok === tok) { T0.wait = null; T0.q = sxLocalTale(G0, a, b, kind); } });
+      e => { sxAiWarn(G0, 'tale', e && e.message); if (T0.tok === tok) { T0.wait = null; T0.q = sxLocalTale(G0, a, b, kind); } });
   } else T0.q = sxLocalTale(G0, a, b, kind);
 }
 /* each character has its own voice pitch; the bubble stays until the line is spoken (or long enough to read) */
@@ -5073,7 +5168,7 @@ function sxPrefetch(G0, q) {
     const instr = o ? `You are ${sxName(o)}, a character in a children's picture-book story. Use a playful, expressive cartoon voice that suits a ${o.label || 'character'}${o.move === 'fly' ? ', light and high' : ''}.`
       : 'You are the warm, friendly narrator of a children\'s picture-book story.';
     L.aud = sxVoiceSlot(() => aiVoiceBuf(L.text, { voice: sxLineVoice(o), instr: instr + (lt ? ' Speak Lithuanian with natural, native Lithuanian pronunciation and stress.' : ' Speak clear, friendly English.'), speed: 1, ms: 15000 }))
-      .then(b => { L.buf = b; }, e => { L.fail = true; console.warn('StoryX: no AI voice, using the browser voice', e); }); }
+      .then(b => { L.buf = b; }, e => { L.fail = true; if (!(G0.aiWarn && G0.aiWarn.t > 0)) sxAiWarn(G0, 'voice', e && e.message); }); }
 }
 function sxPlayBuf(buf, done) {
   const a = audio(), src = a.createBufferSource(), gn = a.createGain(); src.buffer = buf; gn.gain.value = +S.ai.vol || 1; src.connect(gn).connect(a.destination);
@@ -5142,9 +5237,10 @@ function sxDrawTale(G0, now) {
 function sxHit(G0, o, x, y, now) { const p = sxPose(G0, o, now), pad = 14 * F; return x > p.x - p.w / 2 - pad && x < p.x + p.w / 2 + pad && y > p.y - p.lift - p.h - pad && y < p.y - p.lift + pad; }
 const sxOrder = G0 => G0.objs.slice().sort((a, b) => (a.held - b.held) || (a.fy - b.fy));
 function storyStep(dt, now, evs) {
-  const G0 = game; G0.t += dt; G0.msgT = Math.max(0, G0.msgT - dt);
+  const G0 = game; G0.t += dt; G0.msgT = Math.max(0, G0.msgT - dt); if (G0.aiWarn) G0.aiWarn.t -= dt;
   sxDetect(now); if (!SXD.ok && SXD.miss > 0.8) G0.armed = true;   // the paper went away: the next one can be captured
-  if (G0.phase === 'scene' && trackOn() && !T.present && now - T.lastSeen > 1500 && SXD.miss > 1 && now - SXH.seen > 1500 && !(SXH.force > now)) { pause('lost'); return; }   // a paper or a hand held close hides the body: not lost
+  if (G0.phase !== 'scene') G0.lastCap = now;   // a photo step is running: the body may be hidden behind the paper
+  if (G0.phase === 'scene' && trackOn() && !T.present && now - T.lastSeen > 1500 && SXD.miss > 1 && now - SXH.seen > 1500 && !(SXH.force > now) && now - (G0.lastCap || 0) > 4000) { pause('lost'); return; }   // a paper or a hand held close hides the body: not lost
   // the photo starts only on purpose: an open hand held close for 3 s, or the 📸 button (a jump or a paper in view started it by accident)
   if (G0.phase === 'scene' && !G0.held && G0.t > 1 && video.videoWidth && !(G0.restUntil > now)) {   // an open hand held close for 3 s: freeze, then the photo
     const on = (SXH.open && now - SXH.seen < 450) || SXH.force > now; SXH.t = on ? SXH.t + dt : Math.max(0, SXH.t - dt * 1.5);
@@ -5199,12 +5295,20 @@ function sxPhase(G0, dt, now, P0) {
     G0.cT -= dt; const nb = Math.ceil(G0.cT); if (nb < G0.beep && nb >= 1 && nb <= 3) { G0.beep = nb; SFX.beep(); }
     if (G0.cT <= 0) { G0.shot = sxGrab(SXD.box); G0.armed = false; G0.phase = 'flash'; G0.fT = 0; sxShutter(); sxStartJob(G0); }
     return; }
-  if (G0.phase === 'freeze') { G0.fzT += dt; if (G0.fzT > 1.6) { G0.phase = 'frame'; G0.frT = 5; G0.beep = 6; SFX.power(); sxSpeak(t('sxFrameSay'), TXT.en.sxFrameSay); } return; }
+  if (G0.phase === 'freeze') { G0.fzT += dt; if (G0.fzT > 1.6) { G0.phase = 'frame'; G0.frT = 5; G0.beep = 6; G0.frExt = false; G0.frSeen = 0; SFX.power(); sxSpeak(t('sxFrameSay'), TXT.en.sxFrameSay); } return; }
   if (G0.phase === 'frame') {
     G0.frT -= dt; const nb = Math.ceil(G0.frT); if (nb < G0.beep && nb >= 1) { G0.beep = nb; if (nb <= 3) SFX.beep(); else tone(660, 0.06, 'sine', 0.05); }
-    if (SXD.ok || SXD.loose) G0.frSeen = now;
-    if (G0.frT <= 0 && !(G0.frSeen && now - G0.frSeen < 1500)) { sxCancel(G0, 'sxNoDraw'); return; }   // nothing like a drawing in view: no photo, no AI call
-    if (G0.frT <= 0) { G0.shot = sxGrab(SXD.ok && SXD.box ? SXD.box : SX_FRAME); G0.armed = false; G0.phase = 'flash'; G0.fT = 0; sxShutter(); sxStartJob(G0); }
+    if (SXD.ok || SXD.loose || (trackOn() && now - T.lastSeen > 700)) G0.frSeen = now;   // no body in view for a while = the paper covers the camera
+    if (G0.frT <= 0 && !(G0.frSeen && now - G0.frSeen < 1500)) {
+      if (!G0.frExt) { G0.frExt = true; G0.frT = 4; G0.beep = 5; SFX.beep(); sxSpeak(t('sxCloser'), TXT.en.sxCloser); return; }   // more time first, then give up
+      sxCancel(G0, 'sxNoDraw'); return; }   // nothing like a drawing in view: no photo, no AI call
+    if (G0.frT <= 0) { G0.phase = 'light'; G0.lT = 0; G0.nextGrab = 0.55; G0.cands = []; G0.lightBox = SXD.ok && SXD.box ? SXD.box : SX_FRAME; sxTorch(true); }   // the screen flash: light first, then the photo
+    return; }
+  if (G0.phase === 'light') {   // the whole screen is white: the camera turns its exposure down, then several frames are taken and the sharpest is kept
+    G0.lT += dt;
+    if (G0.lT >= G0.nextGrab && G0.cands.length < 4) { G0.cands.push(sxGrab(SXD.ok && SXD.box ? SXD.box : G0.lightBox)); G0.nextGrab = G0.lT + 0.08; }
+    if (G0.cands.length >= 4 || G0.lT > 1.2) { let best = G0.cands[0], bs = -1; for (const c of G0.cands) { const v = sxSharp(c); if (v > bs) { bs = v; best = c; } }
+      G0.cands = null; sxTorch(false); G0.shot = best || sxGrab(G0.lightBox); G0.armed = false; G0.phase = 'flash'; G0.fT = 0; sxShutter(); sxStartJob(G0); }
     return; }
   if (G0.phase === 'flash') { G0.fT += dt; if (G0.fT > 0.45) { G0.phase = 'proc'; G0.pT = 0; } return; }
   if (G0.phase === 'proc') { G0.pT += dt; const J = G0.job; G0.pk = (G0.pk || 0) + ((J.done ? 1 : Math.min(0.94, 1 - Math.exp(-G0.pT / (J.model ? 14 : 3.2)))) - (G0.pk || 0)) * Math.min(1, dt * 3);
@@ -5301,7 +5405,7 @@ function renderStory(now) {
   if (S.debug && G0.phase === 'scene') for (const o of G0.objs) if (o.pup) { const p = sxPose(G0, o, now); txt(`🧩 ${o.pup.src === 'ai' ? 'AI' : 'auto'}: ${o.pup.parts.map(q => q.type).join(', ')}`, p.x, p.y + 18 * F, 18 * F, '#fff', 'center', 800); }   // D: which parts each puppet has
   if (G0.SC.look && G0.SC.look.snow) sxSnow(now);
   if (G0.phase === 'scene') sxDrawTale(G0, now);
-  if (scene === 'play' && trackOn() && touchUI() && G0.phase === 'scene' && !G0.held) { const b = sxUpBtn(); g.fillStyle = 'rgba(30,16,60,.75)'; rr(b.x, b.y, b.w, b.h, b.h / 2); emoji('📸', b.x + b.h * 0.6, b.y + b.h / 2, b.h * 0.53); fitTxt(t('sxPhotoBtn'), b.x + b.w / 2 + b.h * 0.37, b.y + b.h / 2 + 1, b.h * 0.4, b.w - b.h * 1.4, '#fff', 800); }
+  if (scene === 'play' && trackOn() && G0.phase === 'scene' && !G0.held) { const b = sxUpBtn(); g.fillStyle = 'rgba(30,16,60,.75)'; rr(b.x, b.y, b.w, b.h, b.h / 2); emoji('📸', b.x + b.h * 0.6, b.y + b.h / 2, b.h * 0.53); fitTxt(t('sxPhotoBtn'), b.x + b.w / 2 + b.h * 0.37, b.y + b.h / 2 + 1, b.h * 0.4, b.w - b.h * 1.4, '#fff', 800); }
   if (scene === 'play' && !trackOn() && G0.phase === 'scene') { const b = sxUpBtn(); g.fillStyle = 'rgba(30,16,60,.75)'; rr(b.x, b.y, b.w, b.h, b.h / 2); emoji('📁', b.x + b.h * 0.6, b.y + b.h / 2, b.h * 0.53); fitTxt(touchUI() ? (S.lang === 'lt' ? 'Pridėti paveikslėlį' : 'Add a picture') : t('sxAddPic'), b.x + b.w / 2 + b.h * 0.37, b.y + b.h / 2 + 1, b.h * 0.4, b.w - b.h * 1.4, '#fff', 800); }
   if (scene === 'play' && P0.on && G0.phase === 'scene') {
     const held = !!G0.held, r = 30 * F; g.fillStyle = held ? 'rgba(105,240,174,.35)' : 'rgba(255,255,255,.3)'; circ(P0.x, P0.y, r * 1.4);
@@ -5356,7 +5460,7 @@ function sxDrawPhase(G0, now) {
     if (live) { const b = SXD.box; g.strokeStyle = '#69f0ae'; g.lineWidth = 7 * F; g.strokeRect(b.x0 * pw, b.y0 * ph2, (b.x1 - b.x0) * pw, (b.y1 - b.y0) * ph2); }
     g.restore(); g.strokeStyle = '#fff'; g.lineWidth = 6 * F; g.beginPath(); g.roundRect(px, py, pw, ph2, 24 * F); g.stroke();
     fitTxt(t('sxFrame'), W / 2, py - 40 * F, 54 * F, W * 0.9, '#fff', 900);
-    fitTxt(live ? t('sxFrameOk') : t('sxFrameHint'), W / 2, py + ph2 + 34 * F, 32 * F, W * 0.9, live ? '#69f0ae' : '#ffeb3b', 800);
+    fitTxt(live ? t('sxFrameOk') : G0.frExt ? t('sxCloser') : t('sxFrameHint'), W / 2, py + ph2 + 34 * F, 32 * F, W * 0.9, live ? '#69f0ae' : '#ffeb3b', 800);
     const n = Math.max(1, Math.ceil(G0.frT)), rx = px + pw - 74 * F, ry = py + 74 * F, rad = 52 * F, kk = 1 - (G0.frT % 1);
     g.fillStyle = 'rgba(30,16,60,.8)'; circ(rx, ry, rad + 8 * F);
     g.strokeStyle = '#ffeb3b'; g.lineWidth = 9 * F; g.beginPath(); g.arc(rx, ry, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (G0.frT / 5)); g.stroke();
@@ -5400,7 +5504,7 @@ function renderStoryScenePick() {
     if (on) { g.strokeStyle = '#fff'; g.lineWidth = 5 * u; g.beginPath(); g.roundRect(c.x, c.y, c.w, c.h, 20 * u); g.stroke(); }
     emoji(SX_SCENES[c.id].icon, c.x + c.w / 2, c.y + c.h * 0.42, Math.min(c.h * 0.46, c.w * 0.5)); fitTxt(sxSceneName(c.id), c.x + c.w / 2, c.y + c.h * 0.83, Math.max(16, 30 * u), c.w * 0.9, on ? '#3e2463' : '#fff', 900); }
   fitTxt(touchUI() ? (lt ? 'Paliesk sceną – rinktis · paliesk dar kartą – pradėti' : 'Tap a scene to choose · tap it again to start') : (lt ? '◀ ▶ arba viena ranka – rinktis · abi rankos / Enter – pradėti' : '◀ ▶ or one hand – choose · both hands / Enter – start'), W / 2, H * 0.82, Math.max(16, 26 * u), W * 0.9, '#fff', 900);
-  drawBackChip(); gear();
+  drawBackChip(); gear(); { const h0 = Math.max(14, 24 * F) * 1.9; drawSxStatus(Math.max(10, 16 * F), H - h0 - Math.max(10, 16 * F)); }
 }
 /* ---------- 3D: the same scene with cutouts as paper standees that cast shadows ---------- */
 function buildStoryWorld(THREE, rd) {
@@ -5682,14 +5786,16 @@ function renderSplash(now) {
   if (splashT > 1) txt(trackOn() ? t('splashSkip') : (lt ? 'Enter ⏎ – praleisti' : 'Enter ⏎ – skip'), W / 2, H * 0.95, 28 * F, 'rgba(255,255,255,.75)', 'center', 700);
 }
 /* small reminder in the corner during a game: both hands + one leg for 5 s = menu (Esc on the keyboard) */
+let EXHIT = null;
 function drawExitHint() {
-  const ia = introA(8); if (!game || game.kind === 'flight' || !(scene === 'play' || scene === 'count' || scene === 'paused') || setOpen || showHelp || EX.t >= 0.3 || ia <= 0) return;
+  EXHIT = null; const ia = introA(8); if (!game || game.kind === 'flight' || !(scene === 'play' || scene === 'count' || scene === 'paused') || setOpen || showHelp || EX.t >= 0.3 || ia <= 0) return;
   const x0 = (S.mini && trackOn() && !S.debug ? 222 : 16) * F, h = 60 * F, y0 = H - h - 16 * F, fs = 29 * F, lab = trackOn() ? t('exitHint') : touchUI() ? (S.lang === 'lt' ? 'Paliesk ⏸ – meniu' : 'Tap ⏸ for the menu') : (S.lang === 'lt' ? 'Esc – į meniu' : 'Esc – menu');
   // measured pieces, laid out left to right with even gaps, so the pill always fits its contents
   const mw = (s0, sz, wt) => { g.font = `${wt} ${sz}px system-ui,sans-serif`; return g.measureText(s0).width; };
   const items = trackOn() ? [{ e: '🙌', sz: 38 * F }, { s: '+', sz: 30 * F, c: '#fff', wt: 800, gap: 8 * F }, { e: exitLegIcon(), sz: 36 * F, gap: 8 * F }, { s: '5 s', sz: 26 * F, c: '#ffccbc', wt: 900 }, { s: lab, sz: fs, c: '#fff', wt: 800 }] : [{ s: lab, sz: fs, c: '#fff', wt: 800 }];
   const pad = 26 * F, gap = 16 * F; items.forEach(it => { it.w = it.e ? it.sz * 1.08 : mw(it.s, it.sz, it.wt); });
   const w = pad * 2 + items.reduce((m, it, i) => m + it.w + (i ? it.gap ?? gap : 0), 0);
+  EXHIT = { x: x0, y: y0, w, h };
   g.globalAlpha = (scene === 'play' ? 0.88 : 1) * ia; g.fillStyle = 'rgba(0,0,0,.62)'; rr(x0, y0, w, h, h / 2);
   let x = x0 + pad; items.forEach((it, i) => { if (i) x += it.gap ?? gap; if (it.e) emoji(it.e, x + it.w / 2, y0 + h / 2, it.sz); else txt(it.s, x, y0 + h / 2, it.sz, it.c, 'left', it.wt); x += it.w; });
   g.globalAlpha = 1;
@@ -6281,7 +6387,7 @@ function renderMenu(now) {
   if (P.world < WORLDS.length - 1) { txt('▶', W * 0.9, H * 0.45, 160 * F, '#fff'); handArrow(W * 0.9, H * 0.45, 'right', 110 * F); }
   txt(lock ? t('menuPick') : (trackOn() ? t('menuStart') : touchUI() ? (S.lang === 'lt' ? 'Paliesk kartingą – važiuojam!' : 'Tap the kart to start!') : 'Enter ⏎'), W / 2, H * 0.81, 56 * F, '#fff');
   if (trackOn() && !lock) txt(t('pickWorldHint'), W / 2, H * 0.9, 32 * F, 'rgba(255,255,255,.8)', 'center', 700);
-  if (touchUI()) drawBackChip(); else { emoji('🪙', 70 * F, 70 * F, 56 * F); txt(String(P.coins), 115 * F, 72 * F, 56 * F, '#ffe082', 'left', 900); }
+  { drawBackChip(); const cb = backChip(), cy = cb.y + cb.h / 2; emoji('🪙', cb.x + cb.w + cb.h * 0.7, cy, cb.h * 0.7); txt(String(P.coins), cb.x + cb.w + cb.h * 1.15, cy + 2, cb.h * 0.7, '#ffe082', 'left', 900); }
   if (trackOn() && !T.present) txt(t('noPerson'), W / 2, H * 0.06, 40 * F, '#ff8a80', 'center', 700);
   if (S.learning) txt('3 + 4 = ?', W - 120 * F, 70 * F, 44 * F, '#fff59d', 'right', 900);
   gear();
@@ -9271,6 +9377,9 @@ function render(now) {
   drawFSBtn();
   drawPauseBtn();
   drawSxCancel();
+  if (game && game.kind === 'storyx' && scene === 'play' && game.phase === 'scene' && !setOpen && !showHelp) { const cb = backChip(); drawSxStatus(cb.x, cb.y + (cb.h - Math.max(14, 24 * F) * 1.9) / 2); } else if (!(scene === 'menu' && menuLevel === 'storyscene')) SXSTAT = null;
+  drawSxAiWarn();
+  drawSxLight();
   if (setOpen) renderSettings(now);
   if (showHelp) renderHelp();
   if (toastT > 0) { g.globalAlpha = Math.min(1, toastT * 2); txt(toastText, W / 2, H - 50 * F, 38 * F, '#fff', 'center', 700); g.globalAlpha = 1; }
