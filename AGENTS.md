@@ -154,6 +154,9 @@ Ieva's notebook story and image when editing Tears & Embers presentation.
 - Phones/tablets use a swipe strip of game cards: swipe (or tap a side card or a dot)
   to select, tap the middle card or ▶ Play to play. They
   default to 2D without downloading three.js; stronger devices can opt into 3D.
+  Touch devices (`touchUI()`) also get a ⏸ button in every game except Mega Flight
+  Simulator (its Menu button), Continue/Menu buttons on the pause screen, a Back
+  chip on the selection steps, and in StoryX tap-as-pointer and a 📸 photo button.
   `?mobile=1` and `?mobile=0` force the layout for checking it.
 - How Many?, Tears & Embers, Coop Chaos, and Pac-Maze remain flat 2D games; Ultra adds photo
   textures to their drawings. Other games have optional 3D scenes. Preserve a
