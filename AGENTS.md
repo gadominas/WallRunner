@@ -9,6 +9,10 @@ installation, or application server.
 
 - `index.html`: public landing page, with inline styles and JavaScript. Includes
   game cards, filters, screenshots, setup instructions, and graphics comparisons.
+  `?game=<id>` shows one game (its card video first, small cards of the others, and a
+  link to the whole page); each card has a 🔗 Share button and Play opens `play/?game=<id>`.
+- `g/<id>/index.html`: one share page per game: Open Graph preview (title, video poster,
+  video) and a redirect to `../../?game=<id>`. Add one when you add a game or its video.
 - `play/index.html`: the entire game application, with inline CSS and a JavaScript
   module. Contains tracking, input, localization, persistence, audio, game logic,
   Canvas 2D drawing, and optional three.js scenes.
@@ -125,7 +129,7 @@ framework, bundler, or server requirement for a routine feature or fix.
 
 Keep the current newest-first order and credits consistent across menu, website,
 and documentation. The menu always opens on the newest game (`GAMES[0]`, currently
-Banana Guard).
+Banana Guard), except when a shared link names a game (`play/?game=<id>`).
 
 | ID | Game | Core interaction / exception | Author |
 | --- | --- | --- | --- |

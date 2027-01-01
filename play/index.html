@@ -866,7 +866,7 @@ function tryStart() {
   aiReset(); game = newGame(P.world); startCount();
 }
 const GAMES = ['guard', 'storyx', 'flight', 'zoo', 'faces', 'tower', 'toss', 'coop', 'runner', 'eggs', 'music', 'birds', 'pac']; // newest first
-P.game = GAMES[0]; // the menu always opens on the newest game
+P.game = (q => GAMES.includes(q) ? q : GAMES[0])(new URLSearchParams(location.search).get('game')); // the menu opens on the newest game, or on the game a shared link names (play/?game=storyx)
 function startPac() { aiReset(); game = newPacGame(); startCount(); }
 function startBirds() { aiReset(); game = newBirdGame(); startCount(); }
 function aiReset() { AI.events = []; AI.pending = 0; AI.phase = 'starting'; AI.gen++; }

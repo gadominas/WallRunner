@@ -11,6 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/runner-icon.svg" type="image/svg+xml">
+<script>if (/[?&]game=/.test(location.search)) document.documentElement.classList.add('spot-early');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -127,6 +128,35 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 .shot.vid.playing .bigplay, .shot.vid.playing .vlen, .shot.vid.played .vlen { display: none; }
 .card:has(.shot.vid.playing) .badge { opacity: 0; pointer-events: none; }
 @media (max-width: 640px) { .shot.vid .bigplay { width: 68px; height: 68px; font-size: 28px; padding-left: 6px; } }
+/* share a game: a 🔗 button on every card; a shared link (g/<id>/ → ?game=<id>) opens a one-game page with the video first */
+.share { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); color: #fff; font: 700 16px Fredoka, system-ui, sans-serif; padding: 9px 18px; border-radius: 999px; border: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); cursor: pointer; }
+.share:hover, .share:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+.card .srow { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: auto; padding-top: 18px; }
+#toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 30px); opacity: 0; z-index: 60; background: #fff; color: #24123f; font: 700 17px Fredoka, system-ui, sans-serif; padding: 12px 22px; border-radius: 999px; box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: .25s; pointer-events: none; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+#spot { display: none; padding: 34px 0 70px; }
+body.spot #spot { display: block; }
+html.spot-early nav .links { display: none; }
+html.spot-early body > :not(nav):not(#spot):not(#sky):not(#lb):not(#toast):not(script), body.spot > :not(nav):not(#spot):not(#sky):not(#lb):not(#toast):not(script) { display: none !important; }
+body.spot nav .links { display: none; }
+#spot .sv { max-width: 1120px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; position: relative; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 3px var(--c, var(--sun)); }
+#spot .sv .shot { position: absolute; inset: 0; }
+#spot .sv .vlen { font-size: 17px; padding: 7px 16px; left: 16px; bottom: 16px; }
+#spot .sv .bigplay { width: 124px; height: 124px; font-size: 52px; padding-left: 10px; }
+#spot .sh { max-width: 1120px; margin: 26px auto 0; display: flex; gap: 18px 30px; align-items: center; flex-wrap: wrap; }
+#spot .sh .txt { flex: 1 1 420px; }
+#spot .sh h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.05; color: var(--c, var(--sun)); }
+#spot .sh p { color: var(--mute); font-size: 18px; margin-top: 6px; }
+#spot .sh .go { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+#spot .more { max-width: 1120px; margin: 56px auto 0; }
+#spot .more h2 { font-size: 26px; margin-bottom: 14px; }
+#spot .mg { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+#spot .mg a { display: block; text-decoration: none; color: #fff; background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 2px rgba(255,255,255,.06); transition: transform .2s, box-shadow .2s; }
+#spot .mg a:hover, #spot .mg a:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--c); }
+#spot .mg img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+#spot .mg span { display: block; padding: 8px 12px 10px; font: 700 16px Fredoka, system-ui, sans-serif; }
+#spot .all { display: block; width: max-content; margin: 30px auto 0; }
+@media (max-width: 640px) { #spot { padding-top: 14px; } #spot .sv { border-radius: 14px; } #spot .sv .bigplay { width: 84px; height: 84px; font-size: 36px; } #spot .mg { grid-template-columns: 1fr 1fr; } }
 .badge { position: absolute; right: 14px; top: calc(100cqw * .5625 - 32px); width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; background: var(--card2); box-shadow: 0 0 0 4px var(--c), 0 8px 18px rgba(0,0,0,.4); z-index: 2; transition: transform .3s; }
 .card:hover .badge { animation: wiggle .9s ease-in-out; }
 .card .body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
@@ -333,6 +363,15 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   <a class="btn sm" href="play/">▶ Play</a>
 </div></nav>
 
+<main id="spot" aria-live="polite"><div class="wrap">
+  <div class="sv" id="spotVid"></div>
+  <div class="sh"><div class="txt"><div class="meta" id="spotMeta"></div><h1 id="spotName"></h1><p id="spotLine"></p></div>
+    <div class="go"><a class="btn" id="spotPlay" href="play/">▶ Play</a><button class="share" type="button" id="spotShare">🔗 Share</button></div></div>
+  <div class="more"><h2>More games to play with your whole body</h2><div class="mg" id="spotMore"></div>
+    <a class="btn ghost all" href="./">🏠 See everything about Wall Runner</a></div>
+</div></main>
+<div id="toast" role="status"></div>
+
 <header class="hero"><div class="wrap">
   <div>
     <h1 class="title">WALL RUNNER<span class="sub1">Your kid is the controller.</span></h1>
@@ -386,7 +425,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <div class="shot vid" id="storyx-card-video"><video playsinline preload="none" poster="assets/video/storyx-promo-poster.jpg" aria-label="StoryX video: children's drawings come alive and tell a story">
         <source src="assets/video/storyx-promo.mp4" type="video/mp4">
         <track kind="captions" src="assets/video/storyx-promo.en.vtt" srclang="en" label="English">
-      </video><button class="bigplay" type="button" aria-label="Play the StoryX video">▶</button><span class="vlen">▶ 2:04 video</span></div><span class="badge">🖍️</span>
+      </video><button class="bigplay" type="button" aria-label="Play the StoryX video">▶</button><span class="vlen">▶ 0:50 video</span></div><span class="badge">🖍️</span>
       <div class="body">
         <div class="meta"><span class="tag">Drawing · 1 player</span><span class="by">✏️ by Gediminas</span></div>
         <h3>StoryX</h3>
@@ -764,12 +803,47 @@ addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('
 </script>
 <script>
 /* Game card videos: a click on the poster or the play button plays it in place, with controls from then on */
-document.querySelectorAll('.shot.vid').forEach(f => { const v = f.querySelector('video'), b = f.querySelector('.bigplay');
+function wireVid(f) { const v = f.querySelector('video'), b = f.querySelector('.bigplay');
   const go = () => { v.controls = true; v.play().catch(() => {}); };
   b.addEventListener('click', e => { e.stopPropagation(); go(); });
   f.addEventListener('click', () => { if (!v.controls) go(); });
   v.addEventListener('play', () => { f.classList.add('playing', 'played'); document.querySelectorAll('video').forEach(o => { if (o !== v) o.pause(); }); });
-  v.addEventListener('pause', () => { if (!v.seeking) f.classList.remove('playing'); }); v.addEventListener('ended', () => f.classList.remove('playing')); });
+  v.addEventListener('pause', () => { if (!v.seeking) f.classList.remove('playing'); }); v.addEventListener('ended', () => f.classList.remove('playing')); }
+document.querySelectorAll('.shot.vid').forEach(wireVid);
+/* Share one game: every card gets a 🔗 Share button and its Play button opens that game in the menu (play/?game=<id>).
+   The shared link is g/<id>/ (a tiny page with a link preview that goes on to ?game=<id>); ?game=<id> shows only that game:
+   its video first, then small cards of the other games and a way back to the whole page. */
+(() => {
+  const BASE = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, ''), toast = document.getElementById('toast');
+  const G = [...document.querySelectorAll('#grid .card')].map(c => { const f = c.querySelector('.shot.vid'); if (!f) return null;
+    const id = f.id.replace(/-card-video$/, ''), p = c.querySelector('.body p').textContent.trim();
+    return { id, c, f, name: c.querySelector('h3').textContent.trim(), color: c.style.getPropertyValue('--c').trim(), poster: f.querySelector('video').getAttribute('poster'),
+      line: (p.match(/^.*?[.!?](?=\s|$)/) || [p])[0] }; }).filter(Boolean);
+  let hideT = 0; const say = s => { toast.textContent = s; toast.classList.add('on'); clearTimeout(hideT); hideT = setTimeout(() => toast.classList.remove('on'), 2600); };
+  async function share(g) { const url = BASE + 'g/' + g.id + '/', text = `${g.name}: a game you play with your whole body. Watch the video, then play it in the browser!`;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: g.name + ' – Wall Runner', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); say('🔗 Link copied: ' + url); } catch { prompt('Copy this link:', url); } }
+  G.forEach(g => { const body = g.c.querySelector('.body'), play = body.querySelector('a.btn[href="play/"]'), row = document.createElement('div'); row.className = 'srow';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'share'; b.textContent = '🔗 Share'; b.setAttribute('aria-label', 'Share a link to ' + g.name); b.addEventListener('click', () => share(g));
+    if (play) { play.href = 'play/?game=' + g.id; play.style.marginTop = '0'; row.append(play); } row.append(b); body.append(row); });
+  const spotVid = document.getElementById('spotVid');
+  function spot(id, push) { const g = G.find(x => x.id === id); document.body.classList.toggle('spot', !!g); document.documentElement.classList.remove('spot-early'); if (!g) return;
+    document.querySelectorAll('video').forEach(v => v.pause());
+    const f = g.f.cloneNode(true); f.removeAttribute('id'); f.classList.remove('playing', 'played'); const v = f.querySelector('video'); v.controls = false; v.preload = 'metadata';
+    spotVid.replaceChildren(f); wireVid(f); spotVid.style.setProperty('--c', g.color);
+    const sh = document.querySelector('#spot .sh'); sh.style.setProperty('--c', g.color);
+    document.getElementById('spotMeta').replaceChildren(...[...g.c.querySelector('.meta').children].map(n => n.cloneNode(true))); document.getElementById('spotMeta').style.setProperty('--c', g.color);
+    document.getElementById('spotName').textContent = g.name; document.getElementById('spotLine').textContent = g.line;
+    const pl = document.getElementById('spotPlay'); pl.href = 'play/?game=' + g.id; pl.textContent = '▶ Play ' + g.name;
+    document.getElementById('spotShare').onclick = () => share(g); document.querySelector('nav .btn.sm').href = 'play/?game=' + g.id;
+    document.getElementById('spotMore').replaceChildren(...G.filter(x => x !== g).map(x => { const a = document.createElement('a'); a.href = '?game=' + x.id; a.style.setProperty('--c', x.color);
+      a.innerHTML = `<img src="${x.poster}" alt="" loading="lazy"><span></span>`; a.querySelector('span').textContent = x.name;
+      a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); spot(x.id, true); scrollTo({ top: 0, behavior: motion ? 'smooth' : 'auto' }); }); return a; }));
+    document.title = g.name + ' – Wall Runner'; if (push) history.pushState({ game: g.id }, '', '?game=' + g.id); }
+  const fromUrl = () => { const id = new URLSearchParams(location.search).get('game'); spot(id); if (!id) document.title = 'Wall Runner – play with your whole body'; };
+  addEventListener('popstate', fromUrl); fromUrl();
+  document.querySelector('nav .logo').addEventListener('click', e => { if (document.body.classList.contains('spot')) { e.preventDefault(); location.href = './'; } });
+})();
 document.querySelectorAll('[data-play]').forEach(a => a.addEventListener('click', e => { const f = document.getElementById(a.dataset.play); if (!f) return; e.preventDefault(); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.querySelector('.bigplay').click(); }));
 /* Mega Flight demo video: big play button, hidden while the video plays */
 (() => { const f = document.getElementById('flight-video'); if (!f) return; const v = f.querySelector('video'), b = f.querySelector('.bigplay');
