@@ -4698,8 +4698,34 @@ function sxComp(mask, w, h, pick) {
     const r = { n: cnt, x0, y0, x1, y1 }, v = pick ? pick(r) : cnt; if (v > bestV) { bestV = v; best = cur; info = r; } }
   return { lab, best, info };
 }
-function sxLumSat(d, n) { const lum = new Float32Array(n), sat = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const r = d[i * 4], gg = d[i * 4 + 1], bb = d[i * 4 + 2]; lum[i] = 0.3 * r + 0.59 * gg + 0.11 * bb; sat[i] = Math.max(r, gg, bb) - Math.min(r, gg, bb); } return { lum, sat }; }
+/* brightness and colourfulness per pixel. With w and h, colourfulness is measured against the local white: the screen flash
+   lights the paper blue and the room light makes it yellow, so "grey" means "the colour of the paper around it", not r = g = b */
+function sxLumSat(d, n, w, h) { const lum = new Float32Array(n), sat = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const r = d[i * 4], gg = d[i * 4 + 1], bb = d[i * 4 + 2]; lum[i] = 0.3 * r + 0.59 * gg + 0.11 * bb; sat[i] = Math.max(r, gg, bb) - Math.min(r, gg, bb); }
+  if (!w || !h) return { lum, sat };
+  // the white of each block: the colour of its brightest quarter, then the median of the blocks around it (a crayon fill is not white).
+  // Only blocks nearly as bright as the brightest part of the picture (the paper) count: a beige wall is not white paper in yellow light.
+  const srt = []; for (let i = 0; i < n; i += 5) srt.push(lum[i]); srt.sort((a, b) => a - b); const top = srt[Math.floor(srt.length * 0.98)] || 255;
+  const B = Math.max(6, Math.round(Math.max(w, h) / 15)), gw = Math.ceil(w / B), gh = Math.ceil(h / B), wr = new Float32Array(gw * gh * 3).fill(-1);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const ids = [];
+    for (let y = gy * B; y < Math.min(h, gy * B + B); y++) for (let xx = gx * B; xx < Math.min(w, gx * B + B); xx++) ids.push(y * w + xx);
+    ids.sort((a, b) => lum[b] - lum[a]); const k = Math.max(1, ids.length >> 2); let R = 0, G = 0, Bb = 0;
+    for (let q = 0; q < k; q++) { const i = ids[q] * 4; R += d[i]; G += d[i + 1]; Bb += d[i + 2]; } const j = (gy * gw + gx) * 3;
+    if (0.3 * R / k + 0.59 * G / k + 0.11 * Bb / k >= top * 0.78) { wr[j] = R / k; wr[j + 1] = G / k; wr[j + 2] = Bb / k; } }
+  const wm = new Float32Array(wr.length).fill(-1), med = [];
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) for (let c = 0; c < 3; c++) { med.length = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = gx + dx, Y = gy + dy; if (X >= 0 && Y >= 0 && X < gw && Y < gh && wr[(Y * gw + X) * 3] >= 0) med.push(wr[(Y * gw + X) * 3 + c]); }
+    if (med.length) { med.sort((a, b) => a - b); wm[(gy * gw + gx) * 3 + c] = med[med.length >> 1]; } }
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { const i = y * w + xx, j = (Math.min(gh - 1, (y / B) | 0) * gw + Math.min(gw - 1, (xx / B) | 0)) * 3;
+    if (wm[j] < 0) continue; const m = (wm[j] + wm[j + 1] + wm[j + 2]) / 3; if (m < 40) continue;   // no paper-bright white near here: no correction
+    const r = d[i * 4] * m / Math.max(1, wm[j]), gg = d[i * 4 + 1] * m / Math.max(1, wm[j + 1]), bb = d[i * 4 + 2] * m / Math.max(1, wm[j + 2]);
+    sat[i] = Math.min(sat[i] + 40, Math.max(r, gg, bb) - Math.min(r, gg, bb)); }   // (grey pencil stays grey under a strong colour cast)
+  // tint(xx, y): how much each colour channel of the light differs from grey there (smooth, for making the paper white)
+  const tint = (xx, y) => { const fx = Math.max(0, Math.min(gw - 1.001, xx / B - 0.5)), fy = Math.max(0, Math.min(gh - 1.001, y / B - 0.5)), ix = fx | 0, iy = fy | 0, ax = fx - ix, ay = fy - iy, o = [0, 0, 0];
+    for (const [X, Y, f] of [[ix, iy, (1 - ax) * (1 - ay)], [ix + 1, iy, ax * (1 - ay)], [ix, iy + 1, (1 - ax) * ay], [ix + 1, iy + 1, ax * ay]]) { const j = (Math.min(gh - 1, Y) * gw + Math.min(gw - 1, X)) * 3, m = Math.max(1, (wm[j] + wm[j + 1] + wm[j + 2]) / 3);
+      for (let c = 0; c < 3; c++) o[c] += f * (wm[j] < 0 || m < 40 ? 1 : Math.max(0.5, Math.min(2, wm[j + c] / m))); }
+    return o; };
+  return { lum, sat, tint }; }
 /* the paper's brightness per B×B block: the 90th percentile of the paper-like pixels only (grey and fairly bright), so a block
    that is all crayon or marker does not count as paper; blocks without paper take the brightness of the blocks around them */
 function sxPaperLevel(lum, sat, w, h, B) {
@@ -4714,10 +4740,11 @@ function sxPaperLevel(lum, sat, w, h, B) {
       if (c0) nx[j] = s0 / c0; else miss = 1; }
     lv.set(nx); }
   for (let j = 0; j < lv.length; j++) if (lv[j] < 0) lv[j] = top;
-  return { lv, gw, gh };
+  const ps = []; for (let i = 0; i < n; i += 3) if (sat[i] < 45 && lum[i] > top * 0.55) ps.push(sat[i]); ps.sort((a, b) => a - b);
+  return { lv, gw, gh, psat: ps.length ? ps[ps.length >> 1] : 12 };   // psat: how grey the paper is (webcams tint it)
 }
 function sxPaper(d, w, h) {   // the biggest bright, grey region (paper) and how much is drawn inside it
-  const n = w * h, { lum, sat } = sxLumSat(d, n), srt = Array.from(lum).sort((a, b) => a - b), thr = Math.max(115, srt[Math.floor(n * 0.8)] * 0.82);
+  const n = w * h, { lum, sat } = sxLumSat(d, n, w, h), srt = Array.from(lum).sort((a, b) => a - b), thr = Math.max(115, srt[Math.floor(n * 0.8)] * 0.82);
   const pap = new Uint8Array(n); for (let i = 0; i < n; i++) pap[i] = lum[i] >= thr && sat[i] < 42 ? 1 : 0;
   const { lab, best, info } = sxComp(pap, w, h); if (!info) return null;
   const bw = info.x1 - info.x0 + 1, bh = info.y1 - info.y0 + 1; let ink = 0;
@@ -4756,21 +4783,22 @@ function sxGrab(box) {
 function sxCutout(src, hint) {
   const k = Math.min(1, 640 / Math.max(src.width, src.height)), w = Math.max(16, Math.round(src.width * k)), h = Math.max(16, Math.round(src.height * k)), n = w * h;
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
-  const img = x.getImageData(0, 0, w, h), d = img.data, { lum, sat } = sxLumSat(d, n);
+  const img = x.getImageData(0, 0, w, h), d = img.data, { lum, sat, tint } = sxLumSat(d, n, w, h);
   // paper is lit unevenly: compare each pixel with the bright paper near it (90th percentile per block, widened to the neighbours)
-  const B = 24, { lv, gw, gh } = sxPaperLevel(lum, sat, w, h, B), lv2 = new Float32Array(gw * gh);
+  const B = 24, { lv, gw, gh, psat } = sxPaperLevel(lum, sat, w, h, B), lv2 = new Float32Array(gw * gh), satMax = Math.min(45, psat + 20);
   for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = gx + i, Y = gy + j; if (X >= 0 && Y >= 0 && X < gw && Y < gh) m = Math.max(m, lv[Y * gw + X]); } lv2[gy * gw + gx] = m; }
   const level = new Float32Array(n);
   for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { const fx = Math.max(0, Math.min(gw - 1.001, xx / B - 0.5)), fy = Math.max(0, Math.min(gh - 1.001, y / B - 0.5)), ix = fx | 0, iy = fy | 0, ax = fx - ix, ay = fy - iy;
     const a = lv2[iy * gw + ix], b = lv2[iy * gw + Math.min(gw - 1, ix + 1)], c2 = lv2[Math.min(gh - 1, iy + 1) * gw + ix], d2 = lv2[Math.min(gh - 1, iy + 1) * gw + Math.min(gw - 1, ix + 1)];
     level[y * w + xx] = Math.max(60, (a * (1 - ax) + b * ax) * (1 - ay) + (c2 * (1 - ax) + d2 * ax) * ay); }
-  const pap = new Uint8Array(n); for (let i = 0; i < n; i++) pap[i] = lum[i] > level[i] * 0.8 && sat[i] < 45 && lum[i] > 90 ? 1 : 0;
+  const pap = new Uint8Array(n); for (let i = 0; i < n; i++) pap[i] = lum[i] > level[i] * 0.8 && sat[i] < satMax && lum[i] > 90 ? 1 : 0;
   const P = sxComp(pap, w, h); if (!P.info || P.info.n < n * 0.15) return null;
   const isP = i => P.lab[i] === P.best;
-  // background: reached from the picture's border without crossing the paper (the room, fingers holding the edge)
+  // background: reached from the picture's border without crossing the paper (the room, fingers holding the edge).
+  // Not in a photo cut to a drawn box: there all is paper, and a drawing that touches the box must not count as the room.
   const out = new Uint8Array(n), st = new Int32Array(n); let sp = 0;
   const seed = (i, m) => { if (!m[i] && !isP(i)) { m[i] = 1; st[sp++] = i; } };
-  for (let xx = 0; xx < w; xx++) { seed(xx, out); seed((h - 1) * w + xx, out); } for (let y = 0; y < h; y++) { seed(y * w, out); seed(y * w + w - 1, out); }
+  if (!src._frame) { for (let xx = 0; xx < w; xx++) { seed(xx, out); seed((h - 1) * w + xx, out); } for (let y = 0; y < h; y++) { seed(y * w, out); seed(y * w + w - 1, out); } }
   const nb = (j, f) => { const xx = j % w; if (xx > 0) f(j - 1); if (xx < w - 1) f(j + 1); if (j >= w) f(j - w); if (j < n - w) f(j + w); };
   while (sp) nb(st[--sp], i => seed(i, out));
   // what is drawn on the paper, thickened a little so small gaps in outlines close and a paper edge stays around the drawing
@@ -4783,14 +4811,15 @@ function sxCutout(src, hint) {
   const seed2 = i => { if (!gone[i] && !out[i] && !dil[i]) { gone[i] = 1; st[sp++] = i; } };
   for (let i = 0; i < n; i++) if (isP(i) && !dil[i]) { const xx = i % w, y = (i / w) | 0; if (xx === 0 || y === 0 || xx === w - 1 || y === h - 1 || out[i - 1] || out[i + 1] || out[i - w] || out[i + w]) seed2(i); }
   while (sp) nb(st[--sp], seed2);
-  const keep = new Uint8Array(n); for (let i = 0; i < n; i++) keep[i] = !out[i] && !gone[i] ? 1 : 0;
+  const keep = new Uint8Array(n); for (let i = 0; i < n; i++) keep[i] = !out[i] && !gone[i] && !(src._out && src._out(((i % w) + 0.5) / w, (((i / w) | 0) + 0.5) / h)) ? 1 : 0;
   // the most prominent piece: the one under the AI's box, otherwise the biggest
   const hb = hint && { x0: hint.x0 * w, y0: hint.y0 * h, x1: hint.x1 * w, y1: hint.y1 * h };
   const K0 = sxComp(keep, w, h, q => hb ? Math.max(0, Math.min(q.x1, hb.x1) - Math.max(q.x0, hb.x0)) * Math.max(0, Math.min(q.y1, hb.y1) - Math.max(q.y0, hb.y0)) + q.n * 1e-3 : q.n);
   if (!K0.info || K0.info.n < n * 0.01) return null;
   const { x0, y0, x1, y1 } = K0.info;
-  // paper to white, colours kept: divide by the paper's own brightness
-  for (let i = 0; i < n; i++) { const on = K0.lab[i] === K0.best, s0 = 238 / level[i]; d[i * 4] = Math.min(255, d[i * 4] * s0); d[i * 4 + 1] = Math.min(255, d[i * 4 + 1] * s0); d[i * 4 + 2] = Math.min(255, d[i * 4 + 2] * s0); d[i * 4 + 3] = on ? 255 : 0; }
+  // paper to white, colours kept: divide by the paper's own brightness and by the colour of the light (the flash makes it blue)
+  for (let i = 0; i < n; i++) { const on = K0.lab[i] === K0.best; if (!on) { d[i * 4 + 3] = 0; continue; } const s0 = 238 / level[i], tn = tint(i % w, (i / w) | 0);
+    d[i * 4] = Math.min(255, d[i * 4] * s0 / tn[0]); d[i * 4 + 1] = Math.min(255, d[i * 4 + 1] * s0 / tn[1]); d[i * 4 + 2] = Math.min(255, d[i * 4 + 2] * s0 / tn[2]); d[i * 4 + 3] = 255; }
   x.putImageData(img, 0, 0);
   const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0);
   o._map = { w, h, x0, y0 };   // photo fraction (fx, fy) → cutout pixel (fx * w - x0, fy * h - y0)
@@ -4799,43 +4828,59 @@ function sxCutout(src, hint) {
 /* a box the child drew with a marker around the drawing: find it and keep only what is inside it, so the cutout
    and the AI see the drawing and not the hands, the paper edge or the room. Returns null when there is no clear box. */
 function sxFrameBox(src) {
-  const k = Math.min(1, 360 / Math.max(src.width, src.height)), w = Math.max(32, Math.round(src.width * k)), h = Math.max(32, Math.round(src.height * k)), n = w * h;
+  const k = Math.min(1, 720 / Math.max(src.width, src.height)), w = Math.max(32, Math.round(src.width * k)), h = Math.max(32, Math.round(src.height * k)), n = w * h;
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
-  const { lum, sat } = sxLumSat(x.getImageData(0, 0, w, h).data, n);
-  // the paper's brightness near each pixel (90th percentile in 24 px blocks): lines are clearly darker or clearly coloured
-  const B = 24, { lv, gw, gh } = sxPaperLevel(lum, sat, w, h, B);
+  const { lum, sat, tint } = sxLumSat(x.getImageData(0, 0, w, h).data, n, w, h);
+  const B = 48, { lv, gw, gh, psat } = sxPaperLevel(lum, sat, w, h, B);
   const lvl = i => lv[Math.min(gh - 1, ((i / w) | 0) / B | 0) * gw + Math.min(gw - 1, (i % w) / B | 0)];
-  const ink = new Uint8Array(n); for (let i = 0; i < n; i++) { const L = lvl(i); ink[i] = lum[i] < L * 0.62 || (sat[i] > 60 && lum[i] < L * 0.95) ? 1 : 0; }
-  // close small gaps in a wobbly marker line
-  const dil = new Uint8Array(n); for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { let on = 0; for (let j = -1; j <= 1 && !on; j++) for (let i = -1; i <= 1; i++) { const X = xx + i, Y = y + j; if (X >= 0 && Y >= 0 && X < w && Y < h && ink[Y * w + X]) { on = 1; break; } } dil[y * w + xx] = on; }
-  const { lab } = sxComp(dil, w, h); let nl = 0; for (let i = 0; i < n; i++) if (lab[i] > nl) nl = lab[i];
-  const cnt = new Int32Array(nl + 1), bx0 = new Int32Array(nl + 1).fill(w), by0 = new Int32Array(nl + 1).fill(h), bx1 = new Int32Array(nl + 1), by1 = new Int32Array(nl + 1);
-  for (let i = 0; i < n; i++) { const l = lab[i]; if (!l) continue; const xx = i % w, y = (i / w) | 0; cnt[l]++; if (xx < bx0[l]) bx0[l] = xx; if (xx > bx1[l]) bx1[l] = xx; if (y < by0[l]) by0[l] = y; if (y > by1[l]) by1[l] = y; }
-  let best = null;
-  for (let l = 1; l <= nl; l++) {
-    const x0 = bx0[l], y0 = by0[l], x1 = bx1[l], y1 = by1[l], bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-    if (bw < w * 0.3 || bh < h * 0.3 || (best && bw * bh <= best.a)) continue;
-    const b = Math.max(3, Math.round(Math.min(bw, bh) * 0.09));
-    // a box: nearly all of its line lies along the four edges, and every edge is mostly drawn
-    let band = 0; const top = new Uint8Array(bw), bot = new Uint8Array(bw), lef = new Uint8Array(bh), rig = new Uint8Array(bh);
-    for (let y = y0; y <= y1; y++) for (let xx = x0; xx <= x1; xx++) { if (lab[y * w + xx] !== l) continue;
-      const t0 = y < y0 + b, b0 = y > y1 - b, l0 = xx < x0 + b, r0 = xx > x1 - b; if (t0 || b0 || l0 || r0) band++;
-      if (t0) top[xx - x0] = 1; if (b0) bot[xx - x0] = 1; if (l0) lef[y - y0] = 1; if (r0) rig[y - y0] = 1; }
-    const cov = a => a.reduce((s0, v) => s0 + v, 0) / a.length;
-    if (band / cnt[l] < 0.8 || Math.min(cov(top), cov(bot), cov(lef), cov(rig)) < 0.6) continue;
-    // and something is drawn inside it that is not the box itself
-    const ix0 = x0 + b, iy0 = y0 + b, ix1 = x1 - b, iy1 = y1 - b; let inside = 0;
-    for (let y = iy0; y <= iy1; y++) for (let xx = ix0; xx <= ix1; xx++) { const i = y * w + xx; if (ink[i] && lab[i] !== l) inside++; }
-    if (inside < (ix1 - ix0 + 1) * (iy1 - iy0 + 1) * 0.008) continue;
-    best = { l, a: bw * bh, x0, y0, x1, y1, b };
-  }
-  if (!best) return null;
-  // cut the photo to the inside of the box and paint over any part of the box line that wobbles into it
-  const { l, x0, y0, x1, y1, b } = best, m = Math.round(b * 1.1), cx0 = x0 + m, cy0 = y0 + m, cx1 = x1 - m, cy1 = y1 - m, K = 1 / k;
-  const o = document.createElement('canvas'); o.width = Math.round((cx1 - cx0 + 1) * K); o.height = Math.round((cy1 - cy0 + 1) * K);
+  // the paper (bright, the colour of the light) and the lines on it (pencil, crayon or marker)
+  const pap = new Uint8Array(n), ink = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const L = lvl(i); pap[i] = lum[i] > L * 0.78 && sat[i] < psat + 22 ? 1 : 0; ink[i] = lum[i] < L * 0.72 || (sat[i] > psat + 22 && lum[i] < L * 0.97) ? 1 : 0; }
+  const PC = sxComp(pap, w, h); if (!PC.info || PC.info.n < n * 0.15) return null;
+  const { x0: px0, y0: py0, x1: px1, y1: py1 } = PC.info, pw = px1 - px0 + 1, ph = py1 - py0 + 1;
+  // one side of the box: in every column (or row) the thin dark lines with paper on both sides (a camera often sees a coloured
+  // pencil line only 10% darker than the paper), then the straight line (a little tilt is fine) that most columns agree on.
+  // The innermost such line wins: the paper's own edge and the room are further out.
+  const maxRun = Math.max(4, Math.round(Math.min(pw, ph) * 0.02)), gap = maxRun + 4, q = new Float32Array(n);
+  for (let i = 0; i < n; i++) q[i] = lum[i] - sat[i];   // a coloured line counts as dark too
+  const side = (len, deep, at) => {   // at(u, v): pixel index, u along the side, v inwards from the paper's edge
+    const pts = [], u0 = Math.round(len * 0.08), u1 = Math.round(len * 0.92), qa = new Float32Array(deep + gap * 2);
+    for (let u = u0; u <= u1; u++) { for (let v = 0; v < qa.length; v++) qa[v] = q[at(u, v - gap)];
+      let run = -1, low = 0;
+      for (let v = gap; v < deep + gap; v++) { let a = 0, b = 0; for (let d = 2; d <= gap; d++) { a = Math.max(a, qa[v - d]); b = Math.max(b, qa[v + d]); }
+        const ok = Math.min(a, b) > lvl(at(u, v - gap)) * 0.6 && qa[v] < Math.min(a, b) * 0.92;
+        if (ok) { if (run < 0 || qa[v] < low) { if (run < 0) run = v; low = qa[v]; } }
+        else if (run >= 0) { if (v - run <= maxRun) pts.push(u, (run + v - 1) / 2 - gap); run = -1; } } }
+    const cols = u1 - u0 + 1, um = (u0 + u1) / 2; let best = null;
+    for (let sl = -0.1; sl <= 0.1001; sl += 0.005) { const hist = new Map();
+      for (let q = 0; q < pts.length; q += 2) { const b = Math.round((pts[q + 1] - sl * (pts[q] - um)) / 3); let set = hist.get(b); if (!set) hist.set(b, set = new Set()); set.add(pts[q]); }
+      for (const b of hist.keys()) { const cov = new Set([...(hist.get(b - 1) || []), ...hist.get(b), ...(hist.get(b + 1) || [])]).size / cols;
+        if (cov >= 0.5 && (!best || b * 3 > best.v + 4 || (Math.abs(b * 3 - best.v) <= 4 && cov > best.cov))) best = { sl, v: b * 3, cov, um }; } }
+    return best; };
+  const W1 = Math.round(pw * 0.4), H1 = Math.round(ph * 0.4);
+  const cy = v => Math.max(0, Math.min(h - 1, v)), cxx = v => Math.max(0, Math.min(w - 1, v));
+  const T = side(pw, H1, (u, v) => cy(py0 + v) * w + px0 + u), Bt = side(pw, H1, (u, v) => cy(py1 - v) * w + px0 + u);
+  const Lf = side(ph, W1, (u, v) => (py0 + u) * w + cxx(px0 + v)), R = side(ph, W1, (u, v) => (py0 + u) * w + cxx(px1 - v));
+  if (!T || !Bt || !Lf || !R) return null;
+  // where each line is (in picture pixels) along the side
+  const yT = xx => py0 + T.v + T.sl * (xx - px0 - T.um), yB = xx => py1 - (Bt.v + Bt.sl * (xx - px0 - Bt.um));
+  const xL = yy => px0 + Lf.v + Lf.sl * (yy - py0 - Lf.um), xR = yy => px1 - (R.v + R.sl * (yy - py0 - R.um));
+  const m = maxRun + 2, cl = v => Math.max(0, Math.round(v)), cx0 = cl(Math.min(xL(py0), xL(py1))), cx1 = Math.min(w - 1, Math.round(Math.max(xR(py0), xR(py1))));
+  const cy0 = cl(Math.min(yT(px0), yT(px1))), cy1 = Math.min(h - 1, Math.round(Math.max(yB(px0), yB(px1))));
+  if (cx1 - cx0 < pw * 0.3 || cy1 - cy0 < ph * 0.3) return null;
+  const nearLine = (xx, y) => y < yT(xx) + m || y > yB(xx) - m || xx < xL(y) + m || xx > xR(y) - m;   // on the box line or outside it
+  let inside = 0; for (let y = cy0; y <= cy1; y++) for (let xx = cx0; xx <= cx1; xx++) if (ink[y * w + xx] && !nearLine(xx, y)) inside++;
+  if (inside < (cx1 - cx0) * (cy1 - cy0) * 0.008) return null;   // an empty box: nothing drawn inside it
+  // cut the photo to the box (a tilted box keeps all of its inside) and paint the box line and what is outside it with the paper's colour
+  const K = 1 / k, o = document.createElement('canvas'); o.width = Math.round((cx1 - cx0 + 1) * K); o.height = Math.round((cy1 - cy0 + 1) * K);
   const ox = o.getContext('2d'); ox.drawImage(src, -cx0 * K, -cy0 * K);
-  for (let y = cy0; y <= cy1; y++) for (let xx = cx0; xx <= cx1; xx++) { const i = y * w + xx; if (lab[i] !== l) continue; const L = Math.round(lvl(i)); ox.fillStyle = `rgb(${L},${L},${L})`; ox.fillRect((xx - cx0 - 1) * K, (y - cy0 - 1) * K, 3 * K, 3 * K); }
+  const pc = (x9, y9) => {   // the paper's own colour inside the box near there: its brightness and the colour of the light (smooth, so the drawing does not leak in)
+    const e = m * 3, xx = Math.max(0, Math.min(w - 1, Math.round(Math.max(xL(y9) + e, Math.min(xR(y9) - e, x9))))), y = Math.max(0, Math.min(h - 1, Math.round(Math.max(yT(x9) + e, Math.min(yB(x9) - e, y9)))));
+    const L = lvl(y * w + xx), tn = tint(xx, y); return `rgb(${Math.min(255, L * tn[0]) | 0},${Math.min(255, L * tn[1]) | 0},${Math.min(255, L * tn[2]) | 0})`; };
+  for (let y = cy0; y <= cy1; y++) for (let xx = cx0; xx <= cx1; xx++) { if (!nearLine(xx, y)) continue;
+    ox.fillStyle = pc(xx, y); ox.fillRect((xx - cx0 - 0.5) * K, (y - cy0 - 0.5) * K, 2 * K, 2 * K); }
   o._frame = { x0: cx0 / w, y0: cy0 / h, x1: (cx1 + 1) / w, y1: (cy1 + 1) / h };
+  o._out = (fx, fy) => nearLine(cx0 + fx * (cx1 - cx0 + 1), cy0 + fy * (cy1 - cy0 + 1));   // on the box line or outside the box (for the cutout)
   return o;
 }
 /* when the AI does not work, say so clearly: an orange banner says what failed, why, and what the game does in its place */
@@ -4870,6 +4915,7 @@ function drawSxAiWarn() { const G0 = game; if (!G0 || G0.kind !== 'storyx' || sc
   const top = G0.phase === 'review', a = Math.min(1, G0.aiWarn.t), fs = top ? Math.max(14, 26 * F) : Math.max(15, 30 * F), h = fs * 2, maxW = W * 0.9; g.font = `800 ${fs}px system-ui,sans-serif`;
   const w = Math.min(maxW, g.measureText(G0.aiWarn.s).width + fs * 2), y = top ? Math.max(4, 6 * F) : H - h - Math.max(70, 110 * F);   // on the review screen: at the top, clear of the buttons
   g.globalAlpha = a; g.fillStyle = 'rgba(230,81,0,.94)'; rr(W / 2 - w / 2, y, w, h, h / 2); fitTxt(G0.aiWarn.s, W / 2, y + h / 2 + 1, fs, w - fs * 1.2, '#fff', 800); g.globalAlpha = 1; }
+const sxCutOK = c => !!c && !!c._map && c.width * c.height >= c._map.w * c._map.h * 0.03 && Math.max(c.width / c.height, c.height / c.width) <= 5;
 /* the work after the photo: the AI names the drawing and finds it (if an adult allowed it), then the device cuts it out */
 function sxStartJob(G0) {
   const J = G0.job = { stage: 0, done: false, res: null, err: null, model: sxImgOn() ? ai().img : '', ctl: new AbortController() };
@@ -4884,11 +4930,15 @@ function sxStartJob(G0) {
       const ai = await askP;
       if (ai && !ai.found) { J.ctl.abort(); throw new Error('noart'); }
       J.stage = 2; const full = await cutP; let cut = null;
-      if (full) { try { cut = sxFromAICut(full, shot, ai && ai.box); } catch (e) { console.warn('StoryX: AI cutout rejected, cutting out on the device', e); J.cutErr = e.message; } }
+      let loose = null;
+      if (full) { try { cut = sxFromAICut(full, shot, ai && ai.box, true); } catch (e) { console.warn('StoryX: AI cutout did not pass the checks', e); J.cutErr = e.message; try { loose = sxFromAICut(full, shot, ai && ai.box, false); } catch (e2) { /* nothing usable */ } } }
       J.by = cut ? J.model : 'device';
-      if (!cut) cut = sxCutout(shot, ai && ai.box); if (!cut) throw new Error('nocut');
+      if (!cut) { const dev = sxCutout(shot, ai && ai.box);
+        if (sxCutOK(dev)) cut = dev;
+        else if (loose) { cut = loose; J.by = J.model; J.redrawn = true; J.cutErr = ''; }   // the device could not do it: the AI's own (maybe redrawn) cutout is better than nothing
+        else throw new Error('nocut'); }
       let pup = null; try { pup = sxPuppet(cut, ai ? sxRigHint(ai.rig, cut._map) : null); } catch (e) { console.warn('StoryX: no puppet parts', e); }
-      J.res = { cv: cut, by: J.by, framed: J.framed, cutErr: J.cutErr || '', askErr: J.askErr || '', pup, face: ai && ai.facing === 'left' ? -1 : 1, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
+      J.res = { cv: cut, by: J.by, redrawn: !!J.redrawn, framed: J.framed, cutErr: J.cutErr || '', askErr: J.askErr || '', pup, face: ai && ai.facing === 'left' ? -1 : 1, label: ai ? ai.label : '', label_lt: ai ? ai.label_lt : '', move: ai ? ai.move : 'still', sure: ai ? ai.sure : 0, ai: !!ai };
     } catch (e) { J.err = e.message || 'fail'; }
     if (G0.job === J) {   // not after a Cancel
       if (S.ai.storyCam && !S.ai.key) sxAiWarn(G0, 'ask', 'no key');   // the adult turned the photo AI on, but there is no key
@@ -4924,42 +4974,45 @@ async function sxAICut(shot, model, signal, ms = 90000) {
     const out = document.createElement('canvas'); out.width = shot.width; out.height = shot.height;
     const fx = img.naturalWidth / w, fy = img.naturalHeight / h;   // a different answer size is scaled back
     out.getContext('2d').drawImage(img, rx * fx, ry * fy, rw * fx, rh * fy, 0, 0, shot.width, shot.height);
+    out._ans = img.naturalWidth + 'x' + img.naturalHeight + (img.naturalWidth === w && img.naturalHeight === h ? '' : ' for ' + w + 'x' + h);   // for the console
     return out;
   } finally { clearTimeout(to); }
 }
 /* the model's picture → a cutout like sxCutout's (same _map), only if it is really a cutout of this drawing at the same place */
-function sxFromAICut(full, shot, hint) {
+function sxFromAICut(full, shot, hint, strict = true) {
   const k = Math.min(1, 640 / Math.max(full.width, full.height)), w = Math.max(16, Math.round(full.width * k)), h = Math.max(16, Math.round(full.height * k)), n = w * h;
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(full, 0, 0, w, h);
   const img = x.getImageData(0, 0, w, h), d = img.data, on = new Uint8Array(n); let cnt = 0;
   for (let i = 0; i < n; i++) if (d[i * 4 + 3] > 128) { on[i] = 1; cnt++; }
-  if (cnt < n * 0.015) throw new Error('aicut: empty'); if (cnt > n * 0.92) throw new Error('aicut: nothing removed');
+  const fail = m => { throw new Error('aicut: ' + m + (full._ans ? ' [' + full._ans + ']' : '')); };
+  if (cnt < n * 0.015) fail('empty'); if (cnt > n * 0.92) fail('nothing removed');
   // it must line up with the drawing: most of what the device sees as the drawing is also in the model's cutout
-  const dev = sxCutout(shot, hint);
-  if (dev && dev._map && dev._map.w === w && dev._map.h === h) {
+  const dev = strict ? sxCutout(shot, hint) : null;
+  if (strict && sxCutOK(dev) && dev._map.w === w && dev._map.h === h) {
     const dd = dev.getContext('2d').getImageData(0, 0, dev.width, dev.height).data, { x0, y0 } = dev._map, dm = new Uint8Array(n); let a = 0, b = 0, c = 0;
     for (let yy = 0; yy < dev.height; yy++) for (let xx = 0; xx < dev.width; xx++) if (dd[(yy * dev.width + xx) * 4 + 3] > 128) { a++; const i = (yy + y0) * w + xx + x0; dm[i] = 1; if (on[i]) b++; }
     for (let i = 0; i < n; i++) if (on[i] && dm[i]) c++;
     // the device cut is often loose (it keeps paper), so a tighter AI cut inside it is fine; a cut somewhere else is not
-    if (a > 200 && b / a < 0.45 && c / cnt < 0.8) throw new Error('aicut: does not line up (' + Math.round(b / a * 100) + '% / ' + Math.round(c / cnt * 100) + '%)');
+    if (a > 200 && b / a < 0.45 && c / cnt < 0.8) fail('does not line up (' + Math.round(b / a * 100) + '% / ' + Math.round(c / cnt * 100) + '%)');
   }
-  // and it must stay where the drawing is (the AI's box, else the device's cutout), not keep the table, hands or room
-  const zone = hint ? { x0: hint.x0 * w, y0: hint.y0 * h, x1: hint.x1 * w, y1: hint.y1 * h } : dev && dev._map ? { x0: dev._map.x0, y0: dev._map.y0, x1: dev._map.x0 + dev.width, y1: dev._map.y0 + dev.height } : null;
+  // and it must stay where the drawing is (the AI's box, else the device's cutout), not keep the table, hands or room (checked in both modes)
+  const zone = hint ? { x0: hint.x0 * w, y0: hint.y0 * h, x1: hint.x1 * w, y1: hint.y1 * h } : sxCutOK(dev) ? { x0: dev._map.x0, y0: dev._map.y0, x1: dev._map.x0 + dev.width, y1: dev._map.y0 + dev.height } : null;
   if (zone) { const mx = (zone.x1 - zone.x0) * 0.15, my = (zone.y1 - zone.y0) * 0.15; let inn = 0;
     for (let i = 0; i < n; i++) if (on[i]) { const xx = i % w, yy = (i / w) | 0; if (xx >= zone.x0 - mx && xx <= zone.x1 + mx && yy >= zone.y0 - my && yy <= zone.y1 + my) inn++; }
-    if (inn / cnt < 0.65) throw new Error('aicut: outside the drawing (' + Math.round(inn / cnt * 100) + '%)'); }
-  // it must not be redrawn: the dark lines of the answer are dark lines in the photo too (2 px of slack)
-  { const pc = document.createElement('canvas'); pc.width = w; pc.height = h; const px = pc.getContext('2d', { willReadFrequently: true }); px.drawImage(shot, 0, 0, w, h);
+    if (inn / cnt < 0.65) fail('outside the drawing (' + Math.round(inn / cnt * 100) + '%)'); }
+  // it must not be redrawn: the dark lines of the answer are dark lines in the photo too (4 px of slack; a camera photo is soft and
+  // its lines are only 20% darker than the paper, where the model's are black)
+  if (strict) { const pc = document.createElement('canvas'); pc.width = w; pc.height = h; const px = pc.getContext('2d', { willReadFrequently: true }); px.drawImage(shot, 0, 0, w, h);
     const pd = px.getImageData(0, 0, w, h).data, L = (q, i) => 0.3 * q[i] + 0.59 * q[i + 1] + 0.11 * q[i + 2];
-    let pl = 0; for (let i = 0; i < n; i += 7) pl += L(pd, i * 4); pl /= Math.ceil(n / 7);           // the photo's mean brightness: dark = clearly darker than that
-    const pk = new Uint8Array(n); for (let i = 0; i < n; i++) if (L(pd, i * 4) < pl * 0.6) pk[i] = 1;
+    const { lum: pL, sat: pS } = sxLumSat(pd, n, w, h), { lv, gw, gh } = sxPaperLevel(pL, pS, w, h, 24);   // dark = clearly darker than the paper near it
+    const pk = new Uint8Array(n); for (let i = 0; i < n; i++) if (pL[i] < lv[Math.min(gh - 1, ((i / w) | 0) / 24 | 0) * gw + Math.min(gw - 1, (i % w) / 24 | 0)] * 0.8) pk[i] = 1;
     let ink = 0, hit = 0;
-    for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const i = y * w + x; if (!on[i] || L(d, i * 4) > 80) continue; ink++;
-      let f = 0; for (let dy = -2; dy <= 2 && !f; dy++) for (let dx = -2; dx <= 2; dx++) if (pk[i + dy * w + dx]) { f = 1; break; } hit += f; }
-    if (ink > 150 && hit / ink < 0.5) throw new Error('aicut: redrawn (' + Math.round(hit / ink * 100) + '% of the lines match)'); }
+    for (let y = 4; y < h - 4; y++) for (let x = 4; x < w - 4; x++) { const i = y * w + x; if (!on[i] || L(d, i * 4) > 80) continue; ink++;
+      let f = 0; for (let dy = -4; dy <= 4 && !f; dy++) for (let dx = -4; dx <= 4; dx++) if (pk[i + dy * w + dx]) { f = 1; break; } hit += f; }
+    if (ink > 150 && hit / ink < 0.5) fail('redrawn (' + Math.round(hit / ink * 100) + '% of the lines match)'); }
   const hb = hint && { x0: hint.x0 * w, y0: hint.y0 * h, x1: hint.x1 * w, y1: hint.y1 * h };
   const K0 = sxComp(on, w, h, q => hb ? Math.max(0, Math.min(q.x1, hb.x1) - Math.max(q.x0, hb.x0)) * Math.max(0, Math.min(q.y1, hb.y1) - Math.max(q.y0, hb.y0)) + q.n * 1e-3 : q.n);
-  if (!K0.info || K0.info.n < n * 0.01) throw new Error('aicut: no main piece');
+  if (!K0.info || K0.info.n < n * 0.01) fail('no main piece');
   for (let i = 0; i < n; i++) if (on[i] && K0.lab[i] !== K0.best) d[i * 4 + 3] = 0;   // specks the model left behind
   x.putImageData(img, 0, 0);
   const { x0, y0, x1, y1 } = K0.info, o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0);
@@ -5043,7 +5096,7 @@ function sxDrawReview(G0, now) {
   fitTxt('✨ ' + (name ? name.charAt(0).toUpperCase() + name.slice(1) + '!' : t('sxYours')), W / 2, H * 0.09, 56 * F, W * 0.9, '#ffeb3b', 900);
   const pv = L.prev; sxMiniStage(pv, R0.move, 26 * F); g.save(); g.globalAlpha = k; sxActOut(cv, R0.move, pv, now, true, R0.res.pup, R0.res.face); g.restore();
   g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4 * F; g.beginPath(); g.roundRect(pv.x, pv.y, pv.w, pv.h, 26 * F); g.stroke();
-  { const by0 = R0.res.by, aiBad = !!(R0.res.cutErr || R0.res.askErr), lab0 = (R0.res.framed ? '🔲 ' : '') + (by0 && by0 !== 'device' ? '✂️ AI: ' + by0 : '✂️ ' + (lt ? 'Iškirpta įrenginyje' : 'Cut out on this device') + (aiBad ? ' · ⚠️ AI: ' + sxAiReason(R0.res.cutErr || R0.res.askErr) : ''));
+  { const by0 = R0.res.by, aiBad = !!(R0.res.cutErr || R0.res.askErr), lab0 = (R0.res.framed ? '🔲 ' : '') + (by0 && by0 !== 'device' ? '✂️ AI: ' + by0 + (R0.res.redrawn ? (lt ? ' · perpiešta' : ' · redrawn') : '') : '✂️ ' + (lt ? 'Iškirpta įrenginyje' : 'Cut out on this device') + (aiBad ? ' · ⚠️ AI: ' + sxAiReason(R0.res.cutErr || R0.res.askErr) : ''));
     g.font = `800 ${20 * F}px system-ui,sans-serif`; const cw0 = Math.min(pv.w - 24 * F, g.measureText(lab0).width + 28 * F);
     g.fillStyle = aiBad ? 'rgba(230,81,0,.94)' : by0 && by0 !== 'device' ? 'rgba(124,77,255,.92)' : 'rgba(0,0,0,.55)'; rr(pv.x + 12 * F, pv.y + 12 * F, cw0, 34 * F, 17 * F);
     fitTxt(lab0, pv.x + 12 * F + cw0 / 2, pv.y + 29 * F, 20 * F, cw0 - 20 * F, '#fff', 800); }
