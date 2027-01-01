@@ -10,7 +10,7 @@
 
 ![Game menu with floating 3D islands](assets/screens/menu.png)
 
-▶ **The games have a short how-to-play video for kids** (with captions) right on their cards on the [game site](https://gadominas.github.io/WallRunner/#games). The newest game, Banana Guard, does not have its video yet.
+▶ **Every game has a short how-to-play video for kids** (with captions) right on its card on the [game site](https://gadominas.github.io/WallRunner/#games).
 
 | | |
 |---|---|

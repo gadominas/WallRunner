@@ -1859,7 +1859,7 @@ function gdBonk(G, o) {
   const K = GD_KIND[o.kind], word = gdSay(o.kind) !== o.kind ? gdSay(o.kind) : gdSay('bonk');
   if (o.kind === 'pie') G.pieT = 2.6; else if (K.hat) G.hat = { kind: o.kind, t: 4 }; else if (o.kind === 'melon') G.mush = Math.min(1, G.mush + 0.3); else G.mush = Math.min(1, G.mush + (o.kind === 'giant' ? 1 : 0.5));
   gdFloat(G, G.mx, GD_MY - 160, word, '#ff9b78'); gdSfx.bonk(); (gdHitSnd[o.kind] || SFX.splat)();
-  G.ch.laugh = 1.5; gdFloat(G, G.ch.x, gdChY() - 60, gdSay('laugh'), '#fff59d', 1.2); setTimeout(gdSfx.laugh, 250);
+  G.ch.laugh = 1.5; gdFloat(G, G.ch.x + (G.ch.x > 900 ? -130 : 130), gdChY(), gdSay('laugh'), '#fff59d', 1.2);   // beside the cheeky monkey, clear of the time bar setTimeout(gdSfx.laugh, 250);
   if (G.bonks === 1 || o.kind === 'pie' || K.hat || G.bonks % 4 === 0) aiEvent(o.kind === 'pie' ? 'a cream pie splatted right in the monkey\'s face – pie face!' : K.hat ? 'a ' + o.kind + ' landed on the monkey\'s head and is sitting there like a silly hat' : 'a ' + o.kind + ' bonked the monkey on the head', 2);
 }
 function gdEvent(G) {   // a chaos moment every ~14 s

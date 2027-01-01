@@ -372,7 +372,10 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 
   <div class="grid" id="grid">
     <article class="card featured reveal" style="--c:#f6cb65" data-tags="catch gediminas">
-      <div class="shot"><img src="assets/screens/guard.png" alt="Banana Guard: a furry painted monkey in a misty jungle punches a falling banana" loading="lazy"></div><span class="badge">🍌</span>
+      <div class="shot vid" id="guard-card-video"><video playsinline preload="none" poster="assets/video/banana-guard-demo-poster.jpg" aria-label="Banana Guard video: how to play">
+        <source src="assets/video/banana-guard-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/video/banana-guard-demo.en.vtt" srclang="en" label="English">
+      </video><button class="bigplay" type="button" aria-label="Play the Banana Guard video">▶</button><span class="vlen">▶ 1:41 video</span></div><span class="badge">🍌</span>
       <div class="body"><div class="meta"><span class="new">NEW</span><span class="tag">Punch · 1 player</span><span class="by">✏️ by Gediminas</span></div><h3>Banana Guard</h3>
         <p>A cheeky monkey up in a misty painted jungle throws things at a big furry monkey’s head: bananas, <b>hairy coconuts, cream pies, smelly boots, rubber chickens, fish, rubber ducks</b>, watermelons and banana bunches. The monkey’s arms copy <b>your arms</b> — punch everything away before it goes <b>BONK!</b> One flying thing can knock another for a double. A bonk is only silly: <b>pie face</b>, a duck sitting on the head like a hat, and the cheeky monkey laughs. Then come the chaos moments: banana rain, wind, a <b>giant banana</b> that needs five punches. Every leaf, hair and pie is painted by code.</p>
         <ul class="moves"><li>👊 <b>Punch</b> with both arms</li><li>↔️ <b>Step</b> to move the monkey</li><li>🥧 <b>Dodge</b> the pie face</li></ul>
