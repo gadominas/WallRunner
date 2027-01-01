@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wall Runner – play with your whole body</title>
-<meta name="description" content="Twelve games for kids, controlled by body movement through a phone or laptop camera. Runs in the browser, no controller, no install.">
+<meta name="description" content="Thirteen games for kids, controlled by body movement through a phone or laptop camera. Runs in the browser, no controller, no install.">
 <meta property="og:title" content="Wall Runner – play with your whole body">
-<meta property="og:description" content="Twelve games for kids, controlled by body movement through a phone or laptop camera. No controller, no install.">
+<meta property="og:description" content="Thirteen games for kids, controlled by body movement through a phone or laptop camera. No controller, no install.">
 <meta property="og:image" content="https://gadominas.github.io/WallRunner/assets/screens/title.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -183,11 +183,12 @@ h2 .em { display: inline-block; animation: wiggle 2.6s ease-in-out infinite; }
 @keyframes nudge { 0%, 100% { margin-left: -29px; } 30% { margin-left: -59px; } 65% { margin-left: 1px; } }
 .ux-what { margin: 14px 2px 0; color: var(--mute); font-size: 15.5px; min-height: 2.6em; }
 .ux-what b { color: #fff; }
-.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: 30px; }
 .lv { background: linear-gradient(160deg, var(--card2), var(--card)); border-radius: var(--r); padding: 22px; transition: transform .25s; }
 .lv:hover { transform: translateY(-6px); }
 .lv .ic { font-size: 36px; } .lv h3 { font-size: 21px; margin: 6px 0; } .lv p { color: var(--mute); font-size: 15px; }
 .lv.ultra { box-shadow: inset 0 0 0 2px var(--sun), 0 0 40px rgba(255,210,63,.18); }
+@media (max-width: 1180px) { .levels { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px) { .levels { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .ux-pick { flex-wrap: nowrap; overflow-x: auto; margin: -14px -18px 18px; padding: 4px 18px 10px; scrollbar-width: none; } .ux-pick button { flex: none; } }
 @media (max-width: 520px) { .levels { grid-template-columns: 1fr; } .cmp .knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; font-size: 18px; } .cmp .lab { font-size: 13px; top: 10px; } }
@@ -335,9 +336,9 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 <header class="hero"><div class="wrap">
   <div>
     <h1 class="title">WALL RUNNER<span class="sub1">Your kid is the controller.</span></h1>
-    <p class="lead">Twelve games played with the whole body: step, jump, raise your hands, stand on one leg, even count with your fingers. Play on a phone or a laptop with a front camera, or project it onto a wall. Nothing to install.</p>
+    <p class="lead">Thirteen games played with the whole body: step, jump, raise your hands, stand on one leg, even count with your fingers. Play on a phone or a laptop with a front camera, or project it onto a wall. Nothing to install.</p>
     <div class="cta"><a class="btn pulse" href="play/">▶ Play now</a><a class="btn ghost" href="#games">See the games</a></div>
-    <div class="chips"><span class="chip" style="--i:0">🎮 12 games</span><span class="chip" style="--i:1">👫 2 players</span><span class="chip" style="--i:2">✨ 2D · 3D · Ultra</span><span class="chip" style="--i:3">📱 works on phones</span><span class="chip" style="--i:4">🤖 AI commentator</span><span class="chip" style="--i:5">🎼 AI melodies</span><span class="chip" style="--i:6">🇱🇹 / 🇬🇧</span></div>
+    <div class="chips"><span class="chip" style="--i:0">🎮 13 games</span><span class="chip" style="--i:1">👫 2 players</span><span class="chip" style="--i:2">✨ 2D · 3D · Ultra</span><span class="chip" style="--i:3">📱 works on phones</span><span class="chip" style="--i:4">🤖 AI commentator</span><span class="chip" style="--i:5">🎼 AI melodies</span><span class="chip" style="--i:6">🇱🇹 / 🇬🇧</span></div>
   </div>
   <div class="tv">
     <span class="floaty" style="left:-26px;top:-34px;--t:5s;--a:-10deg">🔥</span>
@@ -363,20 +364,28 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 </div></section>
 
 <section id="games"><div class="wrap">
-  <h2 class="reveal">Twelve games <span class="em">🎮</span></h2>
+  <h2 class="reveal">Thirteen games <span class="em">🎮</span></h2>
   <p class="sub reveal">Each game uses different moves, so a session becomes a proper workout without anybody noticing. Newest first — and every game shows who made it.</p>
   <div class="filters reveal" id="filters">
-    <button class="on" data-f="all">✨ All</button><button data-f="balance">🧘 Balance</button><button data-f="catch">🧺 Catch</button><button data-f="move">🏃 Run &amp; jump</button><button data-f="music">🎵 Music</button><button data-f="count">🔢 Counting</button><button data-f="draw">🖍️ Drawing</button><button data-f="two">👫 2 players</button><button data-f="ieva">✏️ by Ieva</button><button data-f="gediminas">✏️ by Gediminas</button><button data-f="pavel">✏️ by Pavel</button>
+    <button class="on" data-f="all">✨ All</button><button data-f="balance">🧘 Balance</button><button data-f="catch">🧺 Catch &amp; punch</button><button data-f="move">🏃 Run &amp; jump</button><button data-f="music">🎵 Music</button><button data-f="count">🔢 Counting</button><button data-f="draw">🖍️ Drawing</button><button data-f="two">👫 2 players</button><button data-f="ieva">✏️ by Ieva</button><button data-f="gediminas">✏️ by Gediminas</button><button data-f="pavel">✏️ by Pavel</button>
   </div>
 
   <div class="grid" id="grid">
+    <article class="card featured reveal" style="--c:#f6cb65" data-tags="catch gediminas">
+      <div class="shot"><img src="assets/screens/guard.png" alt="Banana Guard: a furry painted monkey in a misty jungle punches a falling banana" loading="lazy"></div><span class="badge">🍌</span>
+      <div class="body"><div class="meta"><span class="new">NEW</span><span class="tag">Punch · 1 player</span><span class="by">✏️ by Gediminas</span></div><h3>Banana Guard</h3>
+        <p>A cheeky monkey up in a misty painted jungle throws things at a big furry monkey’s head: bananas, <b>hairy coconuts, cream pies, smelly boots, rubber chickens, fish, rubber ducks</b>, watermelons and banana bunches. The monkey’s arms copy <b>your arms</b> — punch everything away before it goes <b>BONK!</b> One flying thing can knock another for a double. A bonk is only silly: <b>pie face</b>, a duck sitting on the head like a hat, and the cheeky monkey laughs. Then come the chaos moments: banana rain, wind, a <b>giant banana</b> that needs five punches. Every leaf, hair and pie is painted by code.</p>
+        <ul class="moves"><li>👊 <b>Punch</b> with both arms</li><li>↔️ <b>Step</b> to move the monkey</li><li>🥧 <b>Dodge</b> the pie face</li></ul>
+        <div class="facts"><div><b>10</b><span>silly things to punch</span></div><div><b>4</b><span>chaos moments</span></div><div><b>0</b><span>lives to lose</span></div><div><b>🎨</b><span>painted by code</span></div></div></div>
+    </article>
+
     <article class="card featured reveal" style="--c:#b39ddb" data-tags="draw gediminas">
       <div class="shot vid" id="storyx-card-video"><video playsinline preload="none" poster="assets/video/storyx-promo-poster.jpg" aria-label="StoryX video: children's drawings come alive and tell a story">
         <source src="assets/video/storyx-promo.mp4" type="video/mp4">
         <track kind="captions" src="assets/video/storyx-promo.en.vtt" srclang="en" label="English">
       </video><button class="bigplay" type="button" aria-label="Play the StoryX video">▶</button><span class="vlen">▶ 2:04 video</span></div><span class="badge">🖍️</span>
       <div class="body">
-        <div class="meta"><span class="new">NEW</span><span class="tag">Drawing · 1 player</span><span class="by">✏️ by Gediminas</span></div>
+        <div class="meta"><span class="tag">Drawing · 1 player</span><span class="by">✏️ by Gediminas</span></div>
         <h3>StoryX</h3>
         <p>Your own drawings walk into a 3D world! Pick one of <b>seven scenes</b> (castle, ocean, forest, farm, space, snowland or city), then show an <b>open hand</b> close to the camera for 3 seconds: the whole scene <b>freezes</b>, and you get 5 seconds to hold your drawing in the frame. Snap! The game cuts out the drawing and turns it into a puppet: <b>wheels turn, legs walk, wings flap</b>. Five little cards show it standing still, rolling, walking, flying and swimming: hold your pointer on a card to choose. Then your character meets a friend and they <b>talk to each other</b> in speech bubbles. Point at any drawing, raise your other hand to pick it up, carry it and put it next to a friend for a new chat. No points, no time limit — just your story. <a href="#storyx-card-video" data-play="storyx-card-video" style="color:var(--sun);font-weight:800">▶ Watch the video</a></p>
         <div class="facts"><div><b>7</b><span>scenes 🏰🌊🚀</span></div><div><b>5</b><span>ways to move</span></div><div><b>12</b><span>drawings at a time</span></div><div><b>🙌</b><span>hands only</span></div></div>
@@ -626,6 +635,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
   <p class="ux-what reveal" id="uxWhat"></p>
   <div class="levels">
     <div class="lv reveal"><div class="ic">🧩</div><h3>2D</h3><p>Flat, light and fast. Phones start here, so the battery lasts and nothing heavy is downloaded.</p></div>
+    <div class="lv reveal" style="--dl:.05s"><div class="ic">🎨</div><h3>Painted (test)</h3><p>Each game keeps its 2D picture, with painted light on top: warm sun rays, a soft vignette, brush-stroke grain and floating dust. On a computer the menu stays 3D; on a phone it becomes a painted jungle.</p></div>
     <div class="lv reveal" style="--dl:.1s"><div class="ic">🎲</div><h3>Good 3D</h3><p>Real 3D worlds with shadows and reflections. The default on laptops.</p></div>
     <div class="lv ultra reveal" style="--dl:.2s"><div class="ic">✨</div><h3>Ultra</h3><p>Photo textures, real skies and room light, soft 4K shadows, ambient occlusion and a gentle glow. Its assets load only when Ultra is switched on.</p></div>
     <div class="lv reveal" style="--dl:.3s"><div class="ic">🤖</div><h3>Auto</h3><p>Measures the frame rate and picks the best level your computer keeps smooth. Pick one yourself in ⚙ settings to stop it.</p></div>

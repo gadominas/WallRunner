@@ -45,7 +45,8 @@ framework, bundler, or server requirement for a routine feature or fix.
 - Use frame delta time for simulation and gesture holds. Preserve the frame-time
   cap and existing smoothing/debouncing so slower devices and pose jitter do not
   cause repeated actions or large simulation jumps.
-- Load expensive features only when needed: three.js for non-2D graphics, Ultra
+- Load expensive features only when needed: three.js for Good 3D and Ultra, and for the
+  3D menu only in Painted on a computer (`menu3D()`; not on phones or in 2D), Ultra
   assets for Ultra, and hand tracking for Music Stage, How Many? and StoryX (its open-hand photo trigger). Asset/model failures must
   leave a usable fallback wherever the current implementation provides one.
 - Sound effects and music are synthesized with Web Audio. Preserve separate sound,
@@ -124,10 +125,11 @@ framework, bundler, or server requirement for a routine feature or fix.
 
 Keep the current newest-first order and credits consistent across menu, website,
 and documentation. The menu always opens on the newest game (`GAMES[0]`, currently
-StoryX).
+Banana Guard).
 
 | ID | Game | Core interaction / exception | Author |
 | --- | --- | --- | --- |
+| `guard` | Banana Guard | A cheeky monkey in the trees throws things in arcs at a painted monkey's head (`GD_KIND`: banana, golden, coconut, pie, boot, rubber chicken, fish, rubber duck, watermelon 2 punches, bunch that splits into 3 falling bananas); the monkey's arms copy the child's arms (wrists relative to shoulders, scaled by torso, clamped to reach), stepping moves it; swept hit test, a punched thing knocks others (double), golden +5, combo every 5; a bonk is playful (pie face, a hat on the head, squashed banana, the cheeky monkey laughs; no lives) and the timed round goes on; chaos moments about every 14 s (banana rain, wind, giant banana with 5 punches, bunch shower); a faster wave every 20 s; one painted renderer in every graphics mode (`guardArt()` paints the jungle, fur and bananas once, during the splash, in a 1280×720 game space that `gdK()` scales to the screen); K mode: ←/→ move, Q/E punch the nearest banana on that side, mouse/finger moves the fist on its side; state and helpers use the `gd`/`guard` prefix | Gediminas |
 | `storyx` | StoryX | Open playground (no score, no timer): scene-selection step (castle, ocean, forest, farm, space, snowland, city; the five newer ones share the `look` data drawer in 2D and 3D); open hand (5 fingers) close to the camera for 3 s → freeze (ice overlay, nothing moves) → 5 s framing screen (or the touch 📸 button → framing screen; jumps and a paper in view do not start it) → white screen flash (~1 s, `drawSxLight()`; torch if the camera has one; the sharpest of 4 frames is kept) → photo, or (after one 4 s extension) no photo when no drawing was seen at the end — a body hidden for 0.7 s counts as a drawing held up; no tracking-loss pause, exit pose or ⏸ during the photo steps and for 4 s after; ✕ Cancel chip or Esc (`sxCancel()`) stops freeze/framing/processing → cutout by the chosen OpenAI image model when the photo opt-in is on (checked against the drawing's place, otherwise or on failure the device cutout; when the device cutout also fails, the unchecked AI result still inside the AI's box, labelled "redrawn"), with a label on the review screen; device cutout (paper removed, colour of the light corrected locally by `sxLumSat()`) otherwise; a box the child draws (marker or coloured pencil, may touch the drawing) around the drawing is found on the device (`sxFrameBox()`), and the photo is cut to its inside before the AI and the cutout (🔲 on the review screen); review with five movement cards (still/roll/walk/fly/swim) and Use/Try again, chosen by a 2 s pointer hover; one hand points, raising the other picks up / puts down; puppets: the drawing is split into parts (wheels, legs, arms, head, wings, tail, crown) that animate by distance moved or time; the AI only suggests parts inside the opt-in photo request and every hint is snapped to the pixels or dropped, a local detector finds wheels and legs, and no confident parts means whole-drawing motion (`D` shows the parts); a new drawing (or one put down next to another) starts a short story: narrator banner, speech bubbles and a connection line between two characters, AI-written or built-in (LT/EN); cap of 12 drawings; K mode: mouse plus `I` to load a picture file; state, helpers and text keys use the `sx` prefix (`STORY` is the splash photos) | Gediminas |
 | `flight` | Mega Flight Simulator | Stork or bumblebee. Stork: flap arms to climb, lean to turn and change speed, arms in to dive, lift a leg to land by frogs/fish; world-selection step; 17 worlds unlocked by XP (`P.flightXP`), generated landscape per flight; bumblebee hovers, flaps forward, squats to pollinate, jumps to take off, with Nectar or Race (ten bees, rings) modes; exit via Menu button or `Esc` (no exit pose) | Pavel |
 | `zoo` | How Many? | Count the parading animals and show the number with fingers (hand tracking); 1 player vs. Professor Owl or 2 players race; 🖐/`D` hand debug window | Gediminas |
@@ -148,8 +150,11 @@ Ieva's notebook story and image when editing Tears & Embers presentation.
 
 ## Graphics, mobile, and privacy
 
-- Support Auto, 2D, Good 3D, and Ultra. Respect an explicit graphics choice;
-  automatic adjustments are for Auto. Keep the FPS warm-up and safeguards against
+- Support Auto, 2D, Painted (a test), Good 3D, and Ultra. Respect an explicit graphics choice;
+  automatic adjustments are for Auto, and Auto never picks Painted. Painted draws the games
+  in 2D (`gfxFlat()`), but on a computer the game menu stays the 3D islands (`menu3D()`);
+  it draws `paintLayer()` over the other games' 2D pictures, the menus and the splashes,
+  and `paintMenuBg()` behind the 2D menu cards (phones, or when three.js fails). Keep the FPS warm-up and safeguards against
   oscillating quality levels.
 - Phones/tablets use a swipe strip of game cards: swipe (or tap a side card or a dot)
   to select, tap the middle card or ▶ Play to play. They
@@ -164,7 +169,8 @@ Ieva's notebook story and image when editing Tears & Embers presentation.
   opens the AI panel at its guide card (`openAI(true)`, recommended models button).
   `?mobile=1` and `?mobile=0` force the layout for checking it.
 - How Many?, Tears & Embers, Coop Chaos, and Pac-Maze remain flat 2D games; Ultra adds photo
-  textures to their drawings. Other games have optional 3D scenes. Preserve a
+  textures to their drawings. Banana Guard is always its painted 2D scene (in every
+  mode; only the menu island is 3D). Other games have optional 3D scenes. Preserve a
   complete 2D experience when adding visuals.
 - Keep local assets and their CC0 attribution records intact. Ultra realism is
   for environments/materials; preserve the cartoon character style.
