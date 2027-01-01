@@ -4,6 +4,8 @@
 
 ### ▶ [Play now](https://gadominas.github.io/WallRunner/play/) · 🌐 [Game site](https://gadominas.github.io/WallRunner/)
 
+**Share one game:** every game card on the site has a 🔗 **Share** button. It copies a short link such as `https://gadominas.github.io/WallRunner/g/storyx/` (on a phone, it opens the share menu). The link opens a page with only that game: its video first, a Play button that opens the game in the menu, and small cards of the other games below.
+
 ![Wall Runner title screen](assets/screens/title.png)
 
 ## The games
@@ -212,7 +214,8 @@ The key is stored only in the browser (`localStorage`) and sent only to `api.ope
 ## Project layout
 
 ```
-index.html          game website (GitHub Pages landing page)
+index.html          game website (GitHub Pages landing page); index.html?game=<id> shows one game
+g/<id>/index.html   share links: a link preview (title, video poster) that goes on to ?game=<id>
 play/index.html     the game – one HTML file (code, sounds and most 3D models are generated in it)
 assets/eggs/        Egg Catch 3D assets (CC0, Poly Haven – see CREDITS.md), loaded on demand
 assets/screens/     screenshots
